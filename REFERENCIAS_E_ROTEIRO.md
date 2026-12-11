@@ -5953,3 +5953,6 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 
 ### 1.0088 r89 — 11/12/2026 (homologação local 50941)
 - P_ESTORNO_EDICAO_01: reversals.edit (cancela a contrapartida com motivo 'Estorno editado' e grava a nova na mesma transação; limite do original e bloqueios de investimento/nota preservados); ação ledger-reversal-edit; botão Editar estorno no pop-up. Teste em qa_card_closing_payment.py; conferido na 50990. Suíte 135/0. ZIP b292f950a821f18d6f0792ef71277ab591301fc495d5d2fd3e58e7765ccfe8af; backup backups\homologacao-local-antes-10088-r89-20261211-195416404.
+
+### 1.0088 r90 — 11/12/2026 (homologação local 50941)
+- P_PAINEL_ATENCAO_01: renderAttention(statement) preenche o quadro Precisa de atenção existente (leve-attention-box) ou #attention no layout clássico, só com as linhas já carregadas do mês. Itens: sem categoria → filtro Sem categoria; a conciliar → chip Confirmados; previstos vencidos → chip Pendentes. Conferido na 50990 em 1280 e 412 px. Suíte 135/0. ZIP 10e011ac8467850a1b152291587b5eb9dc6ff46186e940eb5addf153666bce53; backup backups\homologacao-local-antes-10088-r90-20261211-200732393.

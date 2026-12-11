@@ -614,6 +614,38 @@ function renderSummary(statement) {
   });
 }
 
+// P_PAINEL_ATENCAO_01 (11/12/2026): pendências do período exibido, cada uma com a ação que resolve.
+function renderAttention(statement){
+  const list=byId('attention-list'),panel=byId('attention');
+  if(!list||!panel)return;
+  // No layout leve, a lista entra no quadro Precisa de atenção já existente; no clássico, no painel lateral.
+  const leveBox=document.documentElement.dataset.layout==='leve'&&document.querySelector('.leve-attention-box');
+  if(leveBox&&list.parentElement!==leveBox)leveBox.append(list);
+  else if(!leveBox&&list.parentElement!==panel)panel.append(list);
+  const today=currentFinanceDay(),rows=statement.rows||[];
+  const realized=rows.filter(r=>r.state==='Confirmado'||r.state==='Conciliado');
+  const items=[];
+  const uncategorized=realized.filter(r=>!r.is_transfer&&!r.transfer_id&&!r.reversal_id&&!r.category_id).length;
+  if(uncategorized&&byId('filter-category').value!=='none')items.push([uncategorized+(uncategorized>1?' realizados sem categoria':' realizado sem categoria'),'Mostrar',()=>{
+    byId('extra-filters').hidden=false;byId('toggle-filters')?.setAttribute('aria-expanded','true');
+    byId('filter-category').value='none';byId('filter-category').dispatchEvent(new Event('change',{bubbles:true}));
+  }]);
+  // Usa os chips de situação do Extrato; sem eles, o filtro da coluna Situação.
+  const statusFilter=(label)=>()=>{const chip=[...document.querySelectorAll('#ledger-view .ledger-state-chip')].find(c=>c.textContent.trim()===label);
+    if(chip){if(chip.getAttribute('aria-pressed')!=='true')chip.click();chip.scrollIntoView({block:'nearest'});chip.focus();return}
+    const field=statementColumnFields.get('column_status');if(!field)return;field.hidden=false;field.value=label==='Pendentes'?'Previsto':'Confirmado';field.oninput();field.focus()};
+  const pending=realized.filter(r=>r.state==='Confirmado'&&r.day<=today).length;
+  if(pending&&!document.querySelector('#ledger-view .ledger-state-chip[aria-pressed="true"]'))items.push([pending+(pending>1?' lançamentos a conciliar':' lançamento a conciliar'),'Mostrar',statusFilter('Confirmados')]);
+  const overdue=rows.filter(r=>(r.state==='Previsto'||r.state==='A definir')&&r.day<today).length;
+  if(overdue&&!document.querySelector('#ledger-view .ledger-state-chip[aria-pressed="true"]'))items.push([overdue+(overdue>1?' previstos vencidos':' previsto vencido'),'Mostrar',statusFilter('Pendentes')]);
+  list.replaceChildren(...items.map(([text,label,action])=>{
+    const li=document.createElement('li');const span=document.createElement('span');span.textContent=text;
+    const button=document.createElement('button');button.type='button';button.className='link';button.textContent=label;
+    button.setAttribute('aria-label',label+': '+text);button.onclick=action;li.append(span,button);return li;
+  }));
+  list.hidden=!items.length;panel.hidden=Boolean(leveBox)||!items.length;
+}
+
 function renderWorkspaceMetrics(id, values) {
   const metrics = byId(id);
   for (const output of metrics.querySelectorAll('[data-metric]')) {
@@ -669,6 +701,7 @@ async function refresh(options) {
     if (statementRequest !== request) return;
     byId('entries').classList.toggle('single-account', singleAccount);
     renderSummary(statement);
+    renderAttention(statement);
     const opening = byId('statement-opening');
     const lastDay = new Date(byId('month').value + '-01T00:00:00Z');
     lastDay.setUTCDate(0);

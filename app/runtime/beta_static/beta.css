@@ -2234,3 +2234,10 @@ tr.position-account-row{background:#fafbfc}
 #card-receipts li{display:flex;align-items:center;gap:.4rem;padding:.35rem 0;border-top:1px solid var(--workspace-line)}
 #card-receipts li>span{flex:1;min-width:0;overflow-wrap:anywhere}
 #card-receipts li>a,#card-receipts li>button{flex:none}
+
+/* P_PAINEL_ATENCAO_01: pendências acionáveis no quadro Precisa de atenção (leve) ou no painel lateral (clássico). */
+#attention h2{font-size:.85rem;font-weight:600;margin:0 0 .4rem}
+#attention-list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.3rem}
+#attention-list[hidden]{display:none}
+#attention-list li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.85rem}
+#attention-list button.link{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:.85rem;white-space:nowrap}
