@@ -5956,3 +5956,9 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 
 ### 1.0088 r90 — 11/12/2026 (homologação local 50941)
 - P_PAINEL_ATENCAO_01: renderAttention(statement) preenche o quadro Precisa de atenção existente (leve-attention-box) ou #attention no layout clássico, só com as linhas já carregadas do mês. Itens: sem categoria → filtro Sem categoria; a conciliar → chip Confirmados; previstos vencidos → chip Pendentes. Conferido na 50990 em 1280 e 412 px. Suíte 135/0. ZIP 10e011ac8467850a1b152291587b5eb9dc6ff46186e940eb5addf153666bce53; backup backups\homologacao-local-antes-10088-r90-20261211-200732393.
+
+### Definições aprovadas — 11/12/2026
+- P_CONCILIACAO_EXTRATO_AUTO_01: enviar extrato do banco casa cada linha com lançamento registrado e marca como conciliado (com prévia).
+- P_REGRAS_DESCRICAO_01: regras de preenchimento por descrição também no lançamento manual, sem apagar o que foi digitado.
+- P_RELATORIO_PATRIMONIO_01: quadro mensal com saldo das contas, investimentos e fatura em aberto.
+- Ciclo pausado após r90 pela cota diária; próximo: P_REGRAS_DESCRICAO_01.
