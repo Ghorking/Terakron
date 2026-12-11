@@ -30,7 +30,7 @@ function setupInvestmentMenu(side, workspaceLayout, hub, content, manage) {
     ['Desempenho',['Evolução','Análise por período','Índices','Resultados financeiros','Balanço patrimonial']],
     ['Proventos',['Proventos']],
     ['Movimentações',['Histórico de operações','Histórico de notas','Importar notas de corretagem','Importar nota de BTC','Extrato da conta','Operação em conta','Eventos','Documentos']],
-    ['Impostos',['Apuração mensal','Declaração anual']],
+    ['Impostos',['Apuração mensal','Declaração anual','GCAP']],
     ['Cadastros',['Contas','Ativos','Cotações','Automações']]
   ];
   const tabs=document.createElement('nav');

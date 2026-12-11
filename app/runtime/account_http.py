@@ -328,7 +328,7 @@ class AccountReadApp:
             except Exception as error:
                 return '503 Service Unavailable',record_failure(logger,'financial_query_failed','investment-income-suggestions',error,
                     'A consulta dos proventos está temporariamente indisponível.')
-        detail = re.fullmatch(r'/api/workspaces/([0-9a-f-]{36})/investment-review/(caixa|indices|ir|ir-apuracao|ir-anual|automacoes|proventos|proventos-historico|proventos-b3|historico|vencimentos|rentabilidade)/([0-9]{4}-[0-9]{2})',path)
+        detail = re.fullmatch(r'/api/workspaces/([0-9a-f-]{36})/investment-review/(caixa|indices|ir|ir-apuracao|ir-anual|gcap|automacoes|proventos|proventos-historico|proventos-b3|historico|vencimentos|rentabilidade)/([0-9]{4}-[0-9]{2})',path)
         if detail:
             from account_dates import today_in_sao_paulo
             from investment_review import review
@@ -356,6 +356,9 @@ class AccountReadApp:
                     if detail[2]=='ir-anual':
                         from investment_tax import annual
                         return '200 OK',annual(db,int(detail[3][:4]),account,today_in_sao_paulo(),by_payment=not values.get('ex'))
+                    if detail[2]=='gcap':
+                        from investment_gcap import report as gcap_report
+                        return '200 OK',gcap_report(db,int(detail[3][:4]))
                     if detail[2]=='ir-apuracao':
                         from investment_tax import report
                         return '200 OK',report(db,int(detail[3][:4]),account,today_in_sao_paulo())

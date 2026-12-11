@@ -10387,7 +10387,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
      panel.append(list);return panel;
    }
-   for(const text of ['Visão geral','Carteira','Análise por período','Resultados financeiros','Índices','Proventos','Imposto de renda','Apuração mensal','Declaração anual','Automações','Evolução','Balanço patrimonial','Histórico de notas','Histórico de operações','Documentos','Estratégias','Extrato da conta','Ativos','Cotações','Contas']){
+   for(const text of ['Visão geral','Carteira','Análise por período','Resultados financeiros','Índices','Proventos','Imposto de renda','Apuração mensal','Declaração anual','GCAP','Automações','Evolução','Balanço patrimonial','Histórico de notas','Histórico de operações','Documentos','Estratégias','Extrato da conta','Ativos','Cotações','Contas']){
      side.append(action(text,async()=>{
        if(text==='Histórico de notas'||text==='Documentos'){byId('note-history-open').click();return}
        if(text==='Evolução'){byId('portfolio-history-open').click();return}
@@ -10697,14 +10697,14 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          if(!Array.from(account.options).some(o=>o.value===String(p.id)))account.add(new Option(p.name,p.id));
        }
        // r79: Apuração mensal e Declaração anual (Em teste) carregam imposto-ui.js sob demanda.
-       if(activeTab==='Apuração mensal'||activeTab==='Declaração anual'){
+       if(activeTab==='Apuração mensal'||activeTab==='Declaração anual'||activeTab==='GCAP'){
          if(!window.TeraKronTax)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='/imposto-ui.js';s.onload=ok;s.onerror=()=>ko(new Error('Não foi possível carregar o Imposto de renda. Recarregue a página.'));document.head.append(s)});
          if(!latest()||generation!==homeGeneration)return;
          const glyphs={edit:['✎','edit'],trash:['🗑','delete'],search:['⌕',null],close:['✕',null]};
          const ctx={body,base,account,api,signed,noteDay,refresh,latest:()=>latest()&&generation===homeGeneration,
            icon:(name,label,run)=>catalogButton(...(glyphs[name]||[name,null]),label,run),
            openNote:id=>{byId('note-history-open').click();showNoteDetail(id)}};
-         await (activeTab==='Apuração mensal'?window.TeraKronTax.monthly(ctx):window.TeraKronTax.annual(ctx));
+         await (activeTab==='Apuração mensal'?window.TeraKronTax.monthly(ctx):activeTab==='GCAP'?window.TeraKronTax.gcap(ctx):window.TeraKronTax.annual(ctx));
          return;
        }
        const sections={'Índices':'indices','Proventos':'proventos','Imposto de renda':'ir','Automações':'automacoes'};

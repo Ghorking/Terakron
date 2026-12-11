@@ -2,7 +2,7 @@
 // r79: Imposto de renda (Em teste) — apuração mensal com detalhe e ajustes salvos, e auxílio à declaração anual.
 (function(){
   const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  const state={monthlyYear:null,annualYear:null,annualEx:false};
+  const state={monthlyYear:null,annualYear:null,annualEx:false,gcapYear:null};
   function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node}
   function badge(){const b=el('span','Em teste','badge-test');b.title='Função em teste: confira os valores no programa da Receita Federal';return b}
   function money(ctx,cents,target){const span=target||el('span');if(cents==null){span.textContent='—';return span}ctx.signed(cents,span);return span}
@@ -234,5 +234,59 @@
     scroll(variable,['Normais','Day trade','FIIs'],[[money(ctx,-data.losses_after.comum),money(ctx,-data.losses_after.daytrade),money(ctx,-data.losses_after.fii)]]);
     if(data.warnings.length){const d=el('details',null,'investment-tax-pending');d.append(el('summary','Conferir '+data.warnings.length+' aviso(s)'));for(const t of data.warnings)d.append(el('p',t));ctx.body.append(d)}
   }
-  window.TeraKronTax={monthly,annual,parseMoney};
-})();
+  // P_IR_GCAP_01 (11/12/2026): ganho de capital na venda de bens fora da bolsa, no estilo do programa GCAP.
+  function gtable(headers,rows){const wrap=el('div',null,'investment-tax-scroll');const t=el('table');const h=t.createTHead().insertRow();for(const x of headers){const th=el('th',x);th.scope='col';h.append(th)}const b=t.createTBody();for(const r of rows){const tr=b.insertRow();for(const c of r){const td=tr.insertCell();td.append(c)}}wrap.append(t);return wrap}
+  function brDay(iso){return iso?iso.split('-').reverse().join('/'):'—'}
+  function cents(text){return text==null?'':(text/100).toFixed(2).replace('.',',')}
+  async function gcap(ctx){
+    const current=new Date().getFullYear();const year=state.gcapYear||current;
+    ctx.body.replaceChildren(el('p','Carregando as vendas…'));
+    const data=await ctx.api(ctx.base+'investment-review/gcap/'+year+'-12');
+    if(!ctx.latest())return;
+    ctx.body.replaceChildren();
+    const add=el('button','+ Nova venda');add.type='button';add.onclick=()=>gcapDialog(ctx,null,data.kinds);
+    header(ctx,'GCAP · Ganho de capital',[yearSelect(current-10,current,year,y=>{state.gcapYear=y;ctx.refresh()}),add]);
+    ctx.body.append(el('p','Vendas de bens fora da bolsa (imóvel, veículo, criptoativo e outros). O imposto usa as alíquotas progressivas de 15% a 22,5% sobre o ganho; criptoativos ficam isentos quando as vendas do mês somam até R$ 35.000,00. Isenções de imóvel e reinvestimento não são aplicadas: confira no programa GCAP da Receita.','investment-tax-info'));
+    if(!data.sales.length){ctx.body.append(el('p','Nenhuma venda registrada em '+year+'.'));return}
+    ctx.body.append(el('h4','Resumo mensal'));
+    ctx.body.append(gtable(['Mês','Vendas','Ganho','Imposto','Vencimento'],data.months.map(m=>[monthName(m.month),money(ctx,m.sale_cents),money(ctx,m.gain_cents),money(ctx,m.tax_cents),brDay(m.due_day)])));
+    ctx.body.append(el('h4','Vendas'));
+    ctx.body.append(gtable(['Venda','Bem','Tipo','Aquisição','Custo','Valor da venda','Despesas','Ganho','Imposto',''],data.sales.map(s=>{
+      const actions=el('span',null,'investment-tax-actions');
+      actions.append(ctx.icon('edit','Editar venda de '+s.asset,()=>gcapDialog(ctx,s,data.kinds)),
+        ctx.icon('trash','Excluir venda de '+s.asset,async()=>{if(!confirm('Excluir a venda de '+s.asset+'?'))return;
+          try{await ctx.api(ctx.base+'invest-gcap-remove',{id:String(s.id),request_key:crypto.randomUUID()});ctx.refresh()}catch(e){alert(e.message)}}));
+      return [brDay(s.sold),s.asset,s.kind_label,brDay(s.acquired),money(ctx,s.cost_cents),money(ctx,s.sale_cents),money(ctx,s.expenses_cents),money(ctx,s.gain_cents),s.exempt?'Isento':money(ctx,s.tax_cents),actions];
+    })));
+    const total=el('p',null,'investment-tax-info');total.append('Imposto estimado em '+year+': ',money(ctx,data.total_tax_cents));ctx.body.append(total);
+  }
+  function gcapDialog(ctx,sale,kinds){
+    const dialog=el('dialog');dialog.className='investment-tax-dialog';
+    const form=el('form');form.method='dialog';
+    const head=el('div',null,'row statement-header investment-tax-dialog-head');head.append(el('h2',sale?'Editar venda':'Nova venda'));
+    const close=el('button','×','icon');close.type='button';close.setAttribute('aria-label','Fechar');close.onclick=()=>dialog.close();head.append(close);
+    const field=(label,input)=>{const l=el('label',label+' ');l.append(input);return l};
+    const input=(name,type,value)=>{const i=el('input');i.name=name;i.type=type;i.value=value??'';if(type==='text')i.inputMode=name==='asset'?'text':'decimal';return i};
+    const kind=el('select');kind.name='kind';for(const [k,label] of Object.entries(kinds))kind.add(new Option(label,k,false,sale?.kind===k));
+    const grid=el('div',null,'investment-tax-basis');
+    grid.append(field('Bem vendido',input('asset','text',sale?.asset)),field('Tipo',kind),
+      field('Data da aquisição',input('acquired','date',sale?.acquired)),field('Custo de aquisição (R$)',input('cost','text',cents(sale?.cost_cents))),
+      field('Data da venda',input('sold','date',sale?.sold)),field('Valor da venda (R$)',input('sale','text',cents(sale?.sale_cents))),
+      field('Despesas da venda (R$)',input('expenses','text',sale?cents(sale.expenses_cents):'')));
+    const error=el('p',null,'form-error');error.setAttribute('role','alert');error.hidden=true;
+    const actions=el('div',null,'actions');const cancel=el('button','Cancelar','cancel');cancel.type='button';cancel.onclick=()=>dialog.close();
+    const save=el('button','Salvar venda','primary');save.type='submit';actions.append(cancel,save);
+    form.append(head,grid,error,actions);dialog.append(form);document.body.append(dialog);
+    dialog.addEventListener('close',()=>dialog.remove());
+    form.onsubmit=async event=>{
+      event.preventDefault();error.hidden=true;save.disabled=true;
+      const f=form.elements;
+      try{
+        await ctx.api(ctx.base+'invest-gcap-save',{id:sale?String(sale.id):'',asset:f.asset.value,kind:f.kind.value,acquired:f.acquired.value,cost:f.cost.value,sold:f.sold.value,sale:f.sale.value,expenses:f.expenses.value,request_key:crypto.randomUUID()});
+        dialog.close();ctx.refresh();
+      }catch(e){error.textContent=e.message;error.hidden=false;const target=e.field&&f[e.field];if(target)target.focus()}
+      finally{save.disabled=false}
+    };
+    dialog.showModal();form.elements.asset.focus();
+  }
+  window.TeraKronTax={monthly,annual,gcap,parseMoney};})();

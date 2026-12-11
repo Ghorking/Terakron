@@ -1,5 +1,6 @@
 TeraKron - Organize. Proteja. Cresça.
-Candidato 1.0088 r87 - 09/12/2026 (homologação local; não ativado na web)
+Candidato 1.0088 r88 - 09/12/2026 (homologação local; não ativado na web)
+r88: GCAP (ganho de capital fora da bolsa) em Investimentos > Impostos, em teste.
 r87: comprovante na compra nova do cartão; fatura anterior à compra vira aviso com confirmação; Ajuda com as novidades de dezembro.
 r86: anexo de comprovante na compra do cartão realizada (anexar, consultar, excluir).
 r85: pagamento de fatura conciliado no Extrato e na fatura do cartão; Regras de preenchimento com ordenação, filtro e criação; coluna Data da liquidação no histórico de notas.

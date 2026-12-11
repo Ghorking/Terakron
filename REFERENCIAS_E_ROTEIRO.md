@@ -5946,3 +5946,7 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 - P_CARTAO_FATURA_AVISO_01: fatura anterior à da compra vira aviso Conferir fatura (Lançar nesta fatura / Escolher outra fatura); campo accept_earlier_invoice em card-purchase-preview/card-purchases.
 - Ajuda: grupo Novidades de dezembro (conciliar pagamento de fatura, regras de preenchimento, comprovante no cartão, fatura anterior, liquidação das notas).
 - Suíte 134/0. ZIP f8596532f998bc47ff603002eb0fc0f5e89359354af5bfd0f89c0cfde88541a2; backup backups\homologacao-local-antes-10088-r87-20261211-193235859.
+
+### 1.0088 r88 — 11/12/2026 (homologação local 50941)
+- P_IR_GCAP_01: aba GCAP em Investimentos > Impostos (em teste). Tabela gcap_sales; ações invest-gcap-save/invest-gcap-remove; consulta investment-review/gcap/AAAA-12. Alíquotas progressivas por faixa (15/17,5/20/22,5%), isenção de cripto com vendas do mês até R$ 35 mil, vencimento no último dia útil do mês seguinte (sem feriados). Isenções de imóvel e reinvestimento não aplicadas.
+- Teste qa_gcap_r88.py. Suíte 135/0. ZIP 5305dec63847aaabb0aa500569f02feefede9aa536bac2263fca6a69f530f135; backup backups\homologacao-local-antes-10088-r88-20261211-194354453.

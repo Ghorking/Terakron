@@ -36,6 +36,8 @@ FIELDS = {
     'quote-add': {'asset','day','price','source'},
     'invest-suggestions': {'enabled'},
     'invest-tax-month': {'month','adjustments'},
+    'invest-gcap-save': {'id','asset','kind','acquired','cost','sold','sale','expenses'},
+    'invest-gcap-remove': {'id'},
     'payout-link': {'movement','account','asset','day','cents','memo'},
     'payout-unlink': {'movement','account','asset','day','cents','memo'},
     'event-add': {'account','asset','day','description'},
@@ -122,6 +124,9 @@ def save(db,action,v,actor=None,*,asset_name_limit=100):
     if action in ('investment-manual-draft','investment-manual-open','investment-manual-edit','investment-manual-confirm'):
         from investment_manual_notes import apply_command
         return apply_command(db, action, v['note_command'], actor)
+    if action in ('invest-gcap-save','invest-gcap-remove'):
+        from investment_gcap import save as gcap_save, remove as gcap_remove
+        return (gcap_save if action=='invest-gcap-save' else gcap_remove)(db,v)
     if action=='invest-tax-month':
         from investment_tax import save_month
         try:

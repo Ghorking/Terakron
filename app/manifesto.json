@@ -1,6 +1,6 @@
 {
   "version": "1.0088",
-  "revision": "r87",
+  "revision": "r88",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
@@ -14,9 +14,9 @@
     "exportar_diagnostico.py": "564e403565fb4b9ee71ff61373346aa6f89f1dbb2e6b14c490c0fb75a2093592",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "9158e1466fb697111f23a603967986084ed000d57e94051cbe48c819dfcb6722",
+    "homologacao_paginas_notas.py": "6ac55f51e4e2f02cb7312dcb34f8016e85df29b92d987b1ea5f144efedd12780",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
-    "LEIA-ME.txt": "046044ba3fe6dd3b7bdf170e6a6f045703b45f750df72fff31cbb854c5c00651",
+    "LEIA-ME.txt": "7ba3bd28617a5138177d1199464f9ea911cce1f8cc3d67b800c9b2beeed1b69a",
     "linux-deps/aarch64/PIL/__init__.py": "7361b6ad3878589affe5956e4a4da24d71398b0891fd3a8c15e9362217b4ca01",
     "linux-deps/aarch64/PIL/__main__.py": "2e98f8bde7fc988ee3035b1109402855869e78f0ff51cf3df3117973b5cbc750",
     "linux-deps/aarch64/PIL/_avif.cpython-312-aarch64-linux-gnu.so": "1f134afa7020c4256d1474cc70f14b4a383d6fa85037657aece28cb7e5461d00",
@@ -314,7 +314,7 @@
     "outputs/layouts-notas/editar-nota.css": "049b77e2698d3cdf9ab4cbd6d59c40b0d117a6ebb77de24cfc9bec5120f9f1eb",
     "outputs/layouts-notas/editar-nota.js": "3696db6c9e0ae0d5cec970159dc427efc8ce9e664106491b08814a020112a651",
     "outputs/layouts-notas/graficos.js": "972f48043ffb4615cc3f6cf1fcf50cf617b2bebfa94bf021f5f8772c259c08a6",
-    "outputs/layouts-notas/investimentos.js": "a28e29a686db7fa26d130f4cc2ae2379ac3b0cc9a2f58eca33ae26ab2c936ecf",
+    "outputs/layouts-notas/investimentos.js": "17866cb349a27755eda6dbf44736b1beaa1aeb541d50dcce1b3983faac712beb",
     "outputs/layouts-notas/lote.css": "82c0227c2bebc02227d69ae338e9861010029926da424be71a98ab6171460379",
     "outputs/layouts-notas/lote.html": "6ad973baa1743d31af52af580db5d23cdae01894a03e984e7619abf06651a35d",
     "outputs/layouts-notas/paginas.css": "ceb6ea8c3e1c7f5adfdc5ae16b532249fdddd49b0857d81035c351a2e90dd202",
@@ -465,7 +465,7 @@
     "runtime/access_policy.py": "8a58fc0644ad41a0d3c5da570f81607b1fe7a4bb0b93abae3d686ea474b06bb7",
     "runtime/account_closure_confirmation.py": "4f55e14ee7afabe4475b2f72653d9256c685e3615ddc01f098a6482662dd4e08",
     "runtime/account_dates.py": "0d6d9fc3d5e8100a3b9188fbd1f4babcc03c7aed675d5dc56e57863132a19a8d",
-    "runtime/account_http.py": "2fa1462354a99d51fbf0446b000ede352177058693c378b5a3789e339c6a0bb2",
+    "runtime/account_http.py": "a8b15c3e43017325dc50c483af6f4c7ea4c2db09dc98fc8d0add7cf8e8726544",
     "runtime/account_queries.py": "e05a33f64a8dd79821a4423452683cba8014deb5f82f3a71c1b96877967b18c9",
     "runtime/account_retirement.py": "63dba42a4457d331d034cc1756a98b3db0c6c35d47f4a29efb4599fec1a13e16",
     "runtime/account_types.py": "acb3c9cc1174a4b6a92e5dc41ae0b70454210c04600a43ebc3fc9c15f48ecb93",
@@ -496,7 +496,7 @@
     "runtime/b3_settlement_days.py": "64737e387f8de97647c1cd31c1e4d1d2b19cb64309b050447906af09962cfbac",
     "runtime/balance_safety.py": "67a6f51855d5691346cab4b97792e21f0cf4642685b795d75eb46862e2cd79d0",
     "runtime/bank_report_import.py": "ed6dc1e134513a9689ce6ec7195749341eb018659a8ed606ec8afc7b2e877033",
-    "runtime/beta_access_http.py": "1f3d68808d02639ed5c6989276d89449d693ab5027696f9e2f8f9c23fb4f5b4d",
+    "runtime/beta_access_http.py": "0d6afa83d096cdc0cf7cbdf633f105edb63263f777ac269a6b18ed0c3b1593b4",
     "runtime/beta_card_diagnostics.py": "e1459f6d45206b314931b9639de18b14fde2c7ba22bc726b9279bc764be68624",
     "runtime/beta_identity.py": "e2524eea0e2a223f47c064514754422706fc57297b639b543a4025814594e797",
     "runtime/beta_imports.py": "9960636a33f658d1c30ed6177dde515f38eb9fa812c4cfb3ede494683e326163",
@@ -514,7 +514,7 @@
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
     "runtime/beta_static/beta.css": "74b671e6f2c158e07df509e80fd7a8623cb9929466ba3dd82a16069796babb65",
-    "runtime/beta_static/beta.js": "453468d33f476a3099eb5df05465c0275811f37b993e6a76f4944d1844bf1d05",
+    "runtime/beta_static/beta.js": "03934eaee04c42f6939981f44b67e7a9ab38a47bcbc61e08b2ed37087fc949d4",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -658,7 +658,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "0e4154ed55f9fc702f0a57e69960a3e3cce8198f5e00b0cff1d0e7c5ce7ed2cf",
+    "runtime/help_tutorials.py": "dc5faacb9b20cc3e1c296d959598ee404098cb80753bcfec5d13eee5c0ea9ed7",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
     "runtime/ia_perguntas_jobs.py": "cdca61d6d6df012aa76f7aac63a30f40bcb75784f401bd3ee4c24997891d10ed",
@@ -701,7 +701,7 @@
     "runtime/investment_private_cash.py": "0fb7640f8f2cd6720342f56ba5130be4ba0fda8e27a009d45ec741897f6a1122",
     "runtime/investment_private_estimate.py": "e378b5cedeec5215e8d9b8b774509bd94ecf969b5202b17f8ab75f8e64b19ea9",
     "runtime/investment_purchase_receipts.py": "d4ef1e4f992bc7705f0ebb7ca818ee813d2a1a7c0c0588b67c26295bab0f74f1",
-    "runtime/investment_records.py": "b76a2faead5e8f57371d49a0834a743ef88fb50a3e23a7b4c50c5440262f71f2",
+    "runtime/investment_records.py": "3318b13bac949d1b409564a0da0f7aa18d752f3b84495514234d038db9f65ecd",
     "runtime/investment_review.py": "399767dc43fdea694757bd337888b37d3c6a9cf1e5e3b35e5d6ee4491a0767fb",
     "runtime/investment_settlement.py": "0003a352ed85f483cdf9689ae0a6cec544ce6e4e21649514b63a77e353c0ccef",
     "runtime/investment_valuation.py": "67dfba4583beb363fba5bde9a8998b338f922c8e55e8131171467d4f8d685ebe",
@@ -1039,7 +1039,9 @@
     "qa_conciliar_previsto_r72.cjs": "6889bd5dcaa1708c99f85f1606dfe5f882a096fe8ceca10152523f3e272fa252",
     "runtime/investment_tax.py": "38dae8d131794be81ec6e7056df3d9ff81a3d8aa06d9d77b201111485529499f",
     "qa_imposto_renda.py": "8d23902aaeeffe74bd6b8db63e49e8ff7ecbb7479f3fc33b24f95f65289e9ae7",
-    "runtime/beta_static/imposto-ui.js": "b4c5c8b3267cf59c367d7d868a65d1970ab5f31fb72ed6d886fa074a36a4f129"
+    "runtime/beta_static/imposto-ui.js": "3d5bdca70faa3e660f87e671e97ec42357b4b5f728d499962873c5725dac3671",
+    "runtime/investment_gcap.py": "64fd46fb1bd8164bf5b40aaf3fce967606aed71bacc1dec07e0d3f8706bc148b",
+    "qa_gcap_r88.py": "b27b9a263d7331c535efba1bd0d40782b62839f7c754225a480c7f9eb5c20f6d"
   },
   "preparation_status": "Candidato de homologação local com guia de cadastro da versão.",
   "pending": [
@@ -1048,15 +1050,15 @@
     "IA ajuda com um ticker confirmado; outros campos continuam sujeitos à conferência manual"
   ],
   "previous_revision": {
-    "revision": "r86",
-    "sha256": "7362773268d95006f7c2c0e98167588b1f126677f1c2a957ce0af1b374a9995e"
+    "revision": "r87",
+    "sha256": "f8596532f998bc47ff603002eb0fc0f5e89359354af5bfd0f89c0cfde88541a2"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r87 (após ativação)",
+    "homologacao_local_50941": "r88 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1163,7 +1165,8 @@
     "1.0088 r84 cartoes",
     "r85: conciliação do pagamento de fatura nas duas páginas (status único), Regras de preenchimento (ordenar, filtrar, criar) e Data da liquidação nas notas.",
     "r86: comprovantes na compra do cartão realizada, no padrão do lançamento da conta.",
-    "r87: comprovante na compra nova (anexado após gravar realizada), aviso sem bloqueio para fatura anterior à da compra e tópicos da Ajuda."
+    "r87: comprovante na compra nova (anexado após gravar realizada), aviso sem bloqueio para fatura anterior à da compra e tópicos da Ajuda.",
+    "r88: GCAP com cadastro de vendas, alíquotas progressivas, isenção de cripto até R$ 35 mil/mês e vencimento; tópico na Ajuda."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",
