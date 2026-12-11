@@ -1,5 +1,6 @@
 TeraKron - Organize. Proteja. Cresça.
-Candidato 1.0088 r86 - 09/12/2026 (homologação local; não ativado na web)
+Candidato 1.0088 r87 - 09/12/2026 (homologação local; não ativado na web)
+r87: comprovante na compra nova do cartão; fatura anterior à compra vira aviso com confirmação; Ajuda com as novidades de dezembro.
 r86: anexo de comprovante na compra do cartão realizada (anexar, consultar, excluir).
 r85: pagamento de fatura conciliado no Extrato e na fatura do cartão; Regras de preenchimento com ordenação, filtro e criação; coluna Data da liquidação no histórico de notas.
 r84: Cartões — fatura sugerida considera a parcela inicial; mensagem clara para fatura anterior à compra; portador do último lançamento mantido; fatura com ícones, filtros por situação, seleção mantida e cabeçalho fixo; Excluir lançamento no Editar compra; compra à vista grava direto.

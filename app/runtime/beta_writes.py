@@ -276,6 +276,7 @@ class BetaWrites:
         balance_fields = {'balance_confirmation'} if action in self.CONFIRMABLE_BALANCE else set()
         recurrence_fields = {'invoice_month'} if action in ('card-fixed-series-edit','card-fixed-series-edit-preview','card-fixed-save','card-fixed-save-preview') else {'first_paid','show_in_statement','variable_amount'} if action == 'recurring' else self.CARD_PURCHASE_EDIT_OPTIONS if action in ('card-purchase-edit-preview','card-purchase-edit') else {'invoice_month'} if action in ('card-purchase-preview','card-purchases') else set()
         if action=='card-purchases':recurrence_fields=recurrence_fields|{'source_entry','source_revision'}
+        if action in ('card-purchase-preview','card-purchases'):recurrence_fields=recurrence_fields|{'accept_earlier_invoice'}
         if action=='contacts':recurrence_fields=recurrence_fields|{'match_existing'}
         if action=='budget':recurrence_fields=recurrence_fields|{'scope','expected_monthly','expected_default','months','expected_schedule','kind','term_end','expected_term'}
         if action in EntryTemplates.ACTIONS|EntryTemplates.PREVIEWS:recurrence_fields=recurrence_fields|{'remember_template'}

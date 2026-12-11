@@ -122,6 +122,9 @@ class CardTerms:
             date.fromisoformat(value+'-01')
         except ValueError:
             raise FinanceValidationError('Mês da fatura inválido.', field='invoice_month') from None
+        if data.get('accept_earlier_invoice') is True:
+            # 11/12/2026: o titular confirmou lançar numa fatura anterior à da compra (aviso, não bloqueio).
+            return dict(payload,invoice_month=value,accept_earlier_invoice=True)
         return dict(payload,invoice_month=value)
 
     @staticmethod
@@ -133,7 +136,7 @@ class CardTerms:
         first=date.fromisoformat(allocations[0]['due'])
         target=date.fromisoformat(month+'-01')
         offset=(target.year-first.year)*12+target.month-first.month
-        if offset<0:
+        if offset<0 and not payload.get('accept_earlier_invoice'):
             # 11/12/2026: só recusa fatura anterior à da própria compra e sugere o mesmo mês do ano seguinte.
             hint=target.replace(year=target.year+1)
             tip=' Você quis dizer '+hint.strftime('%m/%Y')+'?' if (hint.year-first.year)*12+hint.month-first.month>=0 else ''

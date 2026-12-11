@@ -3834,6 +3834,7 @@ byId('new-card-purchase').addEventListener('click', () => {
   // 11/12/2026: novo lançamento mantém o portador do último lançamento gravado neste cartão.
   {const last=lastPurchaseMember.get(workspace+':'+card.id);if(last&&[...form.elements.member_id.options].some(o=>o.value===last))form.elements.member_id.value=last;}
   syncCardRepetition();
+  openCardReceiptsNew();
   form.elements.purchased.value = defaultEntryDate('card');
   renderPurchaseCategories();fillCardClassifications(form);
   byId('purchase-card-name').textContent = card.name;
@@ -3943,6 +3944,7 @@ bindSubmit(byId('purchase-form'), async (data,restore) => {
   data.category_id = data.category_id ? Number(data.category_id) : null;
   data.realize = data.realize === 'confirmed';
   if(fixed){delete data.installments;delete data.first_installment;delete data.invoice_month;}
+  if(!fixed&&data.invoice_month&&form.dataset.acceptEarlier===data.invoice_month)data.accept_earlier_invoice=true;
   if (!purchasePreview) {
     const generation=++purchasePreviewGeneration;
     const current=()=>sameForm()&&generation===purchasePreviewGeneration;
@@ -3950,7 +3952,15 @@ bindSubmit(byId('purchase-form'), async (data,restore) => {
     let quote;
     try{
       quote=await api(`/api/workspaces/${dateOwner}/${fixed?(endless?'card-fixed-preview':'card-recurring-preview'):'card-purchase-preview'}`,{...data,request_key:crypto.randomUUID()});
-    }catch(error){if(current())throw error;return;}
+    }catch(error){
+      if(!current())return;
+      // 11/12/2026 (P_CARTAO_FATURA_AVISO_01): fatura anterior à da compra vira aviso com confirmação, sem bloquear.
+      if(!fixed&&data.invoice_month&&!data.accept_earlier_invoice&&/anterior à fatura da data da compra/.test(error.message||'')){
+        if(await confirmEarlierInvoice(error.message)){form.dataset.acceptEarlier=data.invoice_month;form.requestSubmit();}
+        return;
+      }
+      throw error;
+    }
     if(!current())return;
     purchasePreview=quote;
     renderInstallments(byId('purchase-allocations'), fixed?purchasePreview.rows:purchasePreview.allocations);
@@ -3966,13 +3976,14 @@ bindSubmit(byId('purchase-form'), async (data,restore) => {
   const accepted=purchasePreview;
   if (data.realize && accepted.exceeds_limit) throw new Error('A compra realizada supera o limite disponível.');
   try {
-    await saveCommand(form, fixed?(endless?'card-fixed':'card-recurring'):'card-purchases', {...data, expected_signature:accepted.signature});
+    var savedCardPurchase=await saveCommand(form, fixed?(endless?'card-fixed':'card-recurring'):'card-purchases', {...data, expected_signature:accepted.signature});
   } catch (error) {
     if(!sameForm())return;
     if (error.status === 400) clearPurchasePreview();
     throw error;
   }
   if(!sameSession())return;
+  const receiptNote=await uploadPendingCardReceipts(savedCardPurchase,data);
   rememberEntryDate(dateOwner,'card',data.purchased);
   if(sameForm()){
     byId('card-invoice-month').value=(fixed?accepted.rows:accepted.allocations)[0].due.slice(0,7);
@@ -3980,7 +3991,7 @@ bindSubmit(byId('purchase-form'), async (data,restore) => {
     clearPurchasePreview();
   }
 
-  status(data.realize ? 'Compra registrada.' : 'Previsão registrada.');
+  status((data.realize ? 'Compra registrada.' : 'Previsão registrada.')+(receiptNote?' '+receiptNote:''));
   await loadCardDetails();
 });
 
@@ -6400,6 +6411,12 @@ let cardReceiptEntry=null,cardReceiptRows=[],cardReceiptVersion=0;
 function cardReceiptMessage(text=''){const m=byId('card-receipt-message');m.textContent=text;m.hidden=!text;}
 function renderCardReceipts(){
   const list=byId('card-receipt-list');list.replaceChildren();
+  for(const file of cardReceiptPending||[]){
+    const row=document.createElement('li'),name=document.createElement('span');name.textContent=file.name+' · a anexar';
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Excluir';remove.setAttribute('aria-label','Excluir '+file.name);
+    remove.onclick=()=>{cardReceiptPending=cardReceiptPending.filter(x=>x!==file);renderCardReceipts();syncNewCardReceipts();};
+    row.append(name,remove);list.append(row);
+  }
   for(const receipt of cardReceiptRows){
     const row=document.createElement('li'),name=document.createElement('span');name.textContent=receipt.name;row.append(name);
     const link=document.createElement('a');link.href=`/api/workspaces/${workspace}/attachments/${receipt.id}`;link.download='';link.textContent='Consultar';link.setAttribute('aria-label','Consultar '+receipt.name);row.append(link);
@@ -6421,17 +6438,60 @@ async function loadCardReceipts(){
   try{const result=await api(`/api/workspaces/${workspace}/entry-attachments/${entry}`);if(version!==cardReceiptVersion)return;cardReceiptRows=result.rows.filter(r=>!r.deleted);renderCardReceipts();}
   catch(error){if(version===cardReceiptVersion)cardReceiptMessage(error.message);}
 }
+// Compra nova: os comprovantes escolhidos ficam pendentes e são anexados logo após gravar a compra realizada.
+let cardReceiptPending=null;
+function syncNewCardReceipts(){
+  const f=cardPurchaseEditForm;if(f.dataset.mode!=='new'||cardReceiptPending==null)return;
+  const ok=f.elements.realize.value==='confirmed'&&f.elements.repetition.value!=='fixed'&&!byId('card-entry-type').value;
+  cardReceipts.hidden=!ok&&!cardReceiptPending.length;
+  cardReceiptMessage(!ok&&cardReceiptPending.length?'Comprovantes só são anexados a compra realizada. Mude o Status para Realizado ou exclua os arquivos.':'');
+}
+function openCardReceiptsNew(){
+  cardReceiptEntry=null;cardReceiptRows=[];cardReceiptVersion++;cardReceiptPending=[];
+  cardReceiptMessage();renderCardReceipts();syncNewCardReceipts();
+}
+for(const name of ['realize','repetition'])cardPurchaseEditForm.elements[name]?.addEventListener('change',syncNewCardReceipts);
+byId('card-entry-type').addEventListener('change',syncNewCardReceipts);
+function confirmEarlierInvoice(text){
+  let dialog=byId('card-earlier-invoice-dialog');
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='card-earlier-invoice-dialog';dialog.setAttribute('aria-labelledby','card-earlier-invoice-title');
+    dialog.innerHTML='<form method="dialog"><div class="row statement-header"><h2 id="card-earlier-invoice-title">Conferir fatura</h2><button value="cancel" class="icon" aria-label="Fechar" title="Fechar">×</button></div><p id="card-earlier-invoice-text"></p><div class="actions"><button value="cancel" class="cancel">Escolher outra fatura</button><button value="confirm" class="primary">Lançar nesta fatura</button></div></form>';
+    document.body.append(dialog);
+  }
+  byId('card-earlier-invoice-text').textContent=text.replace(/^\d+ - /,'').replace(' Escolha outra fatura ou use a fatura calculada.',' Deseja lançar nesta fatura mesmo assim?');
+  dialog.returnValue='';dialog.showModal();
+  return new Promise(resolve=>dialog.addEventListener('close',()=>{
+    if(dialog.returnValue!=='confirm')byId('purchase-invoice-month')?.focus();
+    resolve(dialog.returnValue==='confirm');
+  },{once:true}));
+}
+async function uploadPendingCardReceipts(saved,data){
+  const files=cardReceiptPending||[];cardReceiptPending=null;
+  if(!files.length)return '';
+  if(!data.realize||!saved?.purchase_id)return 'Os comprovantes não foram anexados porque a compra não foi gravada como realizada.';
+  try{
+    const purchase=await api(`/api/workspaces/${workspace}/card-purchase/${saved.purchase_id}`);
+    for(const file of files)await api('/api/workspaces/'+workspace+'/attachment-upload',{entry_id:purchase.entry.id,...(await encodeReceipt(file)),request_key:crypto.randomUUID()});
+    return files.length===1?'Comprovante anexado.':files.length+' comprovantes anexados.';
+  }catch(error){return 'A compra foi gravada, mas o comprovante não foi anexado: '+error.message+' Anexe pelo Editar.';}
+}
 function openCardReceipts(entryId){
+  cardReceiptPending=null;
   cardReceiptEntry=entryId??null;cardReceiptRows=[];cardReceiptVersion++;
   cardReceipts.hidden=cardReceiptEntry==null;cardReceiptMessage();renderCardReceipts();
   if(cardReceiptEntry!=null)void loadCardReceipts();
 }
-byId('purchase-form').addEventListener('reset',()=>{cardReceipts.hidden=true;cardReceiptEntry=null;});
-byId('card-receipt-add').onclick=()=>{if(cardReceiptEntry!=null)byId('card-receipt-file').click();};
+byId('purchase-form').addEventListener('reset',()=>{cardReceipts.hidden=true;cardReceiptEntry=null;cardReceiptPending=null;delete byId('purchase-form').dataset.acceptEarlier;});
+byId('card-receipt-add').onclick=()=>{if(cardReceiptEntry!=null||cardReceiptPending)byId('card-receipt-file').click();};
 byId('card-receipt-file').onchange=async()=>{
   const input=byId('card-receipt-file'),file=input.files[0];input.value='';
-  if(!file||cardReceiptEntry==null)return;
+  if(!file||(cardReceiptEntry==null&&!cardReceiptPending))return;
   if(!/\.(pdf|jpe?g)$/i.test(file.name)||file.size===0||file.size>maxReceiptBytes){cardReceiptMessage('Escolha um PDF ou JPEG com conteúdo e até 2 MB.');return;}
+  if(cardReceiptPending){
+    if(cardReceiptPending.length>=5||cardReceiptPending.reduce((n,x)=>n+x.size,file.size)>maxReceiptBytes){cardReceiptMessage('Salve até cinco comprovantes por lançamento e envie até 2 MB por vez.');return;}
+    cardReceiptPending=[...cardReceiptPending,file];cardReceiptMessage();renderCardReceipts();return;
+  }
   if(cardReceiptRows.length>=5){cardReceiptMessage('Salve até cinco comprovantes por lançamento.');return;}
   try{cardReceiptMessage('Anexando…');const encoded=await encodeReceipt(file);await api('/api/workspaces/'+workspace+'/attachment-upload',{entry_id:cardReceiptEntry,...encoded,request_key:crypto.randomUUID()});cardReceiptMessage('Comprovante anexado.');await loadCardReceipts();}
   catch(error){cardReceiptMessage(error.message);}

@@ -5937,3 +5937,12 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 - P_CARTAO_ANEXO_01: Comprovantes na edição da compra de cartão realizada (anexar, consultar, excluir), usando as rotas attachment-upload/attachment-remove/entry-attachments do lançamento da compra. Envio imediato; compra nova ainda sem anexo.
 - P_CARTAO_POPUP_PADRAO_CONTA_01: pop-up comparado com o da conta; já segue o mesmo padrão. Aguardando ajustes específicos do titular.
 - Suíte 134/0. ZIP 7362773268d95006f7c2c0e98167588b1f126677f1c2a957ce0af1b374a9995e; backup backups\homologacao-local-antes-10088-r86-20261211-182205748.
+
+### GitHub privado — 11/12/2026
+- Repositório privado github.com/Ghorking/Terakron com a r86 (código, testes, docs), sem bancos, backups, PDFs pessoais nem senhas. Cópia local de envio: C:\Users\wilna\terakron-github (credencial via Git Credential Manager).
+
+### 1.0088 r87 — 11/12/2026 (homologação local 50941; exceção do titular: continuar até zerar o limite de 5h)
+- Comprovante também na compra nova do cartão: arquivos pendentes são anexados logo após gravar como Realizado.
+- P_CARTAO_FATURA_AVISO_01: fatura anterior à da compra vira aviso Conferir fatura (Lançar nesta fatura / Escolher outra fatura); campo accept_earlier_invoice em card-purchase-preview/card-purchases.
+- Ajuda: grupo Novidades de dezembro (conciliar pagamento de fatura, regras de preenchimento, comprovante no cartão, fatura anterior, liquidação das notas).
+- Suíte 134/0. ZIP f8596532f998bc47ff603002eb0fc0f5e89359354af5bfd0f89c0cfde88541a2; backup backups\homologacao-local-antes-10088-r87-20261211-193235859.

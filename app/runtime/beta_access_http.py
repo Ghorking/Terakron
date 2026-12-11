@@ -517,6 +517,8 @@ class BetaAccessApp:
                 booleans += ('confirm_reconciled',)
             if write and write[1]=='investment-note-edit':
                 booleans += ('post_irrf',)
+            if write and write[1] in ('card-purchase-preview','card-purchases'):
+                booleans += ('accept_earlier_invoice',)
             if write and write[1] in ('investment-operation-change-preview','investment-operation-change'):
                 integers = tuple(name for name in integers if name!='entry_id')
             if write and write[1] in ('payout-link','payout-unlink'):
@@ -549,7 +551,7 @@ class BetaAccessApp:
                                       ({'trust_days'} if operation=='factor-login' else set()) |
                                       ({'reason','confirm_reconciled'} if write and write[1]=='delete-entry' else set()) |
                                       ({'reason'} if write and write[1] in ('card-fixed-delete','card-fixed-delete-preview') else set()) |
-                                      ({'invoice_month'} if write and write[1] in ('card-fixed-series-edit','card-fixed-series-edit-preview','card-fixed-save','card-fixed-save-preview') else {'first_paid','show_in_statement','variable_amount'} if write and write[1] == 'recurring' else self.writes.CARD_PURCHASE_EDIT_OPTIONS if write and write[1] in ('card-purchase-edit-preview','card-purchase-edit') else {'invoice_month'} if write and write[1] in ('card-purchase-preview','card-purchases') else set()))
+                                      ({'invoice_month'} if write and write[1] in ('card-fixed-series-edit','card-fixed-series-edit-preview','card-fixed-save','card-fixed-save-preview') else {'first_paid','show_in_statement','variable_amount'} if write and write[1] == 'recurring' else self.writes.CARD_PURCHASE_EDIT_OPTIONS if write and write[1] in ('card-purchase-edit-preview','card-purchase-edit') else {'invoice_month','accept_earlier_invoice'} if write and write[1] in ('card-purchase-preview','card-purchases') else set()))
         except FinanceValidationError as error:
             if (operation == 'import' or receipt_upload) and error.code == '302':
                 return '413 Content Too Large', error.response(), []

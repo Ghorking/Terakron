@@ -4,7 +4,18 @@ from public_errors import PUBLIC_ERRORS
 
 
 GUIDES = {
-    'Destinos e colunas': [
+    'Novidades de dezembro': [
+        ('conciliar-pagamento-fatura','Conciliar o pagamento da fatura','O pagamento da fatura pode ser conciliado no Extrato do banco ou na fatura do cartão. A situação fica igual nas duas páginas.',
+         ('No Extrato','Marque a caixa do Pagamento de cartão e use o ícone Conciliar na barra acima da lista.'),('Na fatura','Em Cartões, abra a fatura, marque o Pagamento da fatura e use o mesmo ícone. Para desfazer, marque de novo e escolha Desfazer conciliação.'),('Compras','As compras do cartão continuam sendo conciliadas na fatura.')),
+        ('regras-preenchimento','Organizar as Regras de preenchimento','Na importação, abra Regras de preenchimento para consultar, ordenar, filtrar e criar regras.',
+         ('Ordenar','Clique em Descrição ▲/▼ para alternar entre ordem crescente e decrescente.'),('Filtrar','Digite no campo Filtrar regras. A lista diminui a cada letra; apague o texto para ver todas.'),('Criar','Clique em + Nova regra, informe o texto que identifica o lançamento e escolha preencher categoria e contato ou ignorar na importação.')),
+        ('comprovante-cartao','Anexar comprovante a uma compra no cartão','Compras do cartão realizadas aceitam até cinco comprovantes em PDF ou JPEG, com até 2 MB por envio.',
+         ('Compra nova','Em Novo lançamento no cartão, escolha Status Realizado. Em Comprovantes, clique no 📎 e escolha o arquivo. Ele é anexado logo depois de salvar.'),('Compra gravada','Abra Editar na compra realizada. Em Comprovantes, use o 📎 para anexar, Consultar para abrir e Excluir para retirar. Nessa tela o arquivo é gravado na hora.'),('Prevista','Compra prevista não recebe comprovante. Marque como realizada para anexar.')),
+        ('fatura-anterior-compra','Lançar numa fatura anterior à da compra','Quando a fatura escolhida vem antes da fatura da data da compra, o TeraKron avisa e pergunta antes de gravar.',
+         ('Conferir','Leia o aviso Conferir fatura. Ele mostra a fatura calculada e sugere o mesmo mês do ano seguinte.'),('Decidir','Clique em Lançar nesta fatura para manter a escolha, ou em Escolher outra fatura para voltar ao campo Lançar na fatura de.'),('Parcela inicial','Para começar numa parcela maior que 1, informe Parcela inicial: a fatura sugerida já avança uma fatura por parcela.')),
+        ('notas-liquidacao','Consultar a data de liquidação das notas','O Histórico de notas de corretagem mostra a coluna Liquidação ao lado de Pregão.',
+         ('Abrir','Em Investimentos, abra Histórico de notas.'),('Filtrar','Use a lupa da coluna Liquidação e digite a data em DD/MM/AAAA ou parte dela.')),
+    ],    'Destinos e colunas': [
         ('modelo-destino','Preparar o Excel de lançamentos','Comece por Data, Descrição, Tipo e Valor. Para uma compra de cartão, preencha Cartão e use Titular para identificar o portador.',
          ('Baixar o modelo','No Extrato ou em Cartões, abra Importar e baixe o Excel ou CSV. Em telas estreitas, role a lista para revisar as linhas.'),('Preencher o destino','Informe Conta ou Cartão na linha, ou escolha o destino padrão na tela. Se a linha tiver os dois campos preenchidos, escolha o destino na revisão. Indique Despesa ou Receita em Tipo. Sem Titular, a compra usa o titular principal do cartão.'),('Escolher a fatura','Informe mês e ano na tela ou preencha Venc. Fatura no Excel. Se o mês da linha divergir do mês do cartão selecionado, confira e corrija a linha na prévia. Se ambos ficarem em branco, a data do lançamento e o calendário do cartão definem a fatura.')),
         ('colunas-fatura','Organizar as colunas da fatura','No extrato do cartão em tela ampla, escolha a ordem e a largura das colunas.',
