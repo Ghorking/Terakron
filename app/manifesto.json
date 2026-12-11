@@ -1,6 +1,6 @@
 {
   "version": "1.0088",
-  "revision": "r88",
+  "revision": "r89",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
@@ -14,9 +14,9 @@
     "exportar_diagnostico.py": "564e403565fb4b9ee71ff61373346aa6f89f1dbb2e6b14c490c0fb75a2093592",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "6ac55f51e4e2f02cb7312dcb34f8016e85df29b92d987b1ea5f144efedd12780",
+    "homologacao_paginas_notas.py": "011a9a97b5745b83ae247298f2d6939daf844272ac9a15c668d8b32c30188840",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
-    "LEIA-ME.txt": "7ba3bd28617a5138177d1199464f9ea911cce1f8cc3d67b800c9b2beeed1b69a",
+    "LEIA-ME.txt": "5af7347c44e0f148438a244e63510cc402118157a024f297536ef809bf3e973b",
     "linux-deps/aarch64/PIL/__init__.py": "7361b6ad3878589affe5956e4a4da24d71398b0891fd3a8c15e9362217b4ca01",
     "linux-deps/aarch64/PIL/__main__.py": "2e98f8bde7fc988ee3035b1109402855869e78f0ff51cf3df3117973b5cbc750",
     "linux-deps/aarch64/PIL/_avif.cpython-312-aarch64-linux-gnu.so": "1f134afa7020c4256d1474cc70f14b4a383d6fa85037657aece28cb7e5461d00",
@@ -349,7 +349,7 @@
     "qa_cadastros_10060.py": "9198d2546bbf4c0fa098f11c4eeb2fcd4a2a561d7a442b729db4e3fc19bc16e8",
     "qa_card_cashflow.py": "2230aa4a96aaeb5894d36a2f3f56ef4a1348e07ac3c5cbbee6831910e3dcf6e1",
     "qa_card_closing_browser.cjs": "80ff888838ae41fe0c853e886724a566976ca4aba61c15a6a947f18cd0a8b113",
-    "qa_card_closing_payment.py": "aed02e40c8b418ea599269c968fc14b177dc3d3933382a0ccc60cc2677166ef3",
+    "qa_card_closing_payment.py": "8aa15406fef5fab1d68b02559040edcc17944ec019f41475947f461e26eb6c7b",
     "qa_card_credit_ui.cjs": "845f5f6903f0a64e99d1fc87366d6b1e84df942a08d7a77a3e108e2b68033636",
     "qa_card_edits.py": "e5bfc04f360061883b7b845a34db568240de0c4dffd0d802fc83181191f60333",
     "qa_card_extensions.py": "a09dbcf2e9177a2b93d5411424ef78e5f4ff67469490e36854e7cf3c02a65b17",
@@ -496,7 +496,7 @@
     "runtime/b3_settlement_days.py": "64737e387f8de97647c1cd31c1e4d1d2b19cb64309b050447906af09962cfbac",
     "runtime/balance_safety.py": "67a6f51855d5691346cab4b97792e21f0cf4642685b795d75eb46862e2cd79d0",
     "runtime/bank_report_import.py": "ed6dc1e134513a9689ce6ec7195749341eb018659a8ed606ec8afc7b2e877033",
-    "runtime/beta_access_http.py": "0d6afa83d096cdc0cf7cbdf633f105edb63263f777ac269a6b18ed0c3b1593b4",
+    "runtime/beta_access_http.py": "87a2ecf60fea3c98c152e711c7db87e7fe2b710f0ced85c555803825b36a5627",
     "runtime/beta_card_diagnostics.py": "e1459f6d45206b314931b9639de18b14fde2c7ba22bc726b9279bc764be68624",
     "runtime/beta_identity.py": "e2524eea0e2a223f47c064514754422706fc57297b639b543a4025814594e797",
     "runtime/beta_imports.py": "9960636a33f658d1c30ed6177dde515f38eb9fa812c4cfb3ede494683e326163",
@@ -514,7 +514,7 @@
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
     "runtime/beta_static/beta.css": "74b671e6f2c158e07df509e80fd7a8623cb9929466ba3dd82a16069796babb65",
-    "runtime/beta_static/beta.js": "03934eaee04c42f6939981f44b67e7a9ab38a47bcbc61e08b2ed37087fc949d4",
+    "runtime/beta_static/beta.js": "bba163845271852b13e6867b314074f17a56e2cf45e38b7baddcab3659153811",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -556,7 +556,7 @@
     "runtime/beta_static/tutorial-importacao-ilustracoes/12.png": "1b92b7973a46fb517f086edee8003abea7a5d1b91a2af812b69f49f6e81b3c0d",
     "runtime/beta_static/tutorial-importacao-ilustracoes/13.png": "7335c4729791233aa10ef5b4d77cd635b8d24a3e4c54703f8b7e428e406dc252",
     "runtime/beta_static/tutorial-importacao-ilustracoes/14.png": "68c3b9101566448ce82b970ca71c876b849b9be620115e8c8ebffc9fb841a158",
-    "runtime/beta_writes.py": "824ace7ea14d272c77c05f575b01c6659c5586d1a1a10c54fdc86eb0c154c449",
+    "runtime/beta_writes.py": "206db89f5ecb261981720252ccadf5327ed90fb7091c712d9e21b71436a1c347",
     "runtime/bradesco_import.py": "76533459930f7d009b1635e37beff6f00384dd7423047c4413acaaadae935f58",
     "runtime/budget_natures.py": "9ccd0d6e88c8a3c55e185dac36b93a8336edd10771fae7a1bfec70ed13e3113d",
     "runtime/budget_notices.py": "ef5eb04e6d178babbf7e1f3efbbc3d8fd0e7f0fd20a5035eb32d199de6ff1489",
@@ -658,7 +658,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "dc5faacb9b20cc3e1c296d959598ee404098cb80753bcfec5d13eee5c0ea9ed7",
+    "runtime/help_tutorials.py": "0cf4958042150c2554a8f8fc828fe7db2ed572c68de244cd5db60125604aea7f",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
     "runtime/ia_perguntas_jobs.py": "cdca61d6d6df012aa76f7aac63a30f40bcb75784f401bd3ee4c24997891d10ed",
@@ -940,7 +940,7 @@
     "runtime/release_news.py": "e4b2ee53a6683c2afe3c04c634723112bd250fbcf2c43a239857b63072c910ad",
     "runtime/report_indexes.py": "f0c6b2a31336ee6a6de95c2a2edbb62ff211b72fd9d57f6cea954934a12de167",
     "runtime/reversal_policy.py": "fc7682032c37800edfb3c57be2d4d46a888bcf97c85d155ac1129b89b795ac17",
-    "runtime/reversals.py": "278fc26afa8b45859456230189d5f27d67cf211d857fc702aa3ffc2e2f6152db",
+    "runtime/reversals.py": "e9dc1d964f23626d24fce5bb2f716247ab66ed03bd86d393e742ebc070961a88",
     "runtime/second_factors.py": "a3ba760cf5327b596493ef7853dca94e5e941b69b6958a9a9a12d14d4aaceeb4",
     "runtime/session_approval.py": "f70f6cf9c9e8cf64d419707428df3e8f32c879f255fc76d0e82d7809c8c91565",
     "runtime/signup_flow.py": "a3e0bd2a03039bd596896d649e25b365b1b9b908b97453ee9378f9c2d7883d5d",
@@ -1050,15 +1050,15 @@
     "IA ajuda com um ticker confirmado; outros campos continuam sujeitos à conferência manual"
   ],
   "previous_revision": {
-    "revision": "r87",
-    "sha256": "f8596532f998bc47ff603002eb0fc0f5e89359354af5bfd0f89c0cfde88541a2"
+    "revision": "r88",
+    "sha256": "5305dec63847aaabb0aa500569f02feefede9aa536bac2263fca6a69f530f135"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r88 (após ativação)",
+    "homologacao_local_50941": "r89 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1166,7 +1166,8 @@
     "r85: conciliação do pagamento de fatura nas duas páginas (status único), Regras de preenchimento (ordenar, filtrar, criar) e Data da liquidação nas notas.",
     "r86: comprovantes na compra do cartão realizada, no padrão do lançamento da conta.",
     "r87: comprovante na compra nova (anexado após gravar realizada), aviso sem bloqueio para fatura anterior à da compra e tópicos da Ajuda.",
-    "r88: GCAP com cadastro de vendas, alíquotas progressivas, isenção de cripto até R$ 35 mil/mês e vencimento; tópico na Ajuda."
+    "r88: GCAP com cadastro de vendas, alíquotas progressivas, isenção de cripto até R$ 35 mil/mês e vencimento; tópico na Ajuda.",
+    "r89: ação atômica ledger-reversal-edit (cancela e recria a contrapartida numa transação, limite do original preservado); botão Editar estorno; tópico na Ajuda."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

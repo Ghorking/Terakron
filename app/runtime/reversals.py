@@ -141,6 +141,53 @@ class Reversals:
             db.execute('INSERT INTO reversal_commands(request_key,payload_hash,reversal_id) VALUES(?,?,?)',(key,digest,rid))
             return self.get(db,rid)
 
+    def edit(self,data):
+        """P_ESTORNO_EDICAO_01 (11/12/2026): edita um estorno numa única transação.
+        Cancela a contrapartida atual (com auditoria) e grava a nova, mantendo o vínculo com o lançamento original."""
+        if not isinstance(data,dict) or set(data)-{'reversal_id','amount','day','description','reason','confirmed','request_key','_negative_confirmation'}:
+            raise ValueError('Dados da edição do estorno inválidos.')
+        identity=data.get('reversal_id')
+        if type(identity) is not int or not 0<identity<=9223372036854775807 or data.get('confirmed') is not True:
+            raise ValueError('Confirme qual estorno será editado.')
+        key=self.accounts.entry_lifecycle.command_key(data.get('request_key'))
+        digest=hashlib.sha256(json.dumps(dict({k:v for k,v in data.items() if k!='_negative_confirmation'},operation='edit'),sort_keys=True,ensure_ascii=True).encode()).hexdigest()
+        with self.accounts.write_lock,self.accounts.recurrences.atomic(),self.accounts.connect() as db:
+            replay=db.execute('SELECT payload_hash,reversal_id FROM reversal_commands WHERE request_key=?',(key,)).fetchone()
+            if replay:
+                if replay[0]!=digest:raise ValueError('Identificador já usado para outros dados.')
+                return self.get(db,replay[1])
+            current=self.get(db,identity)
+            if current['canceled']:raise FinanceValidationError('Este estorno foi cancelado. Atualize o extrato.',code='203')
+            for table,query,message in (
+                    ('investment_operation_reversals','''SELECT 1 FROM investment_operation_reversals r JOIN lifecycle_entries e ON e.id=r.entry_id
+                       WHERE r.reversal_id=? OR ('m:'||e.movement_id)=? LIMIT 1''','Este lançamento faz parte do estorno de um investimento.'),
+                    ('investment_note_corrections','''SELECT 1 FROM investment_note_corrections c, json_each(c.entries) e
+                       WHERE json_extract(e.value,'$.reversal_id')=? AND ?=? LIMIT 1''','Este lançamento faz parte do estorno de uma nota de corretagem.')):
+                params=(identity,current['original_reference']) if table=='investment_operation_reversals' else (identity,1,1)
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name=?",(table,)).fetchone() and db.execute(query,params).fetchone():
+                    raise FinanceValidationError(message)
+            reason=data.get('reason') or current['reason'] or ''
+            db.execute('INSERT INTO reversal_cancellations(reversal_id,reason,actor) VALUES(?,?,audit_actor())',(identity,'Estorno editado'))
+            if current['transfer_id']:
+                self.accounts.transfers.change_deleted(dict(transfer_id=current['transfer_id'],deleted=True))
+            else:db.execute('UPDATE movements SET deleted=1 WHERE id=?',(current['movement_id'],))
+            preview=self._preview(db,current['original_reference']);original=preview['original']
+            request=dict(reference=current['original_reference'],amount=data.get('amount'),day=data.get('day'),description=data.get('description'),
+                         reason=reason,confirmed=True,signature=ReversalPolicy.signature(original,preview['used_cents']),
+                         cents=self.accounts.parse_amount(data.get('amount')))
+            plan=ReversalPolicy.plan(original,preview['used_cents'],request)
+            amount=f"{plan['cents']//100}.{plan['cents']%100:02d}"
+            if plan['kind']=='transfer':
+                tid=self.accounts.transfers.save(dict(source_id=plan['account_id'],destination_id=plan['destination_id'],amount=amount,day=plan['day'],description=plan['description']))
+                entry=self.accounts.entry_lifecycle.adopt(transfer_id=tid);mid=None
+            else:
+                mid=self.accounts.add_movement(dict(kind=plan['kind'],account_id=plan['account_id'],day=plan['day'],amount=amount,description=plan['description']))
+                entry=self.accounts.entry_lifecycle.adopt(movement_id=mid);tid=None
+            nature,origin=ReversalPolicy.reference(original['reference'])
+            rid=db.execute('''INSERT INTO reversals(original_reference,original_movement_id,original_transfer_id,entry_id,movement_id,transfer_id,cents,economic_kind,category_id,day,reason)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)''',(original['reference'],origin if nature=='m' else None,origin if nature=='t' else None,entry['id'],mid,tid,plan['cents'],plan['economic_kind'],plan['economic_category_id'],plan['day'],plan['reason'])).lastrowid
+            db.execute('INSERT INTO reversal_commands(request_key,payload_hash,reversal_id) VALUES(?,?,?)',(key,digest,rid))
+            return self.get(db,rid)
     def cancel(self,data):
         if not isinstance(data,dict) or set(data)-{'reversal_id','confirmed','reason','request_key','_negative_confirmation'}:
             raise ValueError('Dados de cancelamento inválidos.')

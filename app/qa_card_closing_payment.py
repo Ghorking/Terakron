@@ -214,6 +214,27 @@ def main():
         statement = queries.statement('qa','qa','2026-05',1)
         assert statement['summary']['final'] == 95000
         assert next(r for r in statement['rows'] if r['id']==entry['movement_id'])['reversal_id']==entry['id']
+        # P_ESTORNO_EDICAO_01: editar troca a contrapartida numa transação e preserva o vínculo.
+        edit = dict(request_key='qa-ledger-edit',reversal_id=entry['id'],amount='40.00',day='2026-05-22',description='Estorno QA editado',reason='')
+        edited = commands.execute('qa','qa','ledger-reversal-edit',edit)
+        assert edited == commands.execute('qa','qa','ledger-reversal-edit',edit)
+        assert edited['id']!=entry['id'] and edited['cents']==4000 and edited['day']=='2026-05-22' and edited['reason']=='Devolução'
+        assert queries.statement('qa','qa','2026-05',1)['summary']['final'] == 96000
+        try:
+            commands.execute('qa','qa','ledger-reversal-edit',dict(edit,request_key='qa-ledger-edit-old'))
+        except Exception as error:
+            assert 'cancelado' in str(error)
+        else:
+            raise AssertionError('editou estorno já substituído')
+        try:
+            commands.execute('qa','qa','ledger-reversal-edit',dict(edit,request_key='qa-ledger-edit-big',reversal_id=edited['id'],amount='81.00'))
+        except Exception:
+            pass
+        else:
+            raise AssertionError('estorno acima do original')
+        assert queries.statement('qa','qa','2026-05',1)['summary']['final'] == 96000
+        entry = edited
+        print('APROVADO: edição de estorno troca a contrapartida de forma atômica e mantém o limite do original.')
         commands.execute('qa','qa','ledger-reversal-cancel',dict(request_key='qa-ledger-cancel',
             reversal_id=entry['id'],reason='Cadastro incorreto'))
         statement = queries.statement('qa','qa','2026-05',1)

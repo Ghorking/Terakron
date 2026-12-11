@@ -484,7 +484,7 @@ def apply_pages(home, assets):
     mime, css = assets['/beta.css']
     assets['/beta.css'] = mime, css + b'\n' + (PARTS/'paginas.css').read_bytes() + b'\n' + (PARTS/'resultado-lote.css').read_bytes() + b'\n' + (PARTS/'editar-nota.css').read_bytes()
     for name in ('beta.js','beta.css'):
-        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=131"')
+        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=132"')
     if '/tutorial' in assets:
         tutorial_mime, tutorial = assets['/tutorial']
         opening = b'<article id="entrada-carteira">'

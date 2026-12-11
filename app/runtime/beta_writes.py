@@ -168,6 +168,7 @@ class BetaWrites:
         'ledger-reversal-preview': {'request_key','reference'},
         'ledger-reversal': {'request_key','reference','amount','day','description','reason','signature'},
         'ledger-reversal-cancel': {'request_key','reversal_id','reason'},
+        'ledger-reversal-edit': {'request_key','reversal_id','amount','day','description','reason'},
         'ledger-reversal-cancel-preview': {'request_key','reversal_id'},
         'card-conference':{'request_key','purchase_id','expected_revision','reconciled','day','reason'},
         'ledger-bulk-conference':{'request_key','items','reconciled','day'},
@@ -637,8 +638,8 @@ class BetaWrites:
                     entry = accounts.occurrence_lifecycle.save(payload)
                 result = self._set_deleted_entry(db, accounts,
                     dict(entry_id=entry['id'], expected_revision=entry['revision'], deleted=True), confirm_balance)
-            elif action in ('ledger-reversal','ledger-reversal-cancel'):
-                if action=='ledger-reversal-cancel':
+            elif action in ('ledger-reversal','ledger-reversal-cancel','ledger-reversal-edit'):
+                if action in ('ledger-reversal-cancel','ledger-reversal-edit'):
                     reversal = self._ledger_reversal_record(db, accounts, data['reversal_id'])
                     reference = reversal['original_reference']
                 else:
@@ -648,6 +649,7 @@ class BetaWrites:
                 scoped = sha256(f'{action}:{context.user_id}:{key}'.encode()).hexdigest()
                 command = dict(data, request_key=scoped, confirmed=True)
                 result = (accounts.reversals.cancel(command) if action=='ledger-reversal-cancel'
+                          else accounts.reversals.edit(command) if action=='ledger-reversal-edit'
                           else accounts.reversals.save(command))
                 confirm_balance(before, self._balances(db, ids))
             elif action == 'delete-entry':

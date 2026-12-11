@@ -4540,6 +4540,19 @@ async function openLedgerReversal(item, button) {
       form.elements.amount.value = (quote.remaining_cents/100).toFixed(2).replace('.',',');
       form.elements.description.value = ('Estorno: ' + item.description).slice(0,160);
     }
+    // P_ESTORNO_EDICAO_01 (11/12/2026): editar o estorno troca a contrapartida numa única transação.
+    let editButton=byId('ledger-reversal-edit');
+    if(!editButton){editButton=document.createElement('button');editButton.type='button';editButton.id='ledger-reversal-edit';editButton.className='secondary';editButton.textContent='Editar estorno';form.querySelector('.actions')?.prepend(editButton)}
+    editButton.hidden=!cancel;
+    editButton.onclick=()=>{
+      ledgerReversal.mode='edit';editButton.hidden=true;fields.hidden=fields.disabled=false;
+      form.elements.reason.required=false;
+      form.elements.day.min=cancellation.original.day;form.elements.day.max=currentFinanceDay();
+      form.elements.day.value=item.day;form.elements.amount.value=(Math.abs(item.cents)/100).toFixed(2).replace('.',',');
+      form.elements.description.value=item.description.slice(0,160);
+      form.querySelector('.primary').textContent='Salvar edição';byId('ledger-reversal-title').textContent='Editar estorno';
+      form.elements.amount.focus();
+    };
     ledgerReversalDialog.showModal();
   } catch(error) {
     if(current())status(error.message,true);
@@ -4564,7 +4577,9 @@ bindSubmit(ledgerReversalForm,async data=>{
   const sameSession=()=>workspace===owner&&accessGeneration===session;
   const current=()=>ledgerReversalDialog.open&&ledgerReversal===context&&sameSession();
   try{
-    if(item.reversal_id){
+    if(item.reversal_id&&context.mode==='edit'){
+      await saveCommand(ledgerReversalForm,'ledger-reversal-edit',{reversal_id:item.reversal_id,amount:data.amount,day:data.day,description:data.description,reason:data.reason||''});
+    }else if(item.reversal_id){
       await saveCommand(ledgerReversalForm,'ledger-reversal-cancel',{reversal_id:item.reversal_id,reason:data.reason});
     }else{
       await saveCommand(ledgerReversalForm,'ledger-reversal',{...data,reference:item.reversal_reference,signature:quote.signature});
@@ -4578,7 +4593,7 @@ bindSubmit(ledgerReversalForm,async data=>{
   await loadLists();
   if(!sameSession())return;
   await refresh();
-  if(sameSession())status(item.reversal_id?'Estorno cancelado.':'Estorno registrado.');
+  if(sameSession())status(context.mode==='edit'?'Estorno editado.':item.reversal_id?'Estorno cancelado.':'Estorno registrado.');
 });
 
 function openPaymentCancel(item) {

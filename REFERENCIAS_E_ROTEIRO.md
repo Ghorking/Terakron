@@ -5950,3 +5950,6 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 ### 1.0088 r88 — 11/12/2026 (homologação local 50941)
 - P_IR_GCAP_01: aba GCAP em Investimentos > Impostos (em teste). Tabela gcap_sales; ações invest-gcap-save/invest-gcap-remove; consulta investment-review/gcap/AAAA-12. Alíquotas progressivas por faixa (15/17,5/20/22,5%), isenção de cripto com vendas do mês até R$ 35 mil, vencimento no último dia útil do mês seguinte (sem feriados). Isenções de imóvel e reinvestimento não aplicadas.
 - Teste qa_gcap_r88.py. Suíte 135/0. ZIP 5305dec63847aaabb0aa500569f02feefede9aa536bac2263fca6a69f530f135; backup backups\homologacao-local-antes-10088-r88-20261211-194354453.
+
+### 1.0088 r89 — 11/12/2026 (homologação local 50941)
+- P_ESTORNO_EDICAO_01: reversals.edit (cancela a contrapartida com motivo 'Estorno editado' e grava a nova na mesma transação; limite do original e bloqueios de investimento/nota preservados); ação ledger-reversal-edit; botão Editar estorno no pop-up. Teste em qa_card_closing_payment.py; conferido na 50990. Suíte 135/0. ZIP b292f950a821f18d6f0792ef71277ab591301fc495d5d2fd3e58e7765ccfe8af; backup backups\homologacao-local-antes-10088-r89-20261211-195416404.
