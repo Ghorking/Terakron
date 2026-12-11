@@ -1,0 +1,920 @@
+function investmentAssetPage(options) {
+  const {body, toolbar, catalogue, initial, cutoff, account, base, element, action, money, noteDay,
+    openCorrection, openNote, register, back, refresh, active} = options;
+  // r49: classes aceitas pelo servidor (investment_records.CLASSES).
+  const ASSET_CLASSES=['Fundo','Fundo de renda fixa','Fundo multimercado','Fundo de ações','Fundo cambial','FMP-FGTS','Ação','FII','FIAGRO','FI-Infra','FIP','BDR','ETF','ETF de renda fixa','Tesouro Direto','CDB','RDB','LCA','LCI','LC','LIG','CRA','CRI','LF','Debênture','Derivativo','Opção','Direito de subscrição','Contrato a termo','Mercado futuro','Criptomoeda','Moeda','Imóvel','Outros ativos','PGBL','VGBL','COE','Ação no exterior'];
+  const page=element('section');
+  page.className='investment-asset-page';
+  const title=element('h2');
+  title.tabIndex=-1;
+  const header=element('header');
+  const nav=element('form');
+  nav.className='investment-asset-search';
+  nav.setAttribute('role','search');
+  nav.setAttribute('aria-label','Buscar ativo na Carteira');
+  const previous=action('‹',()=>choose(selected-1));
+  const next=action('›',()=>choose(selected+1));
+  previous.setAttribute('aria-label','Ativo anterior');
+  next.setAttribute('aria-label','Próximo ativo');
+  const label=element('label','Código ou ticker na Carteira');
+  const input=element('input');
+  input.type='search';
+  input.autocomplete='off';
+  const list=element('datalist');
+  list.id='investment-asset-search-codes';
+  input.setAttribute('list',list.id);
+  label.append(input);
+  const submit=element('button','Buscar');
+  submit.type='submit';
+  const notice=element('p');
+  notice.setAttribute('role','status');
+  const matches=element('div');
+  matches.className='investment-asset-match-list';
+  const switches=element('div');
+  switches.className='investment-asset-switches';
+  switches.append(previous,label,next,submit,list);
+  nav.append(switches,notice,matches);
+  toolbar.querySelector('.investment-asset-search')?.remove();
+  toolbar.append(nav);
+  const identity=element('div'), termsLine=element('p');
+  termsLine.className='investment-asset-terms';
+  identity.append(title,termsLine);
+  const coverage=element('span');
+  coverage.className='investment-asset-coverage';
+  const operations=element('details');
+  operations.className='investment-asset-register';
+  operations.append(element('summary','Novo lançamento'));
+  const optionsPanel=element('div');
+  const operationButtons=[];
+  for(const [label,mode,fixedLabel] of [['Nova aplicação','fund-new','Aplicação'],
+    ['Vender ou resgatar','investment-exit','Resgate'],['Registrar provento','payout-new','Cupom de juros'],
+    ['Transferência de custódia','custody','Transferência de custódia']]){
+    const button=action(label,()=>{
+      operations.open=false;
+      register(mode,catalogue[selected]);
+    });
+    operationButtons.push({button,label,fixedLabel,mode});
+    optionsPanel.append(button);
+  }
+  operations.append(optionsPanel);
+  const controls=element('div');
+  controls.className='investment-asset-header-actions';
+  const termsEdit=action('Editar condições do título',()=>openTermsEditor(catalogue[selected]));
+  termsEdit.className='investment-review-link investment-terms-edit';
+  termsEdit.title='Corrigir indexador, taxa, vencimento ou emissor sem movimentar o caixa';
+  const editPosition=action('Editar posição inicial',()=>openInitialPositionEditor(catalogue[selected]));
+  const editablePositions=item=>(options.initialPositions||[]).filter(row=>
+    row.asset===item.id&&row.initial_value&&(!account||String(row.account)===account));
+  // r41: editar o cadastro do ativo direto da página do ativo.
+  // r43: Editar ativo reúne todos os dados. Renda fixa: cadastro do título com a posição inicial (data, quantidade, valor e aplicado)
+  // ou, quando veio de aplicação, condições com data e valor aplicados. Demais ativos: nome, classe e identificadores.
+  // r49: um só Editar ativo (pedido do Wilson): cadastro, condições, aplicação e posições na mesma janela.
+  const editAsset=action('✎ Editar ativo',()=>openTermsEditor(catalogue[selected]));
+  editAsset.className='investment-review-link investment-asset-edit';editAsset.title='Editar cadastro, condições do título e posições do ativo';
+  controls.append(coverage,editAsset,operations);
+  header.append(identity,controls);
+  const rateLabels={cdi:'% do CDI',fixed:'% a.a. prefixado',ipca:'% a.a. + IPCA','cdi-plus':'% a.a. + CDI',
+    selic:'% da Selic',igpm:'% a.a. + IGP-M',tr:'% a.a. + TR'};
+  const rate=terms=>terms.rate!=null&&rateLabels[terms.rate_type]?
+    String(terms.rate).replace('.',',')+rateLabels[terms.rate_type]:'';
+  const sections=element('div');
+  sections.className='investment-asset-sections';
+  const summary=action('Resumo',()=>show('summary'));
+  const history=action('Histórico de operações',()=>show('history'));
+  const returns=action('Rentabilidade',()=>show('returns'));
+  // r69: Eventos corporativos publicados pela B3 (proventos, bonificações e desdobramentos) desde 01/01/2026.
+  const corporate=action('Eventos corporativos',()=>show('events'));
+  sections.append(summary,history,returns,corporate);
+  const content=element('div');
+  const backLink=action('← Carteira',back);backLink.className='investment-back';page.append(backLink,header,sections,content);
+  body.replaceChildren(page);
+  let selected=Math.max(0,catalogue.findIndex(item=>item.id===initial));
+  let tab=options.tab||'summary',generation=0,returnMonths=12;
+  const normalize=value=>value.trim().toLocaleUpperCase('pt-BR');
+  // r41: uma sugestão por ativo (antes, ticker e ISIN apareciam como duas linhas com o mesmo nome).
+  const knownCodes=new Set();
+  for(const item of catalogue){
+    const codes=item.codes.filter(code=>!knownCodes.has(normalize(code)));
+    if(!codes.length){const choice=element('option');choice.value=item.name;list.append(choice);continue;}
+    for(const code of codes)knownCodes.add(normalize(code));
+    const choice=element('option');
+    choice.value=codes[0];
+    const extra=[item.name,...codes.slice(1)].filter(text=>normalize(text)!==normalize(codes[0]));
+    if(extra.length)choice.label=codes[0]+' · '+extra.join(' · ');
+    list.append(choice);
+  }
+  nav.onsubmit=event=>{
+    event.preventDefault();
+    const code=normalize(input.value);
+    matches.replaceChildren();
+    let found=catalogue.map((item,index)=>({item,index})).filter(({item})=>item.codes.some(value=>normalize(value)===code));
+    // r49: sem código exato, procura por parte do nome, ticker ou ISIN, sem diferenciar maiúsculas e acentos.
+    const plain=text=>String(text||'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleUpperCase('pt-BR');
+    if(!found.length&&code)found=catalogue.map((item,index)=>({item,index})).filter(({item})=>[item.name,...item.codes].some(value=>plain(value).includes(plain(code))));
+    if(found.length===1){choose(found[0].index);return;}
+    notice.textContent=found.length?'Mais de um ativo usa esse código. Escolha o ativo.':
+      code?'Nenhum ativo da Carteira com esse nome, código ou ticker.':'Informe o código ou ticker.';
+    for(const {item,index} of found)matches.append(action(item.name,()=>choose(index)));
+  };
+  function choose(index){
+    if(!catalogue[index])return;
+    selected=index;
+    const item=catalogue[index];
+    const privateTitle=item.fixed&&!('title' in item.terms);
+    for(const {button,label,fixedLabel,mode} of operationButtons){
+      button.textContent=privateTitle?fixedLabel:label;
+      button.hidden=false; // r70: transferência de custódia para qualquer ativo (antes só títulos privados)
+    }
+    editPosition.hidden=!privateTitle||!editablePositions(item).length;
+    title.textContent=item.terms.issuer?item.kind+' · '+item.terms.issuer:item.name;
+    termsLine.textContent=[rate(item.terms),item.terms.expiry?'Vence em '+noteDay(item.terms.expiry):'',...item.codes].filter(Boolean).join(' · ');
+    const covered=item.positions.filter(position=>position.cents!=null);
+    coverage.textContent=!covered.length?'Sem cobertura':covered.length<item.positions.length?'Cobertura parcial':
+      covered.some(position=>position.estimated_value)?'Inclui estimativa':'Com cotação';
+    coverage.classList.toggle('has-gap',covered.length<item.positions.length);
+    termsEdit.hidden=!item.fixed;
+    input.value=item.codes[0]||'';
+    input.placeholder=item.name;
+    previous.disabled=index===0;
+    next.disabled=index===catalogue.length-1;
+    notice.textContent='';
+    matches.replaceChildren();
+    show(tab);
+  }
+  function field(list,label,value){
+    const group=element('div');
+    group.append(element('dt',label),element('dd',value));
+    list.append(group);
+  }
+  function renderSummary(item){
+    const info=element('dl');
+    info.className='investment-asset-fields';
+    field(info,'Classe',item.kind);
+    if(item.codes.length)field(info,'Código ou ticker',item.codes.join(' · '));
+    if(item.terms.issuer)field(info,'Emissor',item.terms.issuer);
+    if(item.terms.expiry)field(info,'Vencimento',noteDay(item.terms.expiry));
+    if(rate(item.terms))field(info,'Taxa contratada',rate(item.terms));
+    const principal=['CDB','RDB','LCI','LCA','LC','LF','LIG','CRI','CRA','Debênture'].includes(item.kind);
+    const metrics=element('dl');
+    metrics.className='investment-asset-metrics';
+    function total(label,rows,amount,unavailable){
+      const partial=rows.length&&rows.length<item.positions.length;
+      field(metrics,label+(partial?' · parcial':''),rows.length?money.format(rows.reduce((sum,row)=>sum+amount(row),0)/100):unavailable);
+    }
+    total(principal?'Principal aplicado':'Custo apurado',item.positions.filter(row=>row.cost_cents!=null),row=>row.cost_cents,'Indisponível');
+    total(item.positions.some(row=>row.estimated_value)?'Valor atual com estimativas':'Valor atual',
+      item.positions.filter(row=>row.cents!=null),row=>row.cents,'Sem cobertura');
+    total('Resultado',item.positions.filter(row=>row.cost_cents!=null&&row.cents!=null),
+      row=>row.cents-row.cost_cents,'Indisponível');
+    const registration=element('section'),positions=element('section');
+    registration.className=positions.className='investment-detail-panel';
+    registration.append(element('h3','Cadastro'),info);
+    if(item.termsHistory?.length){
+      const changes=element('details');
+      changes.className='investment-terms-history';
+      changes.append(element('summary','Alterações das condições ('+item.termsHistory.length+')'));
+      const lines=element('ul');
+      for(const change of item.termsHistory)lines.append(element('li',noteDay(change.day)+' · '+change.before+' → '+change.after));
+      changes.append(lines);
+      registration.append(changes);
+    }
+    positions.append(element('h3','Posição por conta'));
+    content.append(metrics,registration,positions);
+    for(const position of item.positions){
+      const values=element('dl');
+      values.className='investment-asset-fields';
+      const principal=['CDB','RDB','LCI','LCA','LC','LF','LIG','CRI','CRA','Debênture'].includes(item.kind);
+      if(!principal&&position.quantity!=null)field(values,'Quantidade',String(position.quantity).replace('.',','));
+      field(values,principal?'Principal aplicado':'Custo apurado',
+        position.cost_cents==null?'Indisponível':money.format(position.cost_cents/100));
+      if(position.unit_price!=null)field(values,'Cotação',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:8}).format(position.unit_price));
+      field(values,position.estimated_value?'Valor atual estimado':'Valor atual',position.cents==null?'Sem cobertura':money.format(position.cents/100));
+      if(position.estimated_value)field(values,'Origem do valor',position.estimated_value.source);
+      if(position.cents!=null&&position.cost_cents!=null)field(values,'Resultado',money.format((position.cents-position.cost_cents)/100));
+      for(const term of values.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
+      positions.append(element('h4',position.accountName),values);
+    }
+    for(const value of metrics.querySelectorAll('dd'))if(value.textContent.startsWith('-'))value.classList.add('negative');
+  }
+  function renderReturn(item,request){
+    const heading=element('h3','Rentabilidade acumulada');
+    const period=element('select');
+    for(const count of [3,6,12])period.add(new Option(count+' meses',count));
+    period.value=String(returnMonths);
+    const label=element('label','Período ');
+    label.append(period);
+    const status=element('p');
+    status.setAttribute('role','status');
+    const chart=element('div');
+    chart.className='asset-return-chart';
+    content.append(heading,label,status,chart);
+    let query=0;
+    async function load(){
+      const current=++query;
+      returnMonths=Number(period.value);
+      status.textContent='Consultando rentabilidade e referências…';
+      chart.replaceChildren();
+      const params=new URLSearchParams({asset:item.id,months:returnMonths});
+      if(account)params.set('account',account);
+      try{
+        const result=await api(base+'investment-review/rentabilidade/'+cutoff+'?'+params);
+        if(!active()||!chart.isConnected||request!==generation||current!==query)return;
+        const last=result.dates.at(-1);
+        status.textContent=noteDay(result.dates[0])+' a '+noteDay(last)+' · Fechamentos mensais'+
+          (result.estimated?' · Inclui estimativa bruta contratual':'');
+        drawAssetReturn(chart,result,element,noteDay);
+      }catch(error){
+        if(active()&&chart.isConnected&&request===generation&&current===query)status.textContent=error.message;
+      }
+    }
+    period.onchange=load;
+    load();
+  }
+
+  async function renderEvents(item,request){
+    const loading=element('p','Consultando a B3…');loading.setAttribute('role','status');content.append(loading);
+    let data;
+    try{data=await api(base+'investment-review/proventos-b3/'+new Date().toLocaleDateString('sv-SE').slice(0,7)+'?asset='+encodeURIComponent(item.id));}
+    catch(error){if(request===generation)loading.textContent=error.message;return;}
+    if(!active()||!page.isConnected||request!==generation)return;
+    content.replaceChildren();
+    const panel=element('section');panel.className='investment-detail-panel investment-asset-events';
+    panel.append(element('h3','Proventos publicados pela B3 desde 01/01/2026'));
+    const labels={dividend:'Dividendo',jcp:'JCP',yield:'Rendimento',restitution:'Restituição de capital',amortization:'Amortização'};
+    const rows=data.rows||[];
+    if(rows.length){
+      // r69: caixa por linha (e marcar todas) para registrar os novos ou atualizar os divergentes, um a um ou em lote.
+      const tools=window.terakronPayoutTools;
+      const table=element('table');table.className='investment-merge-compare investment-asset-events-table';
+      const head=element('tr'),all=element('input');all.type='checkbox';all.setAttribute('aria-label','Marcar todos');
+      const first=element('th');first.append(all);head.append(first);
+      for(const t of ['Tipo','Data-com','Pagamento','Qtd.','Valor/cota','Líquido','Conta','Situação'])head.append(element('th',t));table.append(head);
+      const checks=[];
+      for(const row of rows){
+        const tr=element('tr'),cell=element('td'),check=element('input');check.type='checkbox';
+        const actionable=!row.registered||row.divergent;check.disabled=!actionable;check.setAttribute('aria-label','Selecionar '+noteDay(row.payment_day));
+        cell.append(check);tr.append(cell);
+        const net=row.divergent?money.format(Number(row.registered_net))+' → '+money.format(Number(row.net)):money.format(Number(row.net));
+        for(const t of [labels[row.payout_type]||row.payout_type,noteDay(row.com_day),noteDay(row.payment_day),row.quantity.replace('.',','),
+          Number(row.rate).toLocaleString('pt-BR',{maximumFractionDigits:6}),net,row.account_name])tr.append(element('td',t));
+        const state=element('td',row.divergent?'Divergente':row.registered?'Registrado':'A registrar');
+        if(row.divergent){state.className='investment-event-divergent';state.title='Valor registrado '+money.format(Number(row.registered_net))+'; pela posição atual na data-com, '+money.format(Number(row.net))+'.';
+          if(tools){const fix=action('Atualizar',()=>tools.correct({entry_id:row.entry_id,label:labels[row.payout_type]||'Provento',name:item.name,suggested_cents:Math.round(Number(row.net)*100)}));fix.className='investment-review-link';state.append(' ',fix);}}
+        tr.append(state);table.append(tr);checks.push([check,row,state]);
+      }
+      const sync=()=>{const live=checks.filter(([c])=>!c.disabled);all.checked=live.length>0&&live.every(([c])=>c.checked);
+        const chosen=live.filter(([c])=>c.checked);go.disabled=!chosen.length;
+        go.textContent=chosen.length?'Registrar / atualizar '+chosen.length+' selecionado(s)':'Registrar / atualizar selecionados';};
+      all.onchange=()=>{for(const [c] of checks)if(!c.disabled)c.checked=all.checked;sync();};
+      const wrap=element('div');wrap.className='table-wrap';wrap.append(table);
+      const status=element('p');status.setAttribute('role','status');status.style.whiteSpace='pre-line';
+      const go=action('Registrar / atualizar selecionados',async()=>{
+        if(!tools){status.textContent='Atualize a página para usar esta ação.';return;}
+        const chosen=checks.filter(([c])=>c.checked&&!c.disabled);
+        const updates=chosen.filter(([,r])=>r.divergent);
+        if(updates.length&&!confirm('Atualizar '+updates.length+' provento(s) para o valor calculado pela posição atual? O lançamento do Extrato acompanha a mudança.'))return;
+        go.disabled=true;let done=0;const failed=[];
+        for(const [check,row,state] of chosen){
+          status.textContent=(done+failed.length+1)+' de '+chosen.length+'…';
+          try{
+            if(row.divergent){
+              const values={day:row.com_day,settlement:row.payment_day,amount:String(row.net),quantity:'',receipt:'B3 '+row.ticker+' '+row.com_day,payout_type:row.payout_type};
+              const opened=await tools.api('investment-operation-change-preview',{entry_id:row.entry_id,action:'open'});
+              values.receipt=opened.receipt??values.receipt;values.day=opened.day||values.day;values.quantity=opened.quantity||'';
+              const plan=await tools.api('investment-operation-change-preview',{entry_id:row.entry_id,action:'edit',values});
+              if(plan.needs_reconciliation)throw new Error('o lançamento está conciliado; use Atualizar nesta linha');
+              await tools.api('investment-operation-change',{entry_id:row.entry_id,action:'edit',values,revision:plan.revision,reason:'Recalculado pela posição na data-com (B3)',confirm_reconciled:false,request_key:crypto.randomUUID()});
+              state.textContent='Atualizado';
+            }else{
+              const values={payout_type:row.payout_type,asset:String(row.asset),cash_account:String(row.account),day:row.com_day,
+                settlement_day:row.payment_day,proceeds:String(row.net),receipt:'B3 '+row.ticker+' '+row.com_day};
+              const preview=await tools.api('investment-payout-preview',values);
+              if(preview.matches.length>1)throw new Error('mais de um crédito compatível no Extrato; registre pelo Registrar provento');
+              const one=preview.matches[0];
+              await tools.api('investment-payout',{...values,cash_choice:one?'link':'create',settlement_revision:preview.revision,
+                ...(one?{cash_candidate:one.id}:{}),request_key:crypto.randomUUID()});
+              state.textContent=one?'Registrado · crédito vinculado':'Registrado';
+            }
+            done++;check.checked=false;check.disabled=true;
+          }catch(error){failed.push(noteDay(row.payment_day)+': '+error.message);}
+        }
+        status.textContent=done+' concluído(s).'+(failed.length?'\nNão feitos:\n'+failed.join('\n'):'');sync();
+      });
+      go.className='primary';
+      for(const [c] of checks)c.onchange=sync;
+      const bar=element('div');bar.className='investment-asset-events-actions';bar.append(status,go);
+      panel.append(wrap,bar);sync();
+    }else panel.append(element('p',(data.skipped||[]).length?'A B3 não respondeu para este ativo: '+data.skipped.map(s=>s.reason).join('; ')+'.':'Nenhum provento publicado com posição sua na data-com.'));
+    const stock=data.stock||[];
+    const others=element('section');others.className='investment-detail-panel';
+    others.append(element('h3','Bonificações, desdobramentos e grupamentos'));
+    if(stock.length){const list=element('ul');for(const s of stock)list.append(element('li',[s.label,'data-com '+noteDay(s.com_day),'fator '+s.factor].join(' · ')));others.append(list,element('small','A quantidade ainda não é ajustada automaticamente; registre o evento pelo Cadastros → Eventos, se precisar.'));}
+    else others.append(element('p','Nenhum evento em ações publicado desde 01/01/2026.'));
+    content.append(panel,others,element('small','Fonte: B3, dados públicos das companhias e fundos listados. A quantidade é a sua posição ao fim da data-com.'));
+  }
+  async function show(section){
+    tab=section;
+    summary.setAttribute('aria-pressed',String(tab==='summary'));
+    history.setAttribute('aria-pressed',String(tab==='history'));
+    returns.setAttribute('aria-pressed',String(tab==='returns'));
+    corporate.setAttribute('aria-pressed',String(tab==='events'));
+    const request=++generation;
+    const item=catalogue[selected];
+    content.replaceChildren();
+    if(tab==='summary'){renderSummary(item);return;}
+    if(tab==='events'){renderEvents(item,request);return;}
+    if(tab==='returns'){renderReturn(item,request);return;}
+    const loading=element('p','Consultando operações…');
+    loading.setAttribute('role','status');
+    content.append(loading);
+    const params=new URLSearchParams({asset:item.id});
+    if(account)params.set('account',account);
+    try {
+      const data=await api(base+'investment-review/historico/'+cutoff+'?'+params);
+      if(!active()||!page.isConnected||request!==generation)return;
+      content.replaceChildren();
+      if(!data.operations.length){content.append(element('p','Nenhuma operação deste ativo até a data selecionada.'));return;}
+      // 07/12/2026: extrato de quantidade, no formato do extrato de conta (mais recentes primeiro).
+      const units=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:8});
+      const principal=['CDB','RDB','LCI','LCA','LC','LF','LIG','CRI','CRA','Debênture'].includes(item.kind);
+      const show=value=>principal?money.format(value):units.format(value);
+      const wrap=element('div');wrap.className='table-wrap investment-quantity-ledger';
+      const table=element('table'),head=table.createTHead().insertRow();
+      for(const label of ['Data','Operação','Entrada','Saída',principal?'Saldo (principal)':'Saldo (quantidade)','Valor','Liquidação','']){
+        const th=element('th',label);if(['Entrada','Saída','Valor'].includes(label)||label.startsWith('Saldo'))th.className='amount';head.append(th);
+      }
+      const body=table.createTBody();
+      let shown=null,shownDay=null,shownDelta=0;
+      for(const row of data.operations){
+        let balance=row.balance_day;
+        if(shownDay===row.day&&shown!=null)balance=shown-shownDelta;
+        shown=balance;shownDay=row.day;shownDelta=row.delta||0;
+        const line=body.insertRow();
+        if(row.reversed)line.className='investment-row-reversed';
+        line.insertCell().textContent=noteDay(row.day);
+        const label=line.insertCell();label.textContent=row.label;
+        if(row.note){
+          label.append(' · ');
+          const link=action('Nota '+row.number,()=>openNote(row.note));
+          link.className='investment-review-link';link.title='Abrir a nota '+row.number;label.append(link);
+        }
+        const inflow=line.insertCell(),outflow=line.insertCell(),saldo=line.insertCell(),value=line.insertCell();
+        inflow.className=outflow.className=saldo.className=value.className='amount';
+        if(row.snapshot)inflow.textContent='Posição '+show(Number(row.quantity));
+        else if(row.delta>0)inflow.textContent=show(row.delta);
+        else if(row.delta<0){outflow.textContent=show(-row.delta);outflow.classList.add('negative');}
+        else if(row.quantity!=null&&row.quantity!=='')inflow.textContent=show(Math.abs(Number(row.quantity)))+(row.reversed?' (estornada)':'');
+        saldo.textContent=balance==null?'—':show(balance);
+        if(balance<0)saldo.classList.add('negative');
+        if(row.cents==null)value.textContent='—';
+        else{value.textContent=money.format(row.cents/100);if(row.cents<0)value.classList.add('negative');}
+        line.insertCell().textContent=row.settlement?noteDay(row.settlement):'—';
+        const actions=line.insertCell();actions.className='table-actions';
+        if(row.attachment_id){
+          const link=element('a','Comprovante');
+          link.href=base+'attachments/'+row.attachment_id;link.target='_blank';link.rel='noopener noreferrer';
+          actions.append(link);
+        }
+        if(row.entry_id&&!row.reversed){
+          const edit=action('Editar',()=>openCorrection(row,'edit',()=>refresh(item.id,tab)));
+          const undo=action('Excluir',()=>openCorrection(row,'delete',()=>refresh(item.id,tab)));
+          edit.className=undo.className='investment-review-link';
+          actions.append(edit,undo);
+        }
+      }
+      wrap.append(table);
+      content.append(wrap,element('small','Saldo após cada operação, considerando posições informadas, aplicações, notas, resgates e eventos corporativos.'));
+    } catch(error){
+      if(active()&&page.isConnected&&request===generation)loading.textContent=error.message;
+    }
+  }
+  function openInitialPositionEditor(item){
+    const rows=editablePositions(item);
+    if(!rows.length)return;
+    const modal=element('dialog'), form=element('form');
+    modal.className='investment-operation-correction investment-terms-dialog';
+    modal.setAttribute('aria-label','Editar posição inicial');
+    const close=element('button','×');close.type='button';close.className='investment-terms-close';
+    close.setAttribute('aria-label','Fechar');close.onclick=()=>modal.close();
+    const intro=element('p','O cadastro do título é compartilhado entre suas posições. A edição da posição inicial não movimenta o caixa.');
+    const fields=element('div'), terms=element('div'), position=element('div');
+    terms.className=position.className='fund-registration-fields';
+    fields.append(element('h3','Cadastro do título'),terms,element('h3','Posição inicial'),position);
+    const review=element('dl'), status=element('p'), unit=element('p'), buttons=element('div');
+    review.className='investment-asset-fields investment-terms-review';review.hidden=true;
+    status.setAttribute('role','status');unit.setAttribute('aria-live','polite');
+    buttons.className='investment-position-actions';
+    const back=element('button','Voltar'), submit=element('button','Conferir alteração');
+    back.type='button';submit.type='submit';submit.className='primary';
+    buttons.append(back,submit);
+    const accounts=options.accounts||[];
+    const accountName=id=>accounts.find(a=>String(a.id)===String(id))?.name||'Conta '+id;
+    const inputs={};
+    function input(parent,key,label,{type='text',choices=null,required=true,numeric=false}={}){
+      const wrapper=element('label',label),node=element(choices?'select':'input');
+      if(choices)for(const [value,name] of choices)node.add(new Option(name,value));
+      else node.type=type;
+      node.required=required;
+      if(numeric){node.inputMode='decimal';if(!['value','applied'].includes(key))node.setAttribute('data-investment-decimal','');}
+      wrapper.append(node);parent.append(wrapper);inputs[key]=node;
+      return node;
+    }
+    const picker=rows.length>1?input(form,'position','Posição a editar',{choices:rows.map((row,i)=>[
+      String(i),accountName(row.account)+' · '+noteDay(row.day)])}):null;
+    input(terms,'product','Tipo',{choices:['CDB','RDB','LCA','LCI','LC','LIG','CRA','CRI','LF','Debênture'].map(kind=>[kind,kind])});
+    input(terms,'issuer','Emissor').maxLength=80;
+    input(terms,'cnpj','CNPJ do emissor',{required:false}).maxLength=18;
+    input(terms,'code','Código ou ISIN',{required:false}).maxLength=40;
+    input(terms,'expiry','Vencimento',{type:'date'});
+    input(terms,'rate_type','Indexador',{choices:[
+      ['cdi','Percentual do CDI'],['fixed','Prefixado ao ano'],['ipca','IPCA + taxa ao ano'],
+      ['cdi-plus','CDI + taxa ao ano'],['selic','Percentual da Selic'],['igpm','IGP-M + taxa ao ano'],['tr','TR + taxa ao ano']]});
+    input(terms,'rate','Taxa (%)',{numeric:true});
+    input(position,'account','Conta',{choices:accounts.map(a=>[String(a.id),a.name])});
+    input(position,'day','Data da posição',{type:'date'});
+    input(position,'quantity','Quantidade',{numeric:true});
+    input(position,'value','Valor total na data (R$)',{numeric:true});
+    input(position,'applied','Valor total aplicado (R$)',{numeric:true,required:false});
+    let original=null, baseline=null, command=null, saving=false;
+    const normalize=text=>{
+      const value=text.trim();
+      return (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(value)?value.replaceAll('.',''):value).replace(',','.');
+    };
+    const read=()=>Object.fromEntries(Object.entries(inputs).filter(([key])=>key!=='position')
+      .map(([key,node])=>[key,(key==='quantity'||key==='rate')?node.value.trim().replace(',','.'):
+        ['applied','value'].includes(key)?normalize(node.value):node.value.trim()]));
+    function showUnit(){
+      const data=read(), quantity=Number(data.quantity);
+      unit.textContent=quantity>0&&data.value&&Number.isFinite(Number(data.value))?'Valor por unidade: '+
+        money.format(Number(data.value)/quantity)+(data.applied&&Number.isFinite(Number(data.applied))?
+          ' · Custo por unidade: '+money.format(Number(data.applied)/quantity):''):'';
+    }
+    function load(row){
+      original=row;command=null;
+      const saved=row.initial_value;
+      const total=value=>(Number(value)*Number(saved.quantity)).toFixed(2).replace('.',',');
+      const values={...item.terms,product:item.kind,account:row.account,day:row.day,
+        quantity:String(saved.quantity).replace('.',','),value:total(saved.value),
+        applied:saved.applied===''?'':total(saved.applied),rate:String(item.terms.rate).replace('.',',')};
+      for(const [key,node] of Object.entries(inputs))if(key!=='position')node.value=values[key]??'';
+      baseline=read();showUnit();status.textContent='';
+    }
+    if(picker)picker.onchange=()=>load(rows[Number(picker.value)]);
+    form.addEventListener('input',showUnit);
+    function reviewMode(on){
+      fields.hidden=unit.hidden=on;review.hidden=!on;
+      if(picker)picker.closest('label').hidden=on;
+      submit.textContent=on?'Salvar alteração':'Conferir alteração';
+    }
+    back.onclick=()=>{if(command){command=null;reviewMode(false);status.textContent='';}else modal.close();};
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(saving)return;
+      const values=read();
+      const changed=Object.keys(values).filter(key=>values[key]!==baseline[key]);
+      if(!changed.length){status.textContent='Nenhum campo foi alterado.';return;}
+      const confirm=command?'1':'0';
+      const payload=command||{...values,asset:String(item.id),original_account:String(original.account),
+        original_day:original.day,expected:original.initial_value};
+      saving=true;submit.disabled=back.disabled=close.disabled=true;status.textContent='Conferindo…';
+      try{
+        await api(base+'title-position-edit',{...payload,confirm,request_key:crypto.randomUUID()});
+        if(!modal.open)return;
+        if(confirm==='1'){
+          status.textContent='Alteração salva.';
+          modal.close();
+          await options.reloadPosition(item.id,tab);
+        }else{
+          command=payload;
+          const display=(key,value)=>value===''?'Em branco':key==='account'?accountName(value):
+            ['day','expiry'].includes(key)?noteDay(value):['applied','value'].includes(key)?money.format(Number(value)):value;
+          review.replaceChildren();
+          for(const key of changed){
+            const label=inputs[key].closest('label').firstChild.textContent;
+            review.append(element('span',label),element('strong',display(key,baseline[key])+' → '+display(key,values[key])));
+          }
+          reviewMode(true);status.textContent='';
+        }
+      }catch(error){if(modal.open)status.textContent=error.message;}
+      finally{saving=false;submit.disabled=back.disabled=close.disabled=false;}
+    };
+    modal.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
+    modal.addEventListener('close',()=>modal.remove(),{once:true});
+    form.append(fields,unit,review,status,buttons);
+    modal.append(close,element('h2','Editar posição inicial'),intro,form);
+    document.body.append(modal);
+    load(rows[0]);modal.showModal();
+  }
+
+  function openTermsEditor(item){
+    if(!item)return;
+    const treasury='title' in item.terms;
+    const modal=element('dialog');
+    modal.className='investment-operation-correction investment-terms-dialog investment-asset-editor';
+    modal.setAttribute('aria-label','Editar ativo');
+    const form=element('form'),fields=element('div'),review=element('dl'),message=element('p'),buttons=element('div');
+    fields.className='fund-registration-fields';review.className='investment-asset-fields investment-terms-review';
+    buttons.className='investment-position-actions';message.setAttribute('role','status');review.hidden=true;
+    const close=element('button','×');close.type='button';close.className='investment-terms-close';
+    close.setAttribute('aria-label','Fechar');close.onclick=()=>modal.close();
+    const cancel=element('button','Voltar'),submit=element('button','Conferir alteração');
+    cancel.type='button';cancel.onclick=()=>modal.close();submit.type='submit';submit.className='primary';
+    buttons.append(cancel,submit);
+    form.append(fields,review,message,buttons);
+    const intro=element('p',item.name+(item.fixed?' · a correção das condições não movimenta o caixa e fica no histórico do ativo.':' · dados do ativo e posição inicial; as operações ficam no Histórico de operações.'));
+    modal.append(close,element('h2','Editar ativo'),intro,form);
+    document.body.append(modal);
+    modal.addEventListener('close',()=>modal.remove(),{once:true});
+    modal.showModal();
+    // r49: Editar ativo único — cadastro, condições do título, aplicação e posições informadas na mesma janela.
+    const record=options.assetRecord?.(item.id)||{};
+    const cad=element('div');cad.className='fund-registration-fields investment-edit-cadastro';
+    cad.append(element('h3','Cadastro'));
+    const cadInputs={};
+    const cadInput=(name,label,value,choices)=>{
+      const box=element('label',label),node=element(choices?'select':'input');node.name='cad_'+name;
+      if(choices)for(const c of choices)node.add(new Option(c,c));else node.type='text';
+      node.value=value==null?'':String(value);box.append(node);cad.append(box);cadInputs[name]=node;return node;};
+    if(!item.fixed)cadInput('name','Nome',record.name??item.name).maxLength=120;
+    const classes=[...ASSET_CLASSES];const currentKind=record.kind||item.kind;
+    if(currentKind&&!classes.includes(currentKind))classes.unshift(currentKind);
+    cadInput('asset_class','Classe',currentKind,classes);
+    cadInput('ticker','Ticker ou código',record.ticker).maxLength=20;
+    cadInput('isin','ISIN',record.isin).maxLength=12;
+    cadInput('cnpj','CNPJ',record.cnpj).maxLength=18;
+    const cadRead=()=>JSON.stringify(Object.fromEntries(Object.entries(cadInputs).map(([k,n])=>[k,n.value.trim()])));
+    let cadBase=cadRead(),extraSaved=false;
+    const pos=element('div');pos.className='investment-edit-positions';
+    pos.append(element('h3','Posição inicial'));
+    const accounts=options.accounts||[];
+    const accName=id=>accounts.find(a=>String(a.id)===String(id))?.name||'Conta '+id;
+    const posRows=(options.initialPositions||[]).filter(r=>r.asset===item.id&&(!account||String(r.account)===account));
+    const num=v=>v==null||v===''?'':String(v).replace('.',',');
+    const dec=v=>{const c=String(v||'').trim();return (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(c)?c.replaceAll('.',''):c).replace(',','.');};
+    // r67: só a posição inicial (a informada mais antiga); lançamentos ficam no Histórico de operações (pedido do Wilson).
+    // r70: uma linha de posição inicial por conta (a mais antiga de cada corretora); a conta pode ser trocada.
+    const sortedRows=[...posRows].sort((x,y)=>String(x.day).localeCompare(String(y.day)));
+    const firstRow=sortedRows[0];
+    const firstRows=[...new Map(sortedRows.map(r=>[String(r.account),r]).reverse()).values()].reverse()
+      .sort((x,y)=>String(x.day).localeCompare(String(y.day)));
+    if(!firstRow)pos.append(element('p','Sem posição inicial informada.'));
+    const posEdits=[];
+    for(const r of firstRows){
+      const line=element('div');line.className='fund-registration-fields investment-edit-position-row';
+      line.append(element('strong',accName(r.account)));
+      if(r.initial_value){
+        const open=action('Editar valor da posição inicial',()=>{modal.close();openInitialPositionEditor(item);});
+        open.className='investment-review-link';
+        const show=(label,value)=>{const box=element('label',label),node=element('input');node.value=value;node.readOnly=true;node.className='investment-locked-field';box.append(node);line.append(box);};
+        show('Data da posição',noteDay(r.day));show('Quantidade',num(r.quantity));line.append(open);pos.append(line);continue;
+      }
+      line.firstChild.remove();
+      const accLabel=element('label','Conta'),acc=element('select');
+      for(const a of accounts)acc.add(new Option(a.name,String(a.id)));
+      if(![...acc.options].some(o=>o.value===String(r.account)))acc.add(new Option(accName(r.account),String(r.account)));
+      acc.value=String(r.account);accLabel.append(acc);line.append(accLabel);
+      const mk=(label,type,value)=>{const box=element('label',label),node=element('input');node.type=type;node.value=value;box.append(node);line.append(box);return node;};
+      const day=mk('Data da posição','date',r.day),qty=mk('Quantidade','text',num(r.quantity)),avg=mk('Preço médio (R$)','text',num(r.average_price));
+      for(const node of [qty,avg]){node.inputMode='decimal';node.setAttribute('data-investment-decimal','');}
+      const rmLabel=element('label'),rm=element('input');rm.type='checkbox';rmLabel.className='investment-position-remove';rmLabel.title='Remover esta posição ao salvar';rmLabel.append(rm,document.createTextNode(' Remover'));line.append(rmLabel);
+      pos.append(line);
+      const edit={r,day,qty,avg,rm,acc};edit.base=()=>[acc.value,day.value,qty.value.trim(),avg.value.trim(),rm.checked].join('|');edit.start=edit.base();
+      posEdits.push(edit);
+    }
+    const add=element('details');add.append(element('summary',firstRow?'Adicionar posição inicial em outra conta':'Informar posição inicial'));
+    const addLine=element('div');addLine.className='fund-registration-fields';add.append(addLine);
+    const addAccLabel=element('label','Conta'),addAcc=element('select');
+    for(const a of accounts)addAcc.add(new Option(a.name,String(a.id)));
+    if(account)addAcc.value=account;addAccLabel.append(addAcc);addLine.append(addAccLabel);
+    const addMk=(label,type)=>{const box=element('label',label),node=element('input');node.type=type;box.append(node);addLine.append(box);return node;};
+    const addDay=addMk('Data da posição','date'),addQty=addMk('Quantidade','text'),addAvg=addMk('Preço médio (R$, opcional)','text');
+    for(const node of [addQty,addAvg]){node.inputMode='decimal';node.setAttribute('data-investment-decimal','');}
+    pos.append(add);
+    form.prepend(cad);review.before(pos);
+    // O calendário só assume o valor depois que o campo está na página.
+    for(const e of posEdits){e.day.value=e.r.day;e.day.dispatchEvent(new Event('change'));e.start=e.base();}
+    const extraChanged=()=>cadRead()!==cadBase||posEdits.some(e=>e.base()!==e.start)||addQty.value.trim()!=='';
+    async function saveExtra(){
+      if(cadRead()!==cadBase){
+        const v=Object.fromEntries(Object.entries(cadInputs).map(([k,n])=>[k,n.value.trim()]));
+        await api(base+'asset-edit',{asset:String(item.id),name:v.name??record.name??item.name,revision:String(record.revision??''),
+          asset_class:v.asset_class,ticker:v.ticker,isin:v.isin,cnpj:v.cnpj,request_key:crypto.randomUUID()});
+        cadBase=cadRead();
+        if(record.revision!=null)record.revision=Number(record.revision)+1;
+      }
+      for(const e of posEdits){
+        if(e.base()===e.start)continue;
+        const body={account:String(e.r.account),asset:String(item.id),original_day:e.r.day,day:e.day.value,quantity:dec(e.qty.value)||String(e.r.quantity),request_key:crypto.randomUUID()};
+        if(e.rm.checked){
+          if(!window.confirm('Remover a posição de '+noteDay(e.r.day)+' em '+accName(e.r.account)+'?'))continue;
+          body.remove='sim';
+        }else{
+          if(e.avg.value.trim())body.average_price=dec(e.avg.value);
+          if(e.acc.value!==String(e.r.account)){
+            if(!window.confirm('Mover a posição de '+noteDay(e.r.day)+' de '+accName(e.r.account)+' para '+accName(e.acc.value)+'?'))continue;
+            body.new_account=e.acc.value;
+          }
+        }
+        await api(base+'position-edit',body);
+        e.r={...e.r,day:e.day.value,account:body.new_account?Number(body.new_account):e.r.account};e.start=e.base();
+      }
+      if(addQty.value.trim()){
+        if(!addDay.value)throw new Error('Informe a data da nova posição.');
+        const body={account:addAcc.value,asset:String(item.id),day:addDay.value,quantity:dec(addQty.value),request_key:crypto.randomUUID()};
+        if(addAvg.value.trim())body.average_price=dec(addAvg.value);
+        await api(base+'position-add',body);
+        addQty.value='';addAvg.value='';
+      }
+      extraSaved=true;
+    }
+    const inputs={};
+    function input(name,label,type,value,options){
+      const box=element('label',label);
+      const node=element(options?'select':'input');
+      node.name=name;
+      if(options)for(const [code,text] of options)node.add(new Option(text,code));
+      else node.type=type;
+      node.value=value==null?'':String(value);
+      box.append(node);fields.append(box);inputs[name]=node;
+      node.addEventListener('input',()=>{pending=null;review.hidden=true;submit.textContent='Conferir alteração';});
+      node.addEventListener('change',()=>{pending=null;review.hidden=true;submit.textContent='Conferir alteração';});
+      return node;
+    }
+    if(item.fixed)fields.append(element('h3','Condições do título'));
+    if(!item.fixed){}
+    else if(treasury){
+      input('title','Título','text',item.terms.title).maxLength=80;
+      input('expiry','Vencimento','date',item.terms.expiry);
+    }else{
+      input('rate_type','Indexador','',item.terms.rate_type,[['cdi','Percentual do CDI'],['fixed','Prefixado ao ano'],
+        ['ipca','IPCA + taxa ao ano'],['cdi-plus','CDI + taxa ao ano'],['selic','Percentual da Selic'],
+        ['igpm','IGP-M + taxa ao ano'],['tr','TR + taxa ao ano']]);
+      const rateInput=input('rate','Taxa contratada (%)','text',item.terms.rate==null?'':String(item.terms.rate).replace('.',','));
+      rateInput.inputMode='decimal';rateInput.setAttribute('data-investment-decimal','');rateInput.required=true;
+      const expiryInput=input('expiry','Vencimento','date',item.terms.expiry);expiryInput.required=true;
+      rateInput.required=false;
+      indexerControls(inputs.rate_type,rateInput,expiryInput.closest('label')).fill(item.terms.rate_type,item.terms.rate);
+      input('issuer','Emissor','text',item.terms.issuer).maxLength=80;
+      input('cnpj','CNPJ do emissor (opcional)','text',item.terms.cnpj).maxLength=18;
+      input('code','Código ou ISIN (opcional)','text',item.terms.code).maxLength=40;
+    }
+    let pending=null,busy=false;
+    // 07/12/2026: a mesma janela edita também a aplicação (datas e valor), pelo serviço do Editar operação.
+    const appFields=element('div'),appNote=element('p'),appInputs={};
+    appFields.className='fund-registration-fields investment-terms-application';appFields.hidden=true;appNote.hidden=true;
+    fields.after(appNote,appFields);
+    const reconcile=element('input');reconcile.type='checkbox';
+    let application=null,appBalance='',appKey='',appText='';
+    const decimal=value=>{const compact=value.trim();
+      return (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(compact)?compact.replaceAll('.',''):compact).replace(',','.');};
+    const reset=()=>{pending=null;review.hidden=true;appBalance='';reconcile.checked=false;submit.textContent='Conferir alteração';};
+    function appInput(name,label,type,value){
+      const box=element('label',label),node=element('input');
+      node.name=name;node.type=type;node.value=value;node.required=true;
+      box.append(node);appFields.append(box);appInputs[name]=node;
+      node.addEventListener('input',reset);node.addEventListener('change',reset);
+      return node;
+    }
+    if(item.fixed&&options.editApplicationInAsset)(async()=>{
+      try{
+        const params=new URLSearchParams({asset:item.id});
+        if(account)params.set('account',account);
+        const data=await api(base+'investment-review/historico/'+cutoff+'?'+params);
+        const candidates=data.operations.filter(row=>row.entry_id&&!row.reversed&&row.cents<0);
+        const opened=[];
+        for(const row of candidates){
+          const original=await api(base+'investment-operation-change-preview',{entry_id:row.entry_id,action:'open'});
+          if(original.operation==='application')opened.push({row,original});
+        }
+        if(!modal.open)return;
+        if(opened.length===1){
+          application=opened[0];
+          const original=application.original;
+          appFields.prepend(element('h3','Aplicação'));
+          appInput('app_day','Data do investimento','date',original.day);
+          appInput('app_settlement','Liquidação','date',original.settlement);
+          const amount=appInput('app_amount','Valor aplicado (R$)','text',(original.cents/100).toFixed(2).replace('.',','));
+          amount.inputMode='decimal';
+          appFields.hidden=false;
+          intro.textContent=item.name+' · as condições não movimentam o caixa; a aplicação atualiza o lançamento vinculado no Extrato, com revisão de saldo.';
+        }else if(opened.length>1){
+          appNote.textContent='Este título tem '+opened.length+' aplicações. Edite cada uma pelo Histórico de operações (Editar).';
+          appNote.hidden=false;
+        }
+      }catch(error){if(modal.open){appNote.textContent='Aplicação: '+error.message;appNote.hidden=false;}}
+    })();
+    const initialTerms=()=>JSON.stringify(Object.fromEntries(Object.entries(inputs).map(([name,node])=>[name,node.value.trim()])));
+    let termsBaseline='';
+    const appValues=()=>application&&{day:appInputs.app_day.value,settlement:appInputs.app_settlement.value,
+      amount:decimal(appInputs.app_amount.value),quantity:application.original.quantity,receipt:''};
+    const appChanged=()=>{
+      if(!application)return false;
+      const o=application.original,v=appValues();
+      return v.day!==o.day||v.settlement!==o.settlement||Math.round(Number(v.amount)*100)!==o.cents;
+    };
+    const payload=confirm=>{
+      const data={asset:String(item.id),expiry:'',issuer:'',cnpj:'',rate_type:'',rate:'',code:'',title:'',confirm};
+      for(const [name,node] of Object.entries(inputs))data[name]=node.value.trim();
+      data.rate=data.rate.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+      return data;
+    };
+    const describe=terms=>[rate(terms),terms.expiry?'Vence em '+noteDay(terms.expiry):'',terms.issuer||terms.title||''].filter(Boolean).join(' · ');
+    const valueText=cents=>cents==null?'Sem estimativa':money.format(cents/100);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(busy)return;
+      const termsChanged=initialTerms()!==termsBaseline,applicationChanged=appChanged();
+      if(extraChanged()){
+        busy=true;submit.disabled=true;message.textContent='Gravando cadastro e posições…';
+        try{await saveExtra();}catch(error){message.textContent=error.message;return;}finally{busy=false;submit.disabled=false;}
+        if(!modal.open)return;
+        if(!termsChanged&&!applicationChanged){modal.close();await options.reloadPosition(item.id,tab);return;}
+        message.textContent='Cadastro e posições salvos. Confira as condições.';
+      }
+      if(!termsChanged&&!applicationChanged){message.textContent=extraSaved?'Cadastro e posições salvos.':'Nenhuma alteração informada.';return;}
+      busy=true;submit.disabled=true;message.textContent=pending?'Gravando…':'Conferindo…';
+      const confirm=pending?'1':'0';
+      try{
+        const selection=applicationChanged?{entry_id:application.row.entry_id,action:'edit',values:appValues()}:null;
+        if(confirm==='1'&&!termsChanged){
+          await saveApplication(selection);
+          if(!modal.open)return;
+          modal.close();if(extraSaved)options.reloadPosition(item.id,tab);else refresh(item.id,tab);return;
+        }
+        const result=termsChanged?await api(base+'title-terms-edit',{...payload(confirm),request_key:crypto.randomUUID()}):null;
+        if(!modal.open)return;
+        if(confirm==='1'){
+          message.textContent='Condições atualizadas.';
+          const keep=['issuer','code','expiry','rate','rate_type','cnpj','title'];
+          options.updateAsset?.(item.id,{name:result.after.name,
+            fixed_terms:Object.fromEntries(keep.filter(key=>key in result.after.terms).map(key=>[key,result.after.terms[key]])),
+            terms_history:[{day:new Date().toLocaleDateString('sv-SE'),before:result.before.name,after:result.after.name},...(item.termsHistory||[])]});
+          if(selection){
+            // As condições já foram gravadas; uma nova tentativa grava só a aplicação.
+            termsBaseline=initialTerms();
+            await saveApplication(selection);
+            if(!modal.open)return;
+          }
+          modal.close();
+          if(extraSaved)options.reloadPosition(item.id,tab);else refresh(item.id,tab);
+          return;
+        }
+        review.replaceChildren();
+        if(result){
+          field(review,'Antes',describe(result.before.terms));
+          field(review,'Depois',describe(result.after.terms));
+          field(review,'Valor estimado antes',valueText(result.before.cents));
+          field(review,'Valor estimado depois',valueText(result.after.cents));
+          if(result.before.cents!=null&&result.after.cents!=null)
+            field(review,'Diferença',money.format((result.after.cents-result.before.cents)/100));
+        }
+        if(selection){
+          const plan=await api(base+'investment-operation-change-preview',selection);
+          if(!modal.open)return;
+          application.plan=plan;
+          const cash=plan.cash;
+          field(review,'Aplicação antes',noteDay(application.original.day)+' · liquidação '+noteDay(application.original.settlement)+' · '+money.format(application.original.cents/100));
+          field(review,'Aplicação depois',noteDay(plan.target.day)+' · liquidação '+noteDay(plan.target.settlement)+' · '+money.format(plan.target.cents/100));
+          if(cash.effect==='update'){
+            field(review,'Extrato',(cash.day?noteDay(cash.day):'Sem data')+' · '+money.format(-cash.cents/100)+' → '+
+              noteDay(plan.target.settlement)+' · '+money.format(-plan.target.cents/100));
+            if(plan.target.settlement>plan.today)field(review,'Situação','O lançamento ficará previsto no Extrato.');
+            if(cash.realize)field(review,'Situação','A previsão será realizada em '+noteDay(plan.target.settlement)+', a data de liquidação informada.');
+          }
+          for(const text of plan.warnings||[]){const warn=element('p','⚠ '+text);warn.className='investment-date-warning';review.append(warn);}
+          if(plan.needs_reconciliation){
+            const choice=element('label');choice.append(reconcile,document.createTextNode(' Desfazer a conciliação deste lançamento'));
+            review.append(choice);
+          }
+        }
+        for(const value of review.querySelectorAll('dd'))if(value.textContent.trim().startsWith('-'))value.classList.add('negative');
+        review.hidden=false;pending=true;
+        submit.textContent='Confirmar alteração';
+        message.textContent=selection?'Confira o efeito e confirme.':'Confira o efeito e confirme. O caixa não é alterado.';
+      }catch(error){
+        if(modal.open){
+          message.textContent=error.message;
+          if(error.balanceConfirmation){appBalance=error.balanceConfirmation;submit.textContent='Confirmar alteração';}
+          else{pending=null;submit.textContent='Conferir alteração';}
+        }
+      }finally{busy=false;submit.disabled=false;}
+    };
+    async function saveApplication(selection){
+      // As condições gravadas antes mudam o nome do ativo e a revisão da prévia: conferir de novo o mesmo efeito.
+      const fresh=await api(base+'investment-operation-change-preview',selection);
+      const same=(a,b)=>a.target.day===b.target.day&&a.target.settlement===b.target.settlement&&a.target.cents===b.target.cents&&
+        a.cash.effect===b.cash.effect&&Boolean(a.cash.realize)===Boolean(b.cash.realize)&&Boolean(a.needs_reconciliation)===Boolean(b.needs_reconciliation);
+      if(!same(fresh,application.plan))throw new Error('A aplicação mudou desde a conferência. Confira a alteração novamente.');
+      application.plan=fresh;
+      const command={...selection,revision:fresh.revision,reason:'',confirm_reconciled:reconcile.checked};
+      const text=JSON.stringify(command);
+      if(text!==appText){appText=text;appKey=crypto.randomUUID();}
+      await api(base+'investment-operation-change',{...command,request_key:appKey,...(appBalance?{balance_confirmation:appBalance}:{})});
+      appBalance='';
+    }
+    termsBaseline=initialTerms();
+    (fields.querySelector('[name=fixed_indexer]')||inputs.title||cad.querySelector('input,select'))?.focus();
+  }
+  choose(selected);
+  title.focus();
+}
+
+
+
+function drawAssetReturn(container,result,element,noteDay){
+  const colors=['#24567e','#087c64','#9d398d','#a55d08','#52617c'];
+  const percent=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2,minimumFractionDigits:2});
+  const format=value=>value==null?'—':percent.format(value)+'%';
+  const legend=element('ul');
+  legend.className='asset-return-legend';
+  const canvas=element('canvas');
+  canvas.setAttribute('role','img');
+  canvas.setAttribute('aria-label','Gráfico de linhas da rentabilidade acumulada. Os valores também estão na tabela.');
+  const table=element('table');
+  const head=element('thead'), headRow=element('tr');
+  headRow.append(element('th','Fechamento'));
+  head.append(headRow);
+  result.series.forEach((line,index)=>{
+    const key=element('li'),swatch=element('span');
+    swatch.style.backgroundColor=colors[index];
+    swatch.setAttribute('aria-hidden','true');
+    const value=line.values.at(-1);
+    const suffix=value==null?' · '+line.status:' · '+format(value);
+    key.append(swatch,element('span',line.name+suffix));
+    legend.append(key);
+    headRow.append(element('th',line.name));
+  });
+  const rows=element('tbody');
+  result.dates.forEach((day,index)=>{
+    const row=element('tr');
+    const title=element('th',noteDay(day));
+    title.scope='row';
+    row.append(title);
+    for(const line of result.series){
+      const value=line.values[index],cell=element('td',format(value));
+      if(value<0)cell.className='negative';
+      row.append(cell);
+    }
+    rows.append(row);
+  });
+  table.append(head,rows);
+  const methods=element('details');
+  const scroll=element('div');
+  scroll.className='asset-return-table';
+  scroll.tabIndex=0;
+  scroll.setAttribute('role','region');
+  scroll.setAttribute('aria-label','Valores mensais da rentabilidade');
+  scroll.append(table);
+  methods.append(element('summary','Valores e metodologia'),element('p',
+    'O retorno do ativo encadeia os meses e pondera aplicações, retiradas e pagamentos pela data. O gráfico usa fechamentos mensais. As referências do Banco Central são acumuladas por multiplicação. A Poupança usa aniversário no dia 1. Traços indicam dados insuficientes ou ainda sem publicação.'),scroll);
+  container.append(canvas,legend,methods);
+  const values=result.series.flatMap(line=>line.values.filter(value=>value!=null));
+  if(!values.length){canvas.hidden=true;return;}
+  function paint(){
+    const width=Math.max(260,Math.round(canvas.getBoundingClientRect().width));
+    const height=245,dpr=window.devicePixelRatio||1;
+    canvas.width=width*dpr;canvas.height=height*dpr;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)return;
+    ctx.scale(dpr,dpr);
+    const lower=Math.min(0,...values),upper=Math.max(0,...values);
+    const min=lower===upper?-1:lower,max=lower===upper?1:upper;
+    const left=54,right=width-15,top=14,bottom=210;
+    const x=index=>left+(right-left)*index/(result.dates.length-1);
+    const y=value=>bottom-(bottom-top)*(value-min)/(max-min);
+    ctx.font='11px system-ui';
+    ctx.fillStyle='#52617c';
+    ctx.textAlign='right';
+    for(let i=0;i<=4;i++){
+      const value=min+(max-min)*i/4;
+      const axis=y(value);
+      ctx.strokeStyle='#d4e2ef';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(left,axis);ctx.lineTo(right,axis);ctx.stroke();
+      ctx.fillText(format(value),left-6,axis+4);
+    }
+    ctx.textAlign='center';
+    const step=Math.max(1,Math.ceil((result.dates.length-1)/Math.max(2,Math.floor((width-70)/95))));
+    result.dates.forEach((day,index)=>{
+      if(index!==result.dates.length-1&&(index%step||(result.dates.length-1-index)<step))return;
+      const label=day.slice(5,7)+'/'+day.slice(0,4);
+      ctx.fillText(label,Math.min(right-15,x(index)),bottom+21);
+    });
+    for(const [index,line] of result.series.entries()){
+      ctx.strokeStyle=colors[index];ctx.lineWidth=index===0?3:2;
+      ctx.setLineDash(index===0?[]:[[5,2],[2,3],[8,3],[10,3,2,3]][index-1]);
+      ctx.beginPath();
+      let previous=false;
+      line.values.forEach((value,point)=>{
+        if(value==null){previous=false;return;}
+        if(previous)ctx.lineTo(x(point),y(value));else ctx.moveTo(x(point),y(value));
+        previous=true;
+      });
+      ctx.stroke();
+    }
+  }
+  paint();
+  const observer=new ResizeObserver(()=>{if(container.isConnected)paint();else observer.disconnect();});
+  observer.observe(container);
+}
+
+

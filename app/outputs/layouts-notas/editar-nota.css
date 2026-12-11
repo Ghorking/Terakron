@@ -1,0 +1,37 @@
+/* 08/12/2026: Editar nota em pop-up, no formato da conferência da importação. */
+.note-edit-dialog{width:min(1080px,calc(100% - 24px));max-height:92dvh;overflow:auto;box-sizing:border-box;padding:18px 20px;border:1px solid #dae2e7;border-radius:10px;background:#fff;color:#19334a;box-shadow:0 12px 48px #233b5020}
+.note-edit-dialog::backdrop{background:#1b34434d}
+.note-edit-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.note-edit-head h2{font-size:18px;font-weight:600;margin:0}
+.note-edit-head .icon{border:0;background:transparent;font-size:22px;padding:2px 9px}
+.note-edit-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,34%);grid-template-areas:"trades summary";gap:14px;align-items:start}
+.note-edit-summary{grid-area:summary;border:1px solid #e1e8ed;border-radius:10px;padding:14px}
+.note-edit-summary h3{font-size:16px;font-weight:600;margin:0 0 10px}
+.note-edit-trades{grid-area:trades;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
+.note-edit-trade{border:1px solid #e1e8ed;border-radius:10px;padding:12px 14px}
+.note-edit-trade-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.note-edit-trade-head strong{font-weight:600}
+.note-edit-side{font-size:12px;padding:1px 8px;border-radius:999px;background:#eef5f0}
+.note-edit-trade>small{display:block;color:#526774;margin-top:2px}
+.note-edit-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0}
+.note-edit-facts>div{border-bottom:1px solid #e3e9ee;padding-bottom:5px;min-width:0}
+.note-edit-facts dt{font-size:12px;color:#526774}
+.note-edit-facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.note-edit-facts :is(input[type=date],input[type=text]:not(.month-br-text),select){width:100%;box-sizing:border-box;font:inherit;font-weight:600;color:inherit;border:0;border-bottom:1px solid #9fb2bf;border-radius:0;padding:2px 0;background:transparent;min-height:1.8rem}
+.note-edit-facts input[type=text]:not(.month-br-text){text-align:right;font-variant-numeric:tabular-nums}
+.note-edit-facts input[name^=ticker]{text-align:left;text-transform:uppercase}
+.note-edit-facts input[readonly]{color:#6b7f8c;border-bottom-style:dotted}
+.note-edit-facts :is(input,select):focus-visible{outline:2px solid #2c6e9b;outline-offset:2px}
+.note-edit-facts>div:has(input,select){border-bottom:0}
+.note-edit-summary details{border-top:1px solid #e3e9ee;padding-top:8px}
+.note-edit-summary label{display:grid;gap:4px;margin-top:10px}
+.note-edit-summary select{font:inherit;padding:6px 8px;border:1px solid #c9d5dd;border-radius:6px}
+.note-edit-summary fieldset.note-binary{border:0;padding:0;margin:12px 0 2px}
+.note-edit-summary fieldset.note-binary label{display:inline-flex;align-items:center;gap:.35rem;margin:4px .9rem 0 0}
+.note-edit-hint{display:block;color:#526774;font-size:12px;margin-top:3px}
+.note-edit-message{margin:12px 0 0;min-height:1.2em}
+.note-edit-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+@media (max-width:760px){
+  .note-edit-layout{grid-template-columns:1fr;grid-template-areas:"summary" "trades"}
+  .note-edit-facts{grid-template-columns:1fr 1fr}
+}

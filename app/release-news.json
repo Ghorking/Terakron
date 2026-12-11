@@ -1,0 +1,81 @@
+{
+  "version": "1.0088",
+  "digest_history": {
+    "1.0087": [
+      {
+        "priority": 2,
+        "text": "O layout Leve reúne saldo, contas e extrato em uma tela. Você pode escolhê-lo em Menu, Aparência, Layout."
+      }
+    ],
+    "1.0088": [
+      {
+        "priority": 1,
+        "text": "Você já pode criar uma conta e confirmar seu e-mail para entrar no TeraKron."
+      },
+      {
+        "priority": 2,
+        "text": "Em Investimentos, veja a participação de cada classe no valor coberto, mesmo quando falta a cotação de um ativo."
+      },
+      {
+        "priority": 3,
+        "text": "A consulta de fechamento em bolsa confere o ativo e o pregão e identifica a fonte do preço."
+      },
+      {
+        "priority": 4,
+        "text": "A Letra Imobiliária Garantida aparece como LIG nas aplicações e na carteira."
+      },
+      {
+        "priority": 5,
+        "text": "O cadastro de fundos identifica as categorias Ações, Cambial e FMP-FGTS informadas pela CVM."
+      },
+      {
+        "priority": 4,
+        "text": "Compra de outros ativos com correção, custos, comprovante e conferência do débito."
+      },
+      {
+        "priority": 4,
+        "text": "Entrada por tipo para PGBL, VGBL, COE e ações negociadas no exterior."
+      },
+      {
+        "priority": 4,
+        "text": "Central de Relatórios com 16 consultas e comparações do Balanço em reais, IPCA e dólares."
+      },
+      {
+        "priority": 4,
+        "text": "Caixa de Investimentos, aviso de vencimento de opções e gráfico de proventos por tipo."
+      },
+      {
+        "priority": 4,
+        "text": "Sugestão de quantidade para opções e direitos de subscrição com referência do pregão."
+      },
+      {
+        "priority": 4,
+        "text": "Gráfico de receitas e despesas no Leve, revisão de notas e alinhamento de controles no celular."
+      },
+      {
+        "priority": 4,
+        "text": "Validação de compras, créditos e recorrências de cartão e avisos de metas."
+      }
+    ]
+  },
+  "changes": [
+    "Crie sua conta com um apelido e confirme o e-mail antes de definir sua senha.",
+    "Em Investimentos, veja a participação de cada classe no valor coberto, mesmo quando falta a cotação de um ativo.",
+    "A consulta de fechamento em bolsa confere o ativo e o pregão e identifica a fonte do preço.",
+    "A Letra Imobiliária Garantida aparece como LIG nas aplicações e na carteira.",
+    "O cadastro de fundos identifica as categorias Ações, Cambial e FMP-FGTS informadas pela CVM.",
+    "Compra de outros ativos com correção, custos, comprovante e conferência do débito.",
+    "Entrada por tipo para PGBL, VGBL, COE e ações negociadas no exterior.",
+    "Central de Relatórios com 16 consultas e comparações do Balanço em reais, IPCA e dólares.",
+    "Caixa de Investimentos, aviso de vencimento de opções e gráfico de proventos por tipo.",
+    "Sugestão de quantidade para opções e direitos de subscrição com referência do pregão.",
+    "Gráfico de receitas e despesas no Leve, revisão de notas e alinhamento de controles no celular.",
+    "Validação de compras, créditos e recorrências de cartão e avisos de metas."
+  ],
+  "tutorial_links": [
+    {
+      "section": "entrar",
+      "label": "Como criar uma conta"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+const noteSiteViews = ['portfolio-note','note-history','note-detail','portfolio-balance','portfolio-valuation','invest-dialog'];
+let noteView = null;
+// Eleva o cartão inteiro somente quando existe espaço livre acima dele.
+// A posição em fluxo é preservada: operações, campos e estados continuam intactos.
+(() => {
+  const preview=byId('portfolio-note-preview');
+  const card=preview.querySelector('.portfolio-note-summary');
+  const nav=preview.querySelector('.portfolio-note-navigation');
+  const candidates=[nav,byId('note-trade-editor'),byId('note-live-batch'),byId('note-live-values')];
+  let shift=0, pending=false;
+  function reposition(){
+    pending=false;
+    const rect=card.getBoundingClientRect(), naturalTop=rect.top+shift;
+    let next=0;
+    if(innerWidth>=1000 && card.getClientRects().length && rect.left>=innerWidth*.45){
+      const bottoms=candidates.filter(e=>e&&e.getClientRects().length).map(e=>e.getBoundingClientRect()).filter(r=>r.right>rect.left&&r.left<rect.right&&r.top<naturalTop).map(r=>r.bottom);
+      const floor=bottoms.length?Math.max(...bottoms)+10:naturalTop;
+      next=Math.max(0,Math.min(120,Math.floor(naturalTop-floor)));
+    }
+    if(next!==shift){shift=next;card.style.transform=shift?`translateY(-${shift}px)`:'';}
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(reposition);}}
+  window.addEventListener('resize',schedule,{passive:true});
+  if(window.ResizeObserver){const observer=new ResizeObserver(schedule);[preview,card,...candidates].filter(Boolean).forEach(e=>observer.observe(e));}
+  new MutationObserver(schedule).observe(preview,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','open','data-note-layout']});
+  document.addEventListener('click',schedule,true);
+  schedule();
+})();
+function displayNotePage(id) {
+  const nav=document.querySelector('#investment-home .invest-home-nav, .note-page-navigation .invest-home-nav');
+  const menu=nav&&investmentNavigation.get(nav);
+  if(menu){
+    if(id){
+      const page=byId(id);let shell=page.querySelector(':scope > .note-page-navigation');
+      if(!shell){
+        shell=document.createElement('div');shell.className='note-page-navigation';
+        const content=document.createElement('div');content.className='note-page-content';
+        while(page.firstChild)content.append(page.firstChild);
+        shell.append(content);page.append(shell);
+      }
+      shell.prepend(nav);
+      shell.querySelector('.note-page-content').prepend(menu.tabs);
+    }else{
+      menu.home.prepend(nav);
+      menu.content.insertBefore(menu.tabs,menu.content.lastElementChild);
+    }
+  }
+  for (const name of noteSiteViews) byId(name).hidden=name!==id;
+  byId('investment-note-home').hidden=!!id;
+  noteView=id;
+  if(id){
+    const heading=byId(id).querySelector('h2');
+    heading.focus();
+    heading.scrollIntoView({block:'start'});
+  }
+  syncLayoutButtons();
+}
+function leaveNotePage(next=null) {
+  const old=noteView;
+  displayNotePage(next);
+  if(old && old!==next) byId(old).dispatchEvent(new Event('close'));
+  if(old==='note-detail' && !next) byId('note-history').dispatchEvent(new Event('close'));
+  if(!next && old && !byId('investments-view').hidden){
+    const current=document.querySelector('#investment-home .investment-area-tabs:not([hidden]) [aria-current="page"], #investment-home .invest-home-nav [aria-current="page"]');
+    current?.focus();
+  }
+}
+function openNotePage(id) {
+  displayNotePage(id);
+  window.history.pushState({...window.history.state,tkNotePage:id},'', '#investimentos/'+({'portfolio-note':'importar-notas','note-history':'historico-de-notas','note-detail':'nota','portfolio-balance':'balanco','portfolio-valuation':'evolucao','invest-dialog':'cadastros'}[id]));
+}
+const investmentManagementPage=byId('invest-dialog');
+Object.defineProperty(investmentManagementPage,'open',{get(){return !this.hidden}});
+investmentManagementPage.showModal=()=>openNotePage('invest-dialog');
+investmentManagementPage.close=()=>{if(noteView==='invest-dialog')leaveNotePage();};
+document.addEventListener('click',event=>{
+  if(noteView && event.target.closest('.note-page-navigation :is(.invest-home-nav, .investment-area-tabs) button'))leaveNotePage();
+},true);
+function returnFromNotePage(){
+  if(window.history.state?.tkNotePage===noteView) window.history.back();
+  else leaveNotePage(noteView==='note-detail'?'note-history':null);
+}
+window.addEventListener('popstate',()=>{
+  if(!noteView)return;
+  const target=window.history.state?.tkNotePage;
+  leaveNotePage(noteView==='note-detail' && target==='note-history' ? target : null);
+});
+for (const button of document.querySelectorAll('[data-note-back]')) button.onclick=returnFromNotePage;
+const layoutPreference = 'terakron.homologacao.note-layout';
+const narrowBudget = matchMedia('(max-width:600px)');
+const budgetSummary = byId('budget-month-summary');
+const budgetSidebar = document.querySelector('#budget-view .budget-sidebar');
+function syncBudgetReadingOrder() {
+  if (narrowBudget.matches) {
+    document.querySelector('#budget-view .budget-workspace').append(budgetSummary);
+    budgetSidebar.setAttribute('aria-label','Período do orçamento');
+  } else {
+    budgetSidebar.append(budgetSummary);
+    budgetSidebar.setAttribute('aria-label','Período e resumo do orçamento');
+  }
+}
+narrowBudget.addEventListener('change',syncBudgetReadingOrder);
+syncBudgetReadingOrder();
+const layoutControls = document.querySelector('.notas-layouts');
+function syncLayoutButtons() {
+  if (!layoutControls) return;
+  const layout = byId('investments-view').dataset.noteLayout;
+  for (const button of layoutControls.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.noteLayout === layout));
+  }
+}
+function applyNoteLayout(layout) {
+  byId('investments-view').dataset.noteLayout = /^[1-7]$/.test(layout) ? layout : '1';
+  syncLayoutButtons();
+}
+let savedLayout;
+try { if (layoutControls) savedLayout = localStorage.getItem(layoutPreference); } catch {}
+applyNoteLayout(savedLayout);
+layoutControls?.addEventListener('click', event => {
+  const button = event.target.closest('button[data-note-layout]');
+  if (!button) return;
+  const layout = button.dataset.noteLayout;
+  applyNoteLayout(layout);
+  try { localStorage.setItem(layoutPreference, layout); } catch {}
+});
+window.addEventListener('terakron:leave-note-page',()=>{
+  if(noteView) leaveNotePage();
+});
+
+
+const uploadForm=byId('portfolio-note-form');
+const uploadToggle=document.createElement('button');
+uploadToggle.type='button';
+uploadToggle.textContent='Selecionar PDFs';
+uploadToggle.setAttribute('aria-controls','portfolio-note-form');
+uploadToggle.setAttribute('aria-expanded','true');
+uploadToggle.hidden=true;
+const noteHeader=byId('portfolio-note').querySelector('.statement-header');
+const uploadActions=document.createElement('div');
+uploadActions.className='note-upload-actions';
+const backToInvestments=noteHeader.querySelector('[data-note-back]');
+noteHeader.insertBefore(uploadActions,backToInvestments);
+uploadActions.append(uploadToggle,backToInvestments);
+noteHeader.after(uploadForm);
+uploadToggle.onclick=()=>{
+  uploadForm.hidden=!uploadForm.hidden;
+  uploadToggle.setAttribute('aria-expanded',String(!uploadForm.hidden));
+  uploadToggle.textContent=uploadForm.hidden?'Alterar PDFs':'Fechar seleção';
+  if(!uploadForm.hidden)uploadForm.elements.account_id.focus();
+};
+const previewPanel=byId('portfolio-note-preview');
+new MutationObserver(()=>{
+  if(!previewPanel.hidden){
+    uploadToggle.hidden=false;
+    uploadForm.hidden=true;
+    uploadToggle.setAttribute('aria-expanded','false');
+    uploadToggle.textContent='Alterar PDFs';
+  }
+}).observe(previewPanel,{attributes:true,attributeFilter:['hidden']});
+
+/* Nova importação: restaura a seleção após encerrar a conferência anterior. */
+byId('portfolio-note-open').addEventListener('click',()=>{
+  uploadForm.hidden=false;
+  uploadToggle.hidden=true;
+  uploadToggle.setAttribute('aria-expanded','true');
+  uploadToggle.textContent='Selecionar PDFs';
+});
+

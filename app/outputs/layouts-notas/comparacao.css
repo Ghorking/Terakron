@@ -1,0 +1,144 @@
+/* Comparação local das três propostas. A primeira usa os estilos da prévia. */
+#layouts {display:inline-flex;gap:4px;align-items:center}
+#layouts a {display:inline-grid;place-items:center;width:29px;height:29px;border:1px solid #b4c8d6;border-radius:5px;color:white;font:600 13px/1 "Segoe UI",sans-serif;text-decoration:none}
+#layouts a[aria-current=true] {color:#183c56;background:white}
+#layouts a:focus-visible {outline:2px solid white}
+header #layouts {margin-left:auto}
+.alt-fee,.alt-columns,.alt-pending,.alt-total,.alt-ticker {display:none}
+body.alternate {background:#f3f7f9;--pad:20px;--gap:16px;--row:14px;--radius:12px;--control:44px;--right:320px;--small:12px;font-size:14px}
+body.compact-mode {--pad:14px;--gap:10px;--row:6px;--radius:10px;--control:32px;--right:280px;--small:11px;font-size:13px}
+.alternate main {width:auto;margin:var(--gap) clamp(12px,1.6vw,24px) 32px}
+.alternate .head {margin-bottom:var(--gap)}
+.alternate h1 {font-size:24px}
+.compact-mode h1 {font-size:19px}
+.alternate .panel,.alternate .alt-pending,.alternate .asset-section {background:white;box-shadow:0 1px 3px #1b3a5212;border-radius:var(--radius);padding:var(--row) var(--pad)}
+.alternate .layout {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr) var(--right);grid-template-areas:"metrics metrics" "orders pending" "fees pending";align-items:start}
+.alternate .side,.alternate .note-choices {display:contents}
+.alternate .side>.panel {margin:0}
+.alternate .metrics-section {grid-area:metrics}
+.alternate .metrics-section h2 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.alternate #facts {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 var(--gap)}
+.alternate #facts>.fact {border:0;padding:0}
+.alternate #facts>.fact:nth-child(4){order:3}
+.alternate #facts>.fact:nth-child(5){order:2}
+.alternate #facts>.fact:nth-child(6){order:4}
+.alternate #facts>details,.alternate #facts>#origin,.alternate #facts>small {order:5}
+.alternate .alt-total {display:flex}
+.alternate .alt-pending {display:grid;grid-area:pending;gap:var(--gap)}
+.compact-mode .alt-pending {border-top:3px solid #c98a12}
+.alternate .alt-ticker:not([hidden]) {display:block}
+.alternate .asset-section {grid-area:orders;padding:0;overflow:hidden}
+.alternate .asset-section>.bar {padding:var(--row) var(--pad);margin:0}
+.alternate .alt-columns,.alternate #assets>article {display:grid;grid-template-columns:minmax(0,2.4fr) repeat(6,minmax(0,1fr));column-gap:10px;align-items:center;padding:var(--row) var(--pad)}
+.alternate .alt-columns {color:#566878;background:#f4f7f9;font-size:var(--small)}
+.alternate .alt-columns :nth-child(n+3),.alternate #assets>article>.field-set dd {text-align:right}
+.alternate #assets>article>.field-set .read-field:first-child dd {text-align:left}
+.alternate #assets>article {border-radius:0;box-shadow:none;border-top:1px solid #e6edf1;margin:0}
+.alternate #assets .cardhead {display:block;overflow-wrap:anywhere}
+.alternate .cardhead>span,.alternate .cardhead>small {display:block;font-size:var(--small)}
+.alternate #assets article>.field-set,.alternate #assets article>.field-set>.fields {display:contents}
+.alternate #assets article>.field-set .read-field {display:block;border:0}
+.alternate #assets article>.field-set dt {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.alternate #assets article>.field-set dd {font-size:inherit}
+.alternate #assets article>:is(.selectline,p,small,details) {grid-column:1/-1}
+.alternate #assets article>.selectline {max-width:520px}
+.alternate .fee-section {grid-area:fees}
+.alternate #fees {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;row-gap:0;margin:var(--row) 0}
+.alternate #fees>.fact {display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:calc(var(--row) / 2) 0}
+.alternate #fees>.fact .fee-audit {flex-basis:100%}
+.alternate #fees .alt-fee {display:block;font-weight:600}
+.alternate #fees .b3 {grid-column:1}
+.alternate #fees .other {grid-column:2}
+.alternate #fees>.fee-total {grid-column:1/-1}
+.alternate .rate-section {margin-top:var(--gap);border-top:1px solid #d5e0e6;padding-top:var(--row)}
+.alternate .rate-section select {max-width:460px}
+.alternate :is(select,input[type=text]) {font-size:inherit;height:var(--control);border:1px solid #bccad4;border-radius:6px;padding:0 8px}
+.alternate .actions button {min-height:var(--control);font-size:inherit}
+.alternate .field-label {font-size:var(--small)}
+.compact-mode main:has(#work:not([hidden])) {display:grid;grid-template-columns:minmax(200px,1fr) auto;align-items:center}
+.compact-mode #work:not([hidden]) {display:contents}
+.compact-mode #work>.panel {box-shadow:none;background:transparent;padding:0}
+.compact-mode #work>.layout {grid-column:1/-1}
+.compact-mode .head {align-items:start;flex-direction:column;gap:0;margin:0}
+@media(max-width:1100px){
+.alternate .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"metrics" "orders" "pending" "fees"}
+.alternate #facts {grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+}
+@media(max-width:760px){
+.compact-mode main:has(#work:not([hidden])) {display:block}
+.compact-mode .head {margin-bottom:10px}
+.alternate .alt-columns {display:none}
+.alternate #assets>article {display:block}
+.alternate #assets article>.field-set>.fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.alternate #assets article>.field-set dt {position:static;clip-path:none;width:auto;height:auto}
+.alternate #assets article>.field-set dd {text-align:left}
+.alternate .actions {gap:5px}
+.alternate #fees {column-gap:12px}
+}
+
+.alternate #fees>.alt-fee {grid-row:1}
+.alternate #fees>.fact:not(.fee-total) {grid-row:var(--fee-row)}
+.alternate #fees>.fee-total {grid-row:6}
+#facts .alt-total {display:none}
+.alternate #facts .alt-total {display:flex}
+
+body.source-compact {--right:300px}
+.source-compact main {max-width:1648px;margin-inline:auto;padding-inline:16px}
+.source-compact .metrics-section {padding-block:10px}
+.source-compact .alt-pending {padding:10px 14px;border-top:2px solid #c98a12}
+.source-compact .alt-pending>:is(section,form) {border-top:1px solid #e6edf1;padding-top:8px}
+.source-compact #fees {column-gap:26px}
+@media(min-width:1240px){
+  .source-compact .fee-section {display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,24%);column-gap:22px;align-items:start}
+  .source-compact .fee-section>h2 {grid-column:1/-1}
+  .source-compact .fee-section>.rate-section {grid-column:2;grid-row:2;margin:6px 0 0;padding:0;border:0}
+  .source-compact .fee-section>#fees {grid-column:1;grid-row:2}
+}
+.hybrid-notes {display:none}
+body.hybrid-mode {background:#f3f7f9;color:#183b53;--line:#d5e0e7;--blue:#255d81;--muted:#536773}
+.hybrid-mode .hybrid-notes {display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.hybrid-notes button[aria-current=true] {border-color:#557f9a;background:#eef5fa}
+.hybrid-mode .desk-summary {background:transparent;color:inherit;border-radius:0;border-bottom:1px solid var(--line);padding:8px 0 10px;flex-wrap:wrap}
+.hybrid-mode .desk-values .field-label {color:var(--muted)}
+.hybrid-mode .desk-values .fact .value {color:inherit;font:600 1.05rem/1.4 system-ui,sans-serif}
+.hybrid-mode .desk-values .fact .value.neg {color:var(--neg)}
+.hybrid-mode .desk-summary .desk-action {color:var(--blue);background:white;border-color:var(--line)}
+.hybrid-mode .head h1 {font:600 1.25rem/1.35 system-ui,sans-serif;letter-spacing:0}
+
+.batch-back,.desk-summary {display:none}
+.batch-mode.review-open .batch-back {display:inline-block}
+body.batch-mode:has(#batch-view:not([hidden]))>main {display:none}
+#batch-view .asset-jump {padding:0;border:0;background:none;color:#205b86;text-decoration:underline;text-underline-offset:3px}
+body.desk-mode {background:#f5f4ef;color:#193f44;--line:#cdd8d2;--blue:#205d58;--muted:#566c69}
+.desk-mode main {max-width:1660px;width:95%;margin:24px auto}
+.desk-mode .head h1 {font:500 clamp(22px,2vw,34px)/1.2 Georgia,serif;letter-spacing:-.025em}
+.desk-mode .head small {color:#47625d}
+.desk-mode #work>.panel {padding:12px 0;background:none;border-top:1px solid #afbfba;border-radius:0;box-shadow:none}
+.desk-mode .desk-summary {display:flex;align-items:center;justify-content:space-between;gap:22px;padding:20px 26px;background:#183f43;border-radius:9px;color:white}
+.desk-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,4vw,70px)}
+.desk-values .fact {padding:0;border:0}
+.desk-values .field-label {color:#c5d8d4;font-size:12px}
+.desk-values .fact .value {color:#fff;font:500 clamp(19px,2vw,31px)/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+.desk-values .fact .value.neg {color:#ffb5b8}
+.desk-values .fact:last-child .value {color:#ffe4a9}
+.desk-summary[data-matched=true] .fact:last-child .value {color:#a7e0c6}
+.desk-action {background:#edf5f1;border:0;font-weight:600;color:#183f43}
+.desk-mode .layout {grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);grid-template-areas:"desk-assets sheet";gap:20px}
+.desk-mode .asset-section {grid-area:desk-assets}
+.desk-mode .side {grid-area:sheet;border-left:3px solid #a1b9ab}
+.desk-mode .panel,.desk-mode .side {box-shadow:none;border-radius:7px}
+.desk-mode .asset-section>.bar {padding:12px 0 8px;border-bottom:1px solid #afbfba}
+.desk-mode .cards article {padding:14px 18px}
+.desk-mode .cards article+article {margin-top:7px}
+.desk-mode .cardhead h3 {color:#20594f}
+.desk-mode #facts>.fact:nth-child(n+4):nth-child(-n+6){display:none}
+@media(max-width:900px){
+ .desk-mode .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"desk-assets" "sheet"}
+ .desk-mode .desk-summary {align-items:flex-start;flex-direction:column;padding:15px;gap:14px}
+ .desk-values {width:100%}
+}
+@media(max-width:450px){
+ .desk-values {gap:6px}.desk-values .field-label {font-size:11px}
+ .desk-values .fact .value {font-size:17px}
+ header {gap:6px}#layouts {gap:3px}#layouts a {width:25px;height:26px}
+}

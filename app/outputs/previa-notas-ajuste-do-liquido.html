@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Importar notas de corretagem · TeraKron</title>
+<style>
+:root{font:14px/1.45 "Segoe UI",Arial,sans-serif;color:#193c51;background:#f4f7f9;--muted:#536773;--line:#ced8dd;--blue:#255d81;--neg:#aa3034}
+*{box-sizing:border-box}body{margin:0}header,.head,.bar,.actions,.cardhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#204b6d;color:#fff;padding:8px 3%;justify-content:space-between}header img{height:31px}header span,small,.compact{font-size:.84rem}
+main{width:96%;margin:16px auto 32px}.head,.bar{justify-content:space-between}.head{margin-bottom:12px}h1,h2,h3,p{margin:0}
+h1{font-size:1.5rem;font-weight:600}h2,h3{font-size:1.02rem;font-weight:600}small,.muted{color:var(--muted)}
+.panel,.side{background:white;border-radius:12px;padding:18px 22px;box-shadow:0 2px 12px #193c5109}
+.layout{display:grid;grid-template-columns:minmax(0,min(49vw,693px)) minmax(0,1fr);gap:16px;align-items:start}.layout>*{min-width:0}
+.side{container-type:inline-size}.side>.panel{padding:0;box-shadow:none;border:0;border-radius:0}.side>.panel+.panel{margin-top:20px}
+#facts,#fees,#tax,.fields{display:grid;gap:9px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr))}
+#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#fees{grid-template-columns:repeat(3,minmax(0,1fr))}#tax{grid-template-columns:1fr 1fr}
+.fact,.read-field{min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;border-bottom:1px solid var(--line);padding:4px 0 5px;margin:0}
+.field-label,dt,label:has(> select),label[for=rate],#targetLabel,label:has(> input[type=text]){font-size:.8rem;color:var(--muted);font-weight:400}
+.fact>.value,dd{font-size:1rem;margin:0;color:#183b53;line-height:1.4;font-variant-numeric:tabular-nums}.fact.subtotal .value{font-weight:600}
+.negative,.neg,dd.neg,.fact>.neg{color:var(--neg)}.amount{font-variant-numeric:tabular-nums}.fee-audit{font-size:.79rem;color:var(--muted)}
+details{margin:9px 0 0}summary{color:var(--blue);cursor:pointer;width:fit-content}details p{margin:6px 0}.cards article+article{margin-top:12px}
+.cardhead{gap:8px}.cardhead small{margin-left:auto}.cards .fields{margin:9px 0}.fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
+.field-set{margin:9px 0}.cardhead+h4{margin:0}#facts>small,#facts>details,#origin,#fees>.fee-total{grid-column:1/-1}#origin{padding:6px 10px;border-left:2px solid #c8903a}
+select,input,button{font:inherit;color:inherit}select,input[type=text]{display:block;width:100%;min-height:32px;border:0;border-bottom:1px solid #889ca7;border-radius:0;background:white;padding:3px 0;font-size:1rem;color:#183b53}
+label:has(input[type=checkbox]),fieldset label{cursor:pointer}button{padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:white;cursor:pointer}
+button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #306e98;outline-offset:3px}label[for=rate],#targetLabel{display:block;margin-top:8px}
+fieldset{border:0;margin:9px 0 0;padding:0}legend{font-size:.94rem;margin-bottom:2px}fieldset label{margin-right:12px}
+#posteffect:not(:empty),#reconcile:not([hidden]){margin-top:10px}#adjustEffect,.selectline{margin:8px 0}#adjust input{max-width:10em}.side p{margin:5px 0}
+#checks:not(:empty){margin-top:9px}.ribbon{font-size:.9rem;color:#345266}.warning{color:#805416}.good,.receipt{color:#215d48}#checks a{color:inherit}
+#receipt:empty,[hidden]{display:none!important}#receipt:not(:empty){margin-top:8px}.layout>div>.bar{margin:3px 0 9px}.result li{padding:4px 0}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}main{width:96%}.panel,.side{padding:14px 16px}.side>.panel{padding:0}}
+@media(max-width:520px){#fees{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.cardhead small{width:100%;margin-left:0}}
+
+.note-choices{display:grid;gap:20px;margin-top:20px;align-items:start}
+.note-choices>section{min-width:0}
+@container (min-width:540px){
+  #facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #fees{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #fees>.fee-total{grid-column:auto}
+  .note-choices{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+}
+</style></head>
+<body><header><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MzMgMTAwIj48dGl0bGU+VGVyYUtyb248L3RpdGxlPjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjYiIGZpbGw9IiNFM0YzRUIiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMiAwKSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxMSI+PHBhdGggZD0iTTEyIDI4SDUwTTMxIDI4Vjc4IiBzdHJva2U9IiMxNDQ3M0EiLz48cGF0aCBkPSJNNjAgMjIuNVY3OE02MCA1Mkw4MiAyOE02NiA0N0w4OCA3NC41IiBzdHJva2U9IiMwQjhBNUYiLz48L2c+PHBvbHlnb24gcG9pbnRzPSI5MS41LDE3LjcgODguNiwzNC4xIDc1LjQsMjEuOSIgZmlsbD0iIzBCOEE1RiIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzQgMjIuMCkgc2NhbGUoMC41NikiPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVGRTBCMCIgc3Ryb2tlLXdpZHRoPSIxNiI+PHBhdGggZD0iTTAgN0g2NE0zMiA3VjEwMCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MCAwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjRGOEY1IiBzdHJva2Utd2lkdGg9IjE2Ij48cGF0aCBkPSJNNjMgNjVBMjggMjggMCAxIDAgNTQuOCA4NC44TTcgNjVINjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTI5IDApIiBmaWxsPSJub25lIiBzdHJva2U9IiNGNEY4RjUiIHN0cm9rZS13aWR0aD0iMTYiPjxwYXRoIGQ9Ik03IDEwMFYzME03IDY1QzcgNDQgMjAgMzcgMzggMzciLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTczIDApIiBmaWxsPSJub25lIiBzdHJva2U9IiNGNEY4RjUiIHN0cm9rZS13aWR0aD0iMTYiPjxjaXJjbGUgY3g9IjM1IiBjeT0iNjUiIHI9IjI4Ii8+PHBhdGggZD0iTTYzIDMwVjEwMCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTIgMCkiPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVGRTBCMCIgc3Ryb2tlLXdpZHRoPSIxNiI+PHBhdGggZD0iTTcgMFYxMDBNNyA2Mkw1MiAxNk0xNCA1NUw1MC41IDEwMCIvPjwvZz48cG9seWdvbiBwb2ludHM9IjY4LjYsLTEgNjIuOSwyNi42IDQxLjEsNS40IiBmaWxsPSIjNUZFMEIwIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyNyAwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjRGOEY1IiBzdHJva2Utd2lkdGg9IjE2Ij48cGF0aCBkPSJNNyAxMDBWMzBNNyA2NUM3IDQ0IDIwIDM3IDM4IDM3Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM3MSAwKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjRGOEY1IiBzdHJva2Utd2lkdGg9IjE2Ij48Y2lyY2xlIGN4PSIzNSIgY3k9IjY1IiByPSIyOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NTAgMCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y0RjhGNSIgc3Ryb2tlLXdpZHRoPSIxNiI+PHBhdGggZD0iTTcgMTAwVjMwTTcgNjVDNyA0NSAxNSAzNyAzNSAzN0M1NSAzNyA2MyA0NSA2MyA2NVYxMDAiLz48L2c+PC9nPjwvc3ZnPg==" alt="TeraKron"><span>Investimentos · Prévia com dados fictícios</span></header>
+<main><div class="head"><div><small>Investimentos / Notas de corretagem</small><h1>Importar notas de corretagem</h1></div><small>Corretora Exemplo · Conta de liquidação demonstrativa</small></div>
+<section id="work"><div class="panel"><div class="bar"><label>Nota no PDF <select id="which"></select></label><div class="actions"><button id="skip">Pular nota</button><button id="commit" class="primary"></button><button id="finish">Encerrar lote</button></div></div>
+<p id="receipt" class="receipt" role="status"></p><div id="checks" aria-live="polite"></div></div>
+<div class="layout" style="margin-top:.75rem"><aside class="side">
+<section class="panel"><h2>Conferência do líquido</h2><div id="facts"></div></section>
+<section class="panel"><h2>Taxas e despesas</h2><div id="fees"></div>
+<div id="reconcile" hidden>
+<label for="targetFee" id="targetLabel"></label><select id="targetFee"></select>
+<p id="adjustEffect" class="compact" aria-live="polite"></p>
+<label><input id="defaultFee" type="checkbox"> Usar esta despesa como padrão nas próximas notas desta conta e formato</label>
+</div>
+<details id="adjust"><summary>Revisar valor de outras despesas</summary><div><label>Outras despesas (R$) <input id="feeInput" class="feeinput" type="text" inputmode="decimal"></label> <button id="apply">Aplicar</button><p id="feeMessage" class="compact" role="status"></p><small>Informe o valor conferido no documento. A leitura original fica visível.</small></div></details></section>
+<div class="note-choices"><section><h2>Distribuição dos custos</h2><label for="rate">Rateio de outros custos</label><select id="rate"><option value="orders">Partes iguais por ordem</option><option value="value">Proporcional ao valor bruto</option></select><small>Taxas B3 proporcionais ao valor bruto. Cada centavo é distribuído uma vez.</small><p><label><input type="checkbox" id="remember"> Lembrar rateio nesta prévia</label></p></section>
+<section><h2>Imposto informado na nota</h2><div id="tax"></div><fieldset id="taxchoice"><legend>Descontar IRRF do líquido?</legend><label><input name="irrf" type="radio" value="yes"> Sim</label><label><input name="irrf" type="radio" value="no"> Não</label></fieldset>
+<fieldset id="postchoice"><legend>Criar lançamento do IRRF na conta?</legend><label><input name="postir" type="radio" value="yes"> Sim</label><label><input name="postir" type="radio" value="no"> Não</label></fieldset>
+<div id="posteffect" class="compact" aria-live="polite"></div></section></div></aside>
+<div><div class="bar"><h2>Operações por ativo</h2><small>Cadastro fictício de ativos · referência do pregão</small></div><div id="assets" class="cards"></div></div></div></section>
+<section id="final" class="panel" tabindex="-1" hidden><h2>Resultado do lote</h2><div id="result"></div><div class="actions"><button id="resume">Revisar pendentes</button><button id="restart">Reiniciar exemplo</button></div></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cash=c=>((c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const price=v=>(v/100).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4});
+const catalog=[
+ {id:'a',code:'EXMA3',issuer:'Exemplo Máquinas',kind:'ON',market:'B3',from:'2020-01-01'},
+ {id:'b',code:'FICT4',issuer:'Fictícia Participações',kind:'PN',market:'B3',from:'2021-01-01'},
+ {id:'c',code:'NOVA4',issuer:'Fictícia Participações II',kind:'PN',market:'B3',from:'2021-01-01'},
+ {id:'d',code:'MODL3',issuer:'Modelo Industrial',kind:'ON',market:'B3',from:'2020-01-01'},
+ {id:'e',code:'DEMO11',issuer:'Fundo Demonstrativo',kind:'Cota',market:'B3',from:'2023-01-01'}
+];
+const feeLabels=['Taxa de liquidação','Taxa de registro','Emolumentos','Transferência de ativos','Corretagem','ISS e tributos sobre serviços','Outras despesas'];
+const notes=[
+ {id:'900101',day:'2026-11-26',settle:'30/11/2026',printed:510384,fees:[282,0,62,32,6193,661,387],ir:44,dt:0,
+ orders:[
+ {src:'EXEMPLO MÁQUINAS EXMA3 ON',issuer:'Exemplo Máquinas',kind:'ON',ticker:'EXMA3',side:'Compra',market:'À vista',fills:[[10,10000],[20,10100]]},
+ {src:'FICTÍCIA PART PN',issuer:'Fictícia Part',custodyIssuer:'Fictícia Participações II',kind:'PN',side:'Venda',market:'À vista',fills:[[90,8000]]},
+ {src:'MODELO INDUSTRIAL MODL3F ON',issuer:'Modelo Industrial',kind:'ON',ticker:'MODL3F',side:'Venda',market:'Fracionário',fills:[[16,6250]]}]},
+ {id:'900102',day:'2026-11-26',settle:'27/11/2026',printed:355554,fees:[79,0,17,9,0,0,6],ir:0,dt:0,
+ orders:[{src:'FUNDO DEMONSTRATIVO DEMO11',issuer:'Fundo Demonstrativo',kind:'Cota',ticker:'DEMO11',side:'Venda',market:'À vista',fills:[[131,2715]]}]}
+];
+const patternKey='terakron.demo.ajuste.v1.corretora-exemplo.conta-demo.sinacor';
+let feeDefault=null;
+try{const raw=localStorage.getItem(patternKey);if(raw!==null&&/^[0-6]$/.test(raw))feeDefault=Number(raw)}catch{}
+let idx=0,preferred=null;
+try{preferred=localStorage.getItem('terakron.preview.notes.rate.v1')}catch{}
+if(!['orders','value'].includes(preferred))preferred=null;
+const total=values=>values.reduce((s,v)=>s+v,0);
+function gross(o){return total(o.fills.map(([q,p])=>q*p))}
+function eligible(o,n){return catalog.filter(a=>a.kind===o.kind&&a.market==='B3'&&a.from<=n.day&&(!a.until||a.until>=n.day))}
+function identify(o,n){
+ const ticker=o.market==='Fracionário'?o.ticker?.replace(/F$/,''):o.ticker;
+ const matches=eligible(o,n).filter(a=>a.code===ticker&&a.issuer===o.issuer);
+ return matches.length===1?matches[0].id:'';
+}
+function init(){notes.forEach(n=>{n.extra=n.fees[6];n.target=null;n.useDefault=feeDefault!==null;n.manualTarget=false;n.discount=n.ir+n.dt?null:false;n.postTax=n.ir+n.dt?null:false;n.saved=false;n.rate=preferred||'orders';n.orders.forEach(o=>{o.auto=identify(o,n);o.asset=o.auto})})}
+function split(amount,weights){
+ const sum=total(weights);const pieces=weights.map(w=>Math.floor(amount*w/sum));
+ const ordered=weights.map((w,i)=>({i,r:(amount*w)%sum})).sort((a,b)=>b.r-a.r||a.i-b.i);
+ const rest=amount-total(pieces);for(let i=0;i<rest;i++)pieces[ordered[i].i]++;return pieces;
+}
+function calc(n){
+ const fees=n.fees.slice();fees[6]=n.extra;
+ const grossNet=total(n.orders.map(o=>gross(o)*(o.side==='Compra'?-1:1)));
+ const delta=n.discount===null?null:n.printed-(grossNet-total(fees)-(n.discount?n.ir+n.dt:0));
+ const target=n.manualTarget?n.target:feeDefault;
+ const canApply=delta!==null&&delta!==0&&Number.isInteger(target)&&fees[target]>=delta;
+ const baseFees=fees.slice();if(canApply)fees[target]-=delta;
+ const b3=total(fees.slice(0,3)),other=total(fees.slice(3));
+ const before=grossNet-b3-other;
+ const net=n.discount===null?null:before-(n.discount?n.ir+n.dt:0);
+ return {b3,other,grossNet,before,net,delta,target:canApply?target:null,fees,baseFees,diff:net===null?null:n.printed-net};
+}
+function showCash(box,n){
+ box.replaceChildren();const tax=n.ir+n.dt;
+ if(!tax||n.postTax===null||n.discount===null)return;
+ const debit=n.postTax?tax:0;
+ const settlement=n.printed+(n.discount?debit:0);
+ if(debit&&n.discount)box.append(el('p','O líquido impresso já inclui o IRRF. Para detalhar o imposto, a liquidação e o débito aparecem em duas linhas.'));
+ box.append(el('p','Conta de liquidação demonstrativa · '+n.settle));
+ fact(box,'Liquidação da nota',settlement);
+ if(debit)fact(box,'Débito de IRRF',-debit);
+ fact(box,'Efeito no saldo',settlement-debit,true);
+}
+function reasons(n){
+ const s=[],a=calc(n);if(n.orders.some(o=>!o.asset||o.custodyIssuer&&catalog.find(a=>a.id===o.asset)?.issuer!==o.custodyIssuer))s.push('ticker a conferir');
+ if(n.discount===null)s.push('escolha do IRRF pendente');
+ if(n.postTax===null)s.push('lançamento do IRRF na conta a decidir');
+ if(a.diff!==null&&a.diff!==0)s.push('diferença de '+cash(a.diff)+' (impresso menos calculado)');
+ return s;
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function amount(c){return el('span',cash(c),c<0?'amount neg':'amount')}
+function fact(box,title,value,strong=false){
+ const field=el('div',undefined,'fact'+(strong?' subtotal':''));
+ const data=typeof value==='number'?amount(value):el('span',value);
+ data.classList.add('value');field.append(el('span',title,'field-label'),data);box.append(field);
+ return field;
+}
+function fieldSets(labels,records){
+ const group=el('div',undefined,'field-set');
+ for(const record of records){
+   const fields=el('dl',undefined,'fields');
+   labels.forEach((title,i)=>{
+     const field=el('div',undefined,'read-field'),value=el('dd');
+     value.append(record[i]);field.append(el('dt',title),value);fields.append(field);
+   });
+   group.append(fields);
+ }
+ return group;
+}
+function drawAssets(n,a){
+ const weights=n.orders.map(gross),b3=split(a.b3,weights),rest=split(a.other,n.rate==='orders'?weights.map(()=>1):weights);
+ $('assets').replaceChildren();
+ n.orders.forEach((o,i)=>{
+  const art=el('article',undefined,'panel'),top=el('div',undefined,'cardhead'),asset=catalog.find(x=>x.id===o.asset);
+  top.append(el('h3',asset?asset.code:'Ticker a conferir'),el('span',asset?asset.issuer:o.src),el('small',o.market+' · '+o.kind));
+  const qty=total(o.fills.map(x=>x[0]));
+  art.append(top,
+   fieldSets(['Operação','Quantidade','Preço médio (R$)','Valor bruto','Taxas B3','Outros custos'],[[o.side,String(qty),price(gross(o)/qty),amount(gross(o)*(o.side==='Compra'?-1:1)),amount(-b3[i]),amount(-rest[i])]]));
+  if(!o.auto){
+   const line=el('div',undefined,'selectline'),sel=el('select');sel.id='ticker'+i;sel.disabled=n.saved;sel.disabled=n.saved;
+   const label=el('label','Ativo para acompanhamento');label.htmlFor=sel.id;
+   sel.add(new Option('Selecione após conferir o emissor',''));
+   const options=eligible(o,n).filter(x=>x.issuer.toLocaleLowerCase().startsWith(o.issuer.toLocaleLowerCase()));
+   options.forEach(x=>sel.add(new Option(x.code+' · '+x.issuer+' · '+x.kind,x.id)));
+   sel.value=o.asset;sel.onchange=()=>{o.asset=sel.value;render();$('ticker'+i).focus()};
+   line.append(label,sel);art.append(line,el('p','Comprovante de custódia fictício do pregão · '+o.custodyIssuer+' · '+o.kind,'compact'));
+   const evidence=asset?(asset.issuer===o.custodyIssuer?'Emissor e classe conferem com a custódia.':'O emissor escolhido diverge do comprovante de custódia. Revise o ticker.'):'O PDF abrevia o emissor e omite o código. Compare os dois candidatos com a custódia.';
+   art.append(el('small',evidence));
+  }
+  const detail=el('details'),sum=el('summary','Origem e execuções ('+o.fills.length+')');
+  detail.append(sum,el('p','Descrição no PDF · '+o.src));
+  if(o.auto)detail.append(el('small','Ticker conferido pelo código, emissor e classe no pregão.'));
+  if(asset){
+   detail.append(el('p','Cadastro '+asset.id.toUpperCase()+' · '+asset.market+' · '+asset.code+' · vigente desde '+asset.from.split('-').reverse().join('/'),'compact muted'));
+  }
+  detail.append(fieldSets(['Quantidade','Preço unitário','Valor bruto'],o.fills.map(([q,p])=>[String(q),amount(p),amount(q*p*(o.side==='Compra'?-1:1))])));art.append(detail);$('assets').append(art);
+ });
+}
+function render(){
+ const n=notes[idx],a=calc(n),why=reasons(n);
+ $('which').replaceChildren(...notes.map((v,i)=>new Option((i+1)+'/'+notes.length+' · '+v.id+' · '+(v.saved?'Importada':reasons(v).length?'Pendente':'Pronta'),i)));$('which').value=idx;
+ $('commit').textContent='Importar nota '+(idx+1)+'/'+notes.length;$('commit').disabled=n.saved||why.length>0;
+ const status=n.saved?'Nota '+n.id+' importada.':why.length?'Pendente · '+why.join(' · '):'O líquido confere e todos os ativos estão identificados.';
+ $('checks').replaceChildren(el('div',status,'ribbon '+(why.length?'warning':'good')));
+ if(a.diff!==null&&a.diff!==0){
+   const link=el('a','Ver onde está a diferença');link.href='#origin';$('checks').firstChild.append(' · ',link);
+ }
+ const f=$('facts');f.replaceChildren();fact(f,'Pregão','26/11/2026');fact(f,'Liquidação',n.settle);fact(f,'Vendas menos compras',a.grossNet);
+ fact(f,'Líquido impresso',n.printed,true);fact(f,'Líquido calculado',a.net??'A escolher');
+ fact(f,'Diferença',a.diff??'A escolher',true);
+ const composition=el('details');composition.append(el('summary','Composição do líquido'));
+ const parts=el('div',undefined,'fields');fact(parts,'Taxas B3',-a.b3);fact(parts,'Outros custos',-a.other);fact(parts,'IRRF descontado',n.discount===null?'A escolher':n.discount?-(n.ir+n.dt):0);composition.append(parts);f.append(composition);
+ if(n.discount===null)f.append(el('small','Diferença com desconto: '+cash(n.printed-a.before+n.ir+n.dt)+'. Sem desconto: '+cash(n.printed-a.before)+'.'));
+ if(a.diff!==null&&a.diff!==0){
+   const d=el('div',undefined,'compact');d.id='origin';d.tabIndex=-1;
+   d.append(el('strong','Fechamento do líquido'),el('p',cash(a.grossNet)+' − '+cash(a.b3)+' (B3) − '+cash(a.other)+' (outros custos) − '+cash(n.discount?n.ir+n.dt:0)+' (IRRF) = '+cash(a.net)+'.'),
+     el('p','O líquido impresso é '+cash(n.printed)+'. O resíduo de '+cash(a.diff)+' aparece no fechamento. Os dados deste exemplo não identificam uma tarifa individual responsável.'));
+   const detail=el('details'),summary=el('summary','Comparar linha a linha');detail.append(summary);
+   const implied=a.grossNet-a.b3-(n.discount?n.ir+n.dt:0)-n.printed;
+   detail.append(fieldSets(['Componente','Somado','Para fechar o líquido'],[
+    ['Vendas menos compras',amount(a.grossNet),'—'],['Taxas B3',amount(a.b3),'—'],
+    ...feeLabels.slice(3).map((k,i)=>[k,amount(i===3?n.extra:n.fees[i+3]),'—']),
+    ['Subtotal de outros custos',amount(a.other),amount(implied)],
+    ['IRRF descontado',amount(n.discount?n.ir+n.dt:0),'—'],
+    ['Líquido',amount(a.net),amount(n.printed)]]));d.append(detail);
+   f.append(d);
+ }
+ const fees=$('fees');fees.replaceChildren();
+ function expense(title,original,applied,isTotal=false){
+   const field=fact(fees,title,-applied,isTotal);
+   if(isTotal)field.classList.add('fee-total');
+   if(original!==applied){
+     const audit=el('small',undefined,'fee-audit');
+     audit.append('PDF ',amount(-original),' · Ajuste ',amount(original-applied));
+     field.append(audit);
+   }
+ }
+ feeLabels.forEach((name,i)=>expense(name,n.fees[i],a.fees[i]));
+ expense('Total das despesas',total(n.fees),total(a.fees),true);
+ const controls=$('reconcile');controls.hidden=!a.delta;
+ if(!controls.hidden){
+   $('targetLabel').textContent='Em qual despesa deseja '+(a.delta>0?'reduzir ':'acrescentar ')+cash(Math.abs(a.delta))+'?';
+   const select=$('targetFee');select.replaceChildren(new Option('Escolha a despesa',''));
+   feeLabels.forEach((name,i)=>{const opt=new Option(name,i);opt.disabled=a.delta>a.baseFees[i];select.add(opt)});
+   select.value=a.target===null?'':String(a.target);select.disabled=n.saved;
+   $('defaultFee').checked=n.useDefault;$('defaultFee').disabled=n.saved||a.target===null;
+   $('adjustEffect').textContent=a.target===null?'O líquido impresso é '+cash(n.printed)+'.':
+    feeLabels[a.target]+' passa de '+cash(a.baseFees[a.target])+' para '+cash(a.fees[a.target])+'. Líquido após ajuste: '+cash(a.net)+'.'+(!n.manualTarget?' Padrão da conta aplicado.':'');
+ }
+
+ $('feeInput').value=(n.extra/100).toFixed(2).replace('.',',');$('feeMessage').textContent='Valor original de outras despesas: '+cash(n.fees[6])+'.';
+ $('feeInput').disabled=$('apply').disabled=n.saved;
+ $('rate').value=n.rate;$('rate').disabled=$('remember').disabled=n.saved;$('remember').checked=preferred!==null;
+ $('tax').replaceChildren();fact($('tax'),'IRRF normal',n.ir);fact($('tax'),'IRRF day trade',n.dt);
+ $('taxchoice').disabled=n.saved||!(n.ir+n.dt);document.querySelectorAll('[name=irrf]').forEach(r=>r.checked=n.discount!==null&&n.discount===(r.value==='yes'));
+ $('postchoice').hidden=!(n.ir+n.dt);$('postchoice').disabled=n.saved;
+ document.querySelectorAll('[name=postir]').forEach(r=>r.checked=n.postTax!==null&&n.postTax===(r.value==='yes'));
+ showCash($('posteffect'),n);
+ drawAssets(n,a);
+}
+function remember(){preferred=$('remember').checked?notes[idx].rate:null;try{if(preferred)localStorage.setItem('terakron.preview.notes.rate.v1',preferred);else localStorage.removeItem('terakron.preview.notes.rate.v1')}catch{}}
+$('targetFee').onchange=()=>{const n=notes[idx];n.target=$('targetFee').value===''?null:Number($('targetFee').value);n.manualTarget=true;render();$('targetFee').focus()};
+$('defaultFee').onchange=()=>{notes[idx].useDefault=$('defaultFee').checked};
+$('remember').onchange=remember;
+$('rate').onchange=()=>{notes[idx].rate=$('rate').value;if($('remember').checked){remember();notes.forEach((n,i)=>{if(i!==idx&&!n.saved)n.rate=preferred})}render()};
+document.querySelectorAll('[name=irrf]').forEach(r=>r.onchange=()=>{notes[idx].discount=r.value==='yes';notes[idx].target=null;notes[idx].manualTarget=false;render()});
+document.querySelectorAll('[name=postir]').forEach(r=>r.onchange=()=>{notes[idx].postTax=r.value==='yes';render()});
+$('apply').onclick=()=>{const raw=$('feeInput').value.trim();if(!/^\d{1,6}(?:[,.]\d{1,2})?$/.test(raw)){$('feeMessage').textContent='Informe um valor em reais com até duas casas.';return}
+ const [whole,fract='']=raw.replace(',','.').split('.');notes[idx].extra=Number(whole)*100+Number(fract.padEnd(2,'0'));render()};
+$('which').onchange=()=>{idx=Number($('which').value);$('adjust').open=false;render()};
+function finish(){
+ $('work').hidden=true;$('final').hidden=false;const box=$('result');box.replaceChildren();
+ for(const imported of [true,false]){const rows=notes.filter(n=>n.saved===imported);box.append(el('h3',(imported?'Importadas':'Pendentes')+' ('+rows.length+')'));
+ const list=el('ul',undefined,'result');for(const n of rows){
+  const why=reasons(n),li=el('li','Nota '+n.id+' · '+(imported?cash(n.printed)+' · liquidação em '+n.settle:why.length?why.join(' · '):'Pronta, importação não confirmada'));
+  if(imported){
+   const d=el('details');d.append(el('summary','Conferir ativos e critérios da importação'));
+   for(const o of n.orders){const asset=catalog.find(a=>a.id===o.asset);d.append(el('p',o.src+' → '+asset.code+' · '+asset.issuer+' · cadastro '+asset.id.toUpperCase()+' · '+(o.auto?'correspondência pelo cadastro':'conferido com a custódia')))}
+   d.append(el('p','Rateio: '+(n.rate==='orders'?'partes iguais por ordem':'proporcional ao valor bruto')+' · IRRF informado: '+cash(n.ir+n.dt)+' · IRRF descontado: '+cash(n.discount?n.ir+n.dt:0)+' · diferença: '+cash(calc(n).diff)));
+   if(n.ir+n.dt){d.append(el('p','Lançamento separado de IRRF: '+(n.postTax?'Sim':'Não')));const cashBox=el('div');showCash(cashBox,n);d.append(cashBox)}
+   const a=calc(n);if(a.target!==null)d.append(el('p',feeLabels[a.target]+' · PDF '+cash(n.fees[a.target])+' · aplicado '+cash(a.fees[a.target])+' · líquido impresso '+cash(n.printed)));
+   if(n.extra!==n.fees[6])d.append(el('p','Outras despesas: leitura original '+cash(n.fees[6])+' · revisão '+cash(n.extra)+'.'));li.append(d);
+  }
+  list.append(li);
+ }
+ if(rows.length)box.append(list);else box.append(el('p','Nenhuma.'))}
+ $('resume').hidden=notes.every(n=>n.saved);$('final').focus();
+}
+$('finish').onclick=finish;
+$('skip').onclick=()=>{const next=notes.findIndex((n,i)=>i>idx&&!n.saved);if(next<0){finish();return}idx=next;$('adjust').open=false;render()};
+$('commit').onclick=()=>{const n=notes[idx];if(n.saved||reasons(n).length)return;
+ const a=calc(n);
+ if(a.target!==null){
+   n.target=a.target;n.manualTarget=true;
+   feeDefault=n.useDefault?a.target:null;
+   try{if(feeDefault===null)localStorage.removeItem(patternKey);else localStorage.setItem(patternKey,String(feeDefault))}catch{}
+ }
+ n.saved=true;$('receipt').textContent='Nota '+n.id+' importada na prévia · '+cash(n.printed)+'.';const next=notes.findIndex((v,i)=>i>idx&&!v.saved);if(next<0){finish();return}idx=next;$('adjust').open=false;render()};
+$('resume').onclick=()=>{idx=notes.findIndex(n=>!n.saved);$('final').hidden=true;$('work').hidden=false;$('adjust').open=false;render();$('which').focus()};
+$('restart').onclick=()=>location.reload();init();render();
+</script></body></html>
+
+

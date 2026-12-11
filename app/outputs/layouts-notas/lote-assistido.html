@@ -1,0 +1,11 @@
+<h2 id="batch-title">Importar notas em lote</h2>
+<p data-count></p>
+<fieldset data-settings><legend>Usar em todas as notas deste lote</legend>
+<label>Distribuir outros custos <select name="method"><option value="value">Proporcional ao valor bruto</option><option value="orders">Por ordem de compra ou venda</option></select></label>
+<label><input type="checkbox" name="attach" checked> Anexar o PDF da nota</label>
+<label><input type="checkbox" name="deduct"> Descontar IRRF do líquido</label>
+<label><input type="checkbox" name="post" checked> Criar lançamento do IRRF quando aplicável</label>
+<label>Notas já cadastradas <select name="duplicates"><option value="skip">Pular cópias idênticas</option><option value="review">Parar para revisar</option></select></label></fieldset>
+<p>Saldo negativo gera aviso no resultado. Notas que precisarem de dados ficam para revisão ao final. Cópias já cadastradas nunca são substituídas automaticamente.</p>
+<p role="status" data-progress></p>
+<div class="actions"><button type="button" data-individual>Conferir uma a uma</button><button type="button" data-run class="primary">Importar lote</button><button type="button" data-pause hidden>Pausar após esta nota</button></div>

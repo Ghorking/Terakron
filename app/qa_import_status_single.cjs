@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'runtime/beta_static/import-ui.js'),'utf8');
+const start=source.indexOf('  function correctionStatus(raw)'),end=source.indexOf('  function showCorrectionDiagnostics(row)',start);
+assert(start>=0&&end>start);const context={};vm.createContext(context);vm.runInContext(source.slice(start,end),context);
+const patch=(raw,value)=>JSON.parse(JSON.stringify(context.correctionStatusPatch(raw,value)));
+assert.equal(context.correctionStatus({registro:'realizado',estado:'conciliado'}),'confirmado');
+assert.deepEqual(patch({registro:'realizado',estado:'conciliado',data_conferencia:'2026-01-21'},'confirmado'),{});
+assert.deepEqual(patch({registro:'planejado',estado:'a_definir'},'previsto'),{});
+assert.deepEqual(patch({registro:' REALIZADO ',_sheet_model:true},'confirmado'),{});
+assert.equal(context.correctionStatus({registro:' Planejado ',estado:'confirmado'}),'previsto');
+assert.deepEqual(patch({registro:'planejado',estado:'previsto'},'confirmado'),{estado:'confirmado',registro:'realizado',data_conferencia:''});
+assert.deepEqual(patch({registro:'realizado',estado:'confirmado'},'previsto'),{estado:'previsto',registro:'planejado',data_conferencia:''});
+const fields=source.slice(source.indexOf('const correctionFields'),source.indexOf('const suggestionLists'));
+assert(!fields.includes("['registro','Registro']"));assert(fields.includes("['estado','Status']"));
+assert(fields.includes("['mes_fatura','Mês da fatura (opcional)']"));
+assert.match(source,/if\(!resumeSetup\)\{\s*if\(card\)form\.elements\.import_profile\.value='card-auto';\s*byId\('import-invoice-month'\)\.value='';/);
+console.log('APROVADO: Status único,transições coerentes,preservação sem troca explícita,fatura automática e campo de correção inventariado. Não é teste de navegador.');

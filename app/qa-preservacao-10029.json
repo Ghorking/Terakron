@@ -1,0 +1,29 @@
+{
+  "baseline_sha256": "b82744149a676afdd416101408467c6113cca4a536b7cac5cafe354ef5ac0545",
+  "changed": [
+    "configurar_email_terakron.py",
+    "qa_beta_browser.py",
+    "qa_beta_cartoes_e2e.cjs",
+    "qa_beta_convidados.py",
+    "qa_beta_invoice_import.py",
+    "qa_beta_recuperacao.py",
+    "qa_beta_session.py",
+    "qa_email_http.py",
+    "qa_transactional_mail.py",
+    "runtime/beta_access_http.py",
+    "runtime/beta_identity.py",
+    "runtime/beta_password_reset.py",
+    "runtime/beta_registration.py",
+    "runtime/beta_static/beta.css",
+    "runtime/beta_static/beta.js",
+    "runtime/beta_static/index.html",
+    "runtime/email_verification.py",
+    "runtime/transactional_mail.py",
+    "VERSAO"
+  ],
+  "ids_preserved": 366,
+  "form_names_preserved": 80,
+  "menu_actions_preserved": 14,
+  "financial_files_unchanged": true,
+  "limitations": "Comparação estrutural; complementar com testes de comportamento. SMTP real e ativação ainda não validados."
+}

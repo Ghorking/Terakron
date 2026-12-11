@@ -1,0 +1,13 @@
+[Unit]
+Description=Replicar registro assinado de encerramentos do TeraKron
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/lib/terakron/replicar.sh
+TimeoutStartSec=180
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/terakron-onedrive
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077

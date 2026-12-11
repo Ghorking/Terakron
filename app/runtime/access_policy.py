@@ -1,0 +1,5 @@
+"""Prazos de novas emissões. Não reescreve expirações persistidas."""
+CODE_VALIDITY_HOURS = 48
+CODE_VALIDITY_SECONDS = CODE_VALIDITY_HOURS * 60 * 60
+CODE_VALIDITY_TEXT = f'{CODE_VALIDITY_HOURS} horas'
+HOMOLOGATION_IDLE_SECONDS = 8 * 60 * 60

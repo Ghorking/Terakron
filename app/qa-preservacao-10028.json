@@ -1,0 +1,31 @@
+{
+  "baseline_sha256": "efc0afe0d6b4ba17557f2f4ab32b1bc66edbc3254c0b6cddab401bb2bf87c51a",
+  "changed": [
+    "apresentacao.html",
+    "qa_beta_browser.py",
+    "qa_beta_cartoes_e2e.cjs",
+    "qa_beta_import_recovery_e2e.cjs",
+    "qa_beta_invoice_import_e2e.cjs",
+    "qa_beta_lote10027_e2e.cjs",
+    "qa_beta_money_e2e.cjs",
+    "qa_beta_series_e2e.cjs",
+    "qa_beta_session.py",
+    "qa_beta_session_e2e.cjs",
+    "runtime/account_http.py",
+    "runtime/beta_access_http.py",
+    "runtime/beta_identity.py",
+    "runtime/beta_invites.py",
+    "runtime/beta_password_reset.py",
+    "runtime/beta_registration.py",
+    "runtime/beta_runtime.py",
+    "runtime/beta_static/beta.css",
+    "runtime/beta_static/beta.js",
+    "runtime/beta_static/index.html",
+    "VERSAO"
+  ],
+  "ids_preserved": 350,
+  "form_names_preserved": 73,
+  "menu_actions_preserved": 14,
+  "financial_files_unchanged": true,
+  "limitations": "Comparação estrutural; complementar com testes de comportamento. SMTP real e ativação ainda não validados."
+}

@@ -1,0 +1,13 @@
+# Ativação assistida da réplica
+
+O exportador usa o registro cumulativo assinado da versão em execução. A unidade de caminho reage à alteração no diretório de confirmações. O temporizador recupera períodos de indisponibilidade. Cada versão do registro tem nome igual ao SHA-256 dos bytes. A réplica só inicia o envio após calcular e conferir o formato do hash. O envio usa um remoto rclone OneDrive chamado onedrive e baixa o objeto para comparação byte a byte. Cada execução tem até três minutos para concluir. Após falhas, o temporizador volta a tentar. A credencial e a chave de assinatura ficam no VPS.
+
+Antes de ativar, configurar o remoto privado do operador em /etc/terakron-onedrive/rclone.conf, protegido por permissões 0600 em diretório 0700. A autorização da conta Microsoft é interativa. Conferir no painel a identidade e a pasta de destino. O arquivo de configuração precisa permanecer gravável para renovação do token.
+
+No VPS, instalar replicar.sh em /usr/local/lib/terakron e as três unidades fornecidas em /etc/systemd/system. Conferir o caminho real do Python, o arquivo retorno_filtrado.py da versão ativa e o executável rclone. Após aprovação operacional, recarregar as unidades, ativar o .path e o .timer e executar uma cópia inicial. Verificar a comparação do arquivo remoto antes de considerar a réplica ativa.
+
+No notebook, instalar a tarefa com instalar-notebook.ps1 na sessão do titular do OneDrive. O caminho padrão é OneDrive/TeraKron/Cancelamentos/Beta-publica. Quando houver mais de uma pasta do OneDrive ou a sessão não informar a pasta padrão, use -Origem com o caminho completo da pasta sincronizada. A tarefa relê as exportações ao entrar no Windows e a cada quinze minutos. O recebimento verifica o hash do arquivo. A verificação de autenticidade para restauração continua sendo feita com --conferir-registro no ambiente autorizado.
+
+O processo agendado usa Windows PowerShell com RemoteSigned aplicado somente àquela execução. Políticas do computador e da organização continuam em vigor. O recebimento conserva os bytes da versão verificada e processa as demais exportações quando um arquivo ainda estiver indisponível ou divergente. Entregas simultâneas do mesmo registro conservam uma única cópia. Se chegar conteúdo diferente com a mesma assinatura, a tarefa mantém a cópia original e sinaliza falha para nova conferência.
+
+Teste de aceite real: desligar ou desconectar o notebook, gerar múltiplos eventos exclusivamente em ambiente de teste com credenciais e destino separados, conferir os recebimentos na nuvem, religar e comparar a cópia cumulativa mais recente. Antes de uma restauração, confrontar a lista assinada mais atual com as demais cópias conhecidas. Nunca usar a data de modificação como prova de completude.

@@ -1,0 +1,179 @@
+TeraKron - Organize. Proteja. Cresça.
+Candidato 1.0088 r86 - 09/12/2026 (homologação local; não ativado na web)
+r86: anexo de comprovante na compra do cartão realizada (anexar, consultar, excluir).
+r85: pagamento de fatura conciliado no Extrato e na fatura do cartão; Regras de preenchimento com ordenação, filtro e criação; coluna Data da liquidação no histórico de notas.
+r84: Cartões — fatura sugerida considera a parcela inicial; mensagem clara para fatura anterior à compra; portador do último lançamento mantido; fatura com ícones, filtros por situação, seleção mantida e cabeçalho fixo; Excluir lançamento no Editar compra; compra à vista grava direto.
+r80: Impostos em teste no padrão pedido: Apuração mensal (lista por mês, detalhe com Resumo e Operações, perdas e IRRF editáveis, multa e juros, salvar) e Declaração anual (bens e direitos por grupo, créditos em trânsito, rendimentos, renda variável).
+r78: Imposto de renda (Em teste): apuração mensal pelo custo médio com isenção de R$ 20 mil, day trade, prejuízos, IRRF e DARF 6015; relatório anual com bens e direitos e rendimentos.
+r77: Extrato busca os lançamentos antes das listas; importação carregada sob demanda; estilos consolidados sem mudança visual.
+r76: scripts e estilos comprimidos (beta.js 1 MB -> 263 KB), sem remover funções.
+r75: ícones próprios na barra do Extrato (cadeado para conciliar, círculo para realizar, Desfazer realização) com traço fino.
+r74: Extrato com barra de ícones fixa e chips de situação; marcações mantidas e seleção com Shift; Carteira com uma linha por ativo e contas no expansor; seletor de Ativo com filtro.
+r73: estorno e transferência conciliáveis (transferência por qualquer das duas contas); aba Importar nota de BTC em Movimentações.
+r72: conciliar previsto direto (inclui recorrência); natureza nunca bloqueada; autopreenchimento respeita natureza; lápis no cartão; cupom de juros; Encerrar volta a Proventos; CNPJ de FII; fusão e reuso de categorias; notas classificadas; Remover alinhado.
+r71: saldo negativo e divergencia com a nota viram aviso (editar, realizar, conciliar, excluir, em lote); Remover alinhado no Editar ativo
+r70: eventos corporativos em lote, divergencias, debito e notas de BTC, conta da posicao inicial, transferencia de custodia, LFTS11 BTG
+r69: exclusão de categoria com destino por subcategoria; Conciliar no Editar lançamento; proventos de FIIs na B3 e aba Eventos corporativos; Registrar provento só com o formulário e atalho Buscar na B3; completar proventos antigos; juntar execuções das notas (backup e desfazer); Proventos sem links duplicados; BTC crédito; Restituição de capital.
+r68: Carteira — busca por ticker/ISIN e aviso quando nada bate; Proventos — Buscar na B3 (dividendos, JCP e rendimentos de ações desde 01/01/2026 pela posição na data-com); crédito do provento com Investimento/subcategoria, contato = emissor e Crédito em conta.
+r67: Editar ativo simplificado — dados do ativo (cadastro e condições do título) e só a posição inicial; operações ficam no Histórico; grade alinhada com títulos de grupo, 3 colunas no desktop e 2 no celular.
+r66: No Histórico de operações, as execuções do mesmo ativo e operação na mesma nota aparecem como um lançamento só (quantidade e valor somados), inclusive nas notas já importadas; os dados gravados da nota não mudam.
+r65: Provento e venda vinculam direto o único crédito compatível do Extrato; crédito do provento sai com categoria pelo tipo (Investimentos/Dividendos, JCP, Rendimentos, Cupom de juros, Amortização) e pagador e meio de pagamento do último provento do mesmo ativo, só preenchendo campos vazios.
+r63: Importação em lote: IRRF conforme líquido impresso, alerta de saldo sem confirmação extra no modo individual, conferência entre mercados corrigida e retomada sem voltar às notas anteriores. Leitura textual reaproveitada por prazo curto, com timeout limitado de 30 segundos para notas.
+r62: Importação em lote com saldo negativo informativo. Notas completas seguem sem cliques individuais e as pendências ficam para a revisão final.
+r61: A IA abre uma leitura editável para uma operação à vista ou fracionária reconhecível, com origem, conferência do ativo e do líquido e confirmação separada.
+r60: Conferência do exercício físico na nota XP com série e ação vinculadas pelo cadastro B3 de 20/03/2026. Gravação continua bloqueada.
+r59: Importação assistida de quatro ou mais notas com escolhas comuns, revisão de exceções e reconferência de duplicidade no servidor.
+r58: Cartão da nota mais alto quando há espaço e aviso para exercício ainda não suportado.
+r57: Cabeçalho Leve adaptado a 320 px.
+r56: Cadastro de ativos ajustado para telas pequenas.
+r55: detalhe do ativo compacto no Android.
+r54: pagamentos compactos no celular.
+r53: Investimentos mais compacto no Android.
+r52: Carteira compacta no celular.
+r51: distribuição da Carteira no Android.
+r50: Conciliar selecionados num lançamento previsto marca como realizado (data prevista) e concilia no mesmo clique, também em lote.
+r49: Editar ativo único (cadastro, condições do título, aplicação e posições informadas na mesma janela; link 'Editar condições do título' unificado por pedido do Wilson); position-edit; após Juntar volta à tela de origem; prévia avisa posições informadas na mesma conta; editar aplicação recalcula a quantidade pelo valor; busca do ativo por parte do nome.
+r48: Correção — o pacote r45-r47 não incluía runtime/asset_merge.py; Investimentos dava erro 901 (ModuleNotFoundError). Mesmo conteúdo da r47 com o módulo incluído.
+r47: Ferramenta de duplicados — Juntar ativos com prévia antes/depois, histórico e Desfazer; aviso de possíveis duplicados na Carteira e em Ativos com Não são o mesmo; importação e Novo ativo perguntam se é o mesmo ativo. Servidor: position-edit para editar/remover posição informada.
+r46: Cotação de referência consultada sozinha para qualquer ativo ao definir ativo ou data. No Histórico de operações, Excluir substitui Estornar: apaga a operação e o lançamento vinculado do Extrato (lixeira), com conferência do que será apagado.
+r45: Nova aplicação pela página do ativo traz título, vencimento, tipo e conta do ativo, travados; o usuário digita só data, valor e quantidade. Novo Juntar ativos em Cadastros → Ativos para unir cadastros duplicados (ex.: VGIP11) sem perder lançamentos.
+r39: Entrada: Autorize o novo acesso só é pedido a uma aba aberta (atividade ou consulta nos últimos 2 min); sessão antiga de aba fechada não trava o login.
+r38: Opções das séries recorrentes existentes (Extrato, Orçamento e Editar lançamento); ícone no Saldo final do resumo do Extrato.
+r37: Novo lançamento preenche os campos pelo histórico ao digitar (opção para desligar); série recorrente pode ficar só no Orçamento e nas Metas; valor variável pela média das últimas, com aviso no Extrato.
+r36: Extrato: aviso Encontrei N lançamentos recorrentes, com Criar (Novo lançamento previsto e recorrente já preenchido) e Ignorar.
+r35: Investimentos → Cadastros: Contas e Ativos e cotações aparecem como lista na área principal, com ações por ícone.
+r34: Notas de corretagem: os oito ajustes instalados na inicialização passaram a fazer parte dos próprios módulos (mesmo comportamento).
+r33: Cabeçalho da página de abertura fixo ao rolar, compacto no celular.
+r32: Sessão com prazo máximo de 12 h mesmo em uso contínuo (C08); teste de previstos de cartão em uma única fatura (C11).
+r31: Importar posições de uma planilha (XLSX ou CSV, inclusive o quadro de posições do relatório de IR), com prévia, conferência e registro sem lançamento no Extrato.
+r30: página de abertura do site (proposta C · Calma) em / para quem ainda não entrou; acesso em /entrar e Criar conta abre direto o cadastro.
+r22: posição inicial com busca, ativo novo no formulário e posição por valor para CRA, CDB e outros títulos.
+r21: Novo lançamento sugere lançamentos do histórico ao digitar a descrição; Salvar como modelo retirado da conta; Excluir lançamento na edição; Editar nota com todos os valores editáveis.
+r20: Editar nota em pop-up (liquidação, IRRF na conta e rateio), também pelo Extrato.
+r19: Ticker de ETF de renda fixa lido pelo código impresso e a espécie (LFTS F11 → LFTS11). Encerrar lote leva ao Histórico de notas; IR da nota editável no Extrato; Abrir no investimento abre a nota.
+r18: Títulos do Extrato sem corte e sem filtros; caixa de seleção visível; evolução da carteira na Visão geral.
+r17: Ajuste da diferença na corretagem e aviso claro quando a IA local falha.
+r16: Nota com divergência importada; vale o que está escrito na nota.
+r15: Histórico de operações como extrato de quantidade.
+r14: Bloco 2 — trava dos lançamentos gerados por investimento no Extrato e edição da aplicação em Editar condições do título; indexador em campos separados.
+r13: Bloco 2 — datas da aplicação em renda fixa, aviso de liquidação igual ao vencimento e realização da previsão; notas: IRRF descontado no líquido, IRRF BM&F aceito com aviso e LFTS11/LFTB11 pelo código impresso.
+r12: Extrato Leve sem rolagem lateral e com folga entre a caixa de seleção e a barra de rolagem.
+r11: Importar notas sem o menu lateral ocupa toda a largura.
+r10: notas BM&F da XP com @ no vencimento ou Total líquido (#) em 0,00.
+r9: Extrato Leve — Incluir previstos e ordenação no cabeçalho do Extrato.
+r8: Extrato Leve — a página rola até as contas chegarem ao topo; depois só a lista rola.
+r7: Bloco 1 — Extrato no layout Leve (contas, rolagem, resumo lateral, saldos e versão).
+r44: Editar condições do título e ações secundárias como links no layout Leve.
+
+r43: Cartões no esquema do Extrato no layout Leve.
+
+r42: gráficos da Visão geral de Investimentos e previsto × realizado no Orçamento.
+
+r41: frações de grupamento/bonificação e atalho do pagamento da subscrição.
+
+r40: eventos de quantidade e custo, pendências da carteira e amortização de cotas em Investimentos.
+
+r39: número da nota em Investimentos aparece como link discreto, não como botão.
+
+
+Versão: 1.0088 (arquivo VERSAO). Revisão de homologação: r6 (manifesto.json).
+Base: pacote 1.0087 r36 (SHA-256 198cc34db8ba70bd4412cd82db22435846283020e094f3f29426fb2d0cd5ee5e). Ponto de recuperação preservado: 1.0087 r33.
+Mudanças da r38: investimentos com quantidade negativa ficam fora do total e aparecem como posição
+sem cobertura (histórico incompleto); extensões das notas passaram de outputs/layouts-notas para
+runtime/notas_*.py com ordem fixa (notas_extensoes.py); resumo do layout Leve informa de qual conta
+e mês vêm receitas, despesas e saldo projetado; comando único de testes rodar_testes.py.
+
+Histórico acumulado (texto anterior, desde o candidato 1.0067 de 26/11/2026):
+
+Pacote único para homologação privada e posterior promoção assistida dos mesmos bytes aprovados.
+Este arquivo descreve o candidato; não comprova ativação em nenhum ambiente.
+
+Lote acumulado: responsividade do extrato/cartão e pop-ups; aparência suave; categoria sem repetição,
+contato abaixo da descrição e Conta oculta somente no filtro individual. Campos de data centralizados,
+calendário separado do foco, sobrescrita de dígitos e última data salva como preferência do navegador/workspace.
+
+Categoria pode ser buscada por digitação, mantendo lista completa e botão de cadastro.
+Modelos guardam dados de preenchimento no banco cifrado, por usuário/workspace, junto da gravação bem-sucedida.
+Buscar/aplicar modelo não grava operações; os campos permanecem editáveis. A última data usada prevalece
+no novo formulário e a fatura do cartão é recalculada. Confira os controles de recorrência antes de salvar.
+
+Recorrências: índice atual/total no pop-up; data prevista mantida ao confirmar; valor editável;
+escolha somente esta ou esta e as próximas previstas, preservando realizados e cancelados já materializados.
+Seleção disponível em todos os estados exibidos. No extrato bancário, prévia de realização/cancelamento em lote,
+limite de 200 operações, data prevista por item, deduplicação de transferências e gravação atômica.
+Conciliação mantém regras próprias; retorno de realizado a previsto em lote e extensões específicas
+do cartão continuam separados nas pendências canônicas. Projeções sem operação e estornos usam a origem.
+
+Outras alterações acumuladas: OFX no importador único; FITID estável; fatura sugerida; evolução patrimonial
+por conta/consolidado; média histórica do orçamento, balanço mensal e gráfico; exclusão de conciliado
+com confirmação simples. Modelo Excel do TeraKron e compatibilidade de importação/exportação preservados.
+
+Segurança opcional: aplicativo autenticador ou código de seis dígitos por e-mail confirmado; códigos
+de emergência de uso único; confiar no navegador por 30 a 90 dias e revogar confiança. Desativado por padrão.
+SMS é somente implementação futura. O fator de entrada expira em cinco minutos; convite, confirmação
+do endereço e recuperação de senha mantêm 48 horas nesta fase. Nenhuma mensagem real foi enviada nos testes.
+
+Esquema financeiro 21. A revisão inclui a origem das parcelas importadas. A revisão 18 acrescentou a tabela aditiva entry_templates; migração com backup cifrado e guarda de dados.
+Identidade recebe tabelas aditivas do segundo fator, desafios, códigos de emergência e navegadores confiáveis.
+Retornar apenas o código antigo pode ser incompatível com os novos esquemas. O ativador preserva estado integral
+e configurações para retorno imediato assistido. Não restaurar banco antigo sobre operações posteriores.
+
+Acesso temporário por link foi retirado por ordem expressa; login, convites e recuperação permanecem.
+Ajuda disponibiliza apenas tutorial-importacao-1.0067.pdf, com os módulos e mudanças da versão.
+
+Controle do serviço web
+
+No VPS, informe o ambiente e a ação ao executar o comando do operador. O exemplo reinicia somente a homologação.
+
+sudo python3 controlar_servico_terakron.py homologacao reiniciar
+
+Para encerrar o ambiente escolhido, use parar no lugar de reiniciar. O comando aceita homologacao ou producao
+e confere o estado da unidade e do socket depois da operação. A publicação usa o procedimento próprio da versão.
+Arquivos históricos e pacotes anteriores ficam preservados fora da versão servida.
+
+Validação local usa exclusivamente bancos/usuários/caixas de e-mail de teste. QA Linux/VPS, HTTPS real,
+entrega real de e-mail e aceite humano na homologação ainda dependem da etapa assistida.
+Publicação, reinício de serviço ativo, banco real e convites não são automáticos.
+
+Filtros de coluna no extrato e na fatura, com ajustes de importação, formulários e aprovação de sessão em outro navegador.
+
+Configure as colunas na engrenagem. Arraste a divisória para ajustar a largura.
+
+Diagnóstico do cadastro de cartão: o operador usa exportar_diagnostico.py no contexto
+da unidade, indicando homologacao ou producao e o identificador interno do usuário.
+A opção --expurgar-vencidos remove registros de sete dias ou mais sem exportá-los.
+
+Excel aceita .xls e .xlsx, além de CSV e OFX na mesma página de importação.
+Na prévia, confirme o destino quando a linha indicar conta e cartão.
+Cadastros conferem grafias equivalentes. Categorias migradas preservam modelos de lançamento.
+Os estornos do cartão reduzem as despesas do orçamento no mês da fatura.
+
+Lote incremental da 1.0058: 60 correções validadas. A Ajuda lista os formatos bancários conferidos e as diferenças de compatibilidade. O operador deve validar o pacote e confirmar a homologação por HTTPS.
+
+1.0059: leitores bancários de extrato e fatura.
+
+1.0060: competência da importação acompanha o cartão de destino.
+
+1.0061: 80 pendências validadas localmente. A migração aditiva do cartão registra vínculos com débitos bancários para preservar a baixa e seu cancelamento. O QA Linux isolado precede a ativação.
+
+1.0062: 31 correções com validação local. Inclui importação, faturas, desempenho e segurança do acesso. O QA Linux isolado precede a ativação.
+
+1.0063: recorte com 11 correções validadas localmente. Inclui projeções de faturas quitadas, importação, calendário e edição de cartão. O QA Linux isolado precede a ativação.
+
+1.0064: revisão de importação, classificação por coluna, cadastro padrão de categoria, ajustes de Cartões, menu em nova aba e ícones bancários. O QA Linux isolado precede a ativação.
+
+1.0065: formulário único de compras, valor por parcela, seleção preservada, duplicatas por fatura e retorno à página ao recarregar.
+
+1.0066: lote de 150 pendências validado localmente. Inclui importação, portadores, parcelas, projeções, Extrato, Cartões e o calendário financeiro de Brasília. O QA Linux isolado precede a ativação.
+
+1.0067: revisão da importação em pop-up, resumo de conta ou fatura, recorrências na importação de cartão e oito horas de inatividade somente em homologação.
+
+
+
+r64: Resultado do lote com Revisar nota, motivo específico e retorno ao resumo; conferência conjunta somente das notas pendentes do documento.
+
+r79: Carteira mobile compacta com navegação horizontal e filtros de conta/período.
+
+r81: Dica do Dia no cabeçalho do celular no layout Leve.
+
+r82: resumo recolhível da Carteira no celular.

@@ -1,0 +1,35 @@
+
+/* Prévia navegável. Campos sobre linhas leves e cinco hierarquias de leitura. */
+#assets h3 {font-size:1.12rem;letter-spacing:.015em}
+#work>.panel,.panel,.side,.alternate .alt-pending,.alternate .asset-section {box-shadow:none}
+#work>.panel {padding-block:.65rem}
+#checks:empty {display:none}
+#work .ribbon {font-size:.88rem;padding:.3rem .6rem;border-left:2px solid currentColor;background:none}
+#assets article .field-set,.alternate #assets article>.field-set>.fields {display:grid}
+#assets article>.field-set .fields {grid-template-columns:repeat(6,minmax(0,1fr));column-gap:.75rem;margin:.45rem 0}
+#assets article>.field-set .read-field {display:flex}
+.alternate .alt-columns {display:none}
+.alternate #assets>article {display:block}
+.alternate #assets article>.field-set dt {position:static;clip-path:none;width:auto;height:auto}
+.alternate #assets article>.field-set dd {text-align:left}
+.alternate #assets article>.field-set .read-field {border-bottom:1px solid var(--line)}
+body.alternate:not(.compact-mode) .layout {grid-template-columns:minmax(285px,32%) minmax(0,1fr);grid-template-areas:"metrics metrics" "pending orders" "fees orders"}
+body.alternate:not(.compact-mode) .alt-pending {border-inline-start:2px solid #c7864d}
+body.compact-mode .layout {grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"metrics metrics" "orders pending" "fees pending"}
+body.compact-mode #assets>article {padding:.35rem .7rem}
+body.compact-mode #assets article>.field-set .fields {margin:.15rem 0}
+body.compact-mode #assets .cardhead {display:flex}
+body.compact-mode #assets article+article {border-top:1px solid var(--line)}
+.desk-mode .desk-summary {background:#fff;color:#23534a;border:1px solid #c9d7d2;border-inline-start:3px solid #347466;padding:14px 18px}
+.desk-mode .desk-values .field-label {color:#53716b}
+.desk-mode .desk-values .fact .value {color:#204e45;font-family:inherit}
+.desk-mode .desk-values .fact .value.neg {color:var(--neg)}
+.desk-mode .desk-values .fact:last-child .value {color:#88502e}
+.desk-mode .desk-summary[data-matched=true] .fact:last-child .value {color:#1d684e}
+.desk-mode .desk-action {background:#eff5f1}
+@media(max-width:1100px){
+ body.alternate:not(.compact-mode) .layout,body.compact-mode .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"metrics" "orders" "pending" "fees"}
+}
+@media(max-width:690px){
+ #assets article>.field-set .fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

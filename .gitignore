@@ -1,0 +1,11 @@
+# Nunca versionar dados reais, backups, bancos ou segredos.
+*.db
+*.sqlite*
+*.key
+*.pem
+.env
+backups/
+__pycache__/
+*.pyc
+linux-deps/
+*.zip

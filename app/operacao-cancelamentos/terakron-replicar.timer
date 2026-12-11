@@ -1,0 +1,6 @@
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=15min
+Unit=terakron-replicar.service
+[Install]
+WantedBy=timers.target

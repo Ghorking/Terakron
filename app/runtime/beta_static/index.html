@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="blue">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeraKron · Beta</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#204e75">
+  <link rel="stylesheet" href="/beta.css">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/money-input.js" defer></script>
+  <script src="/month-input-br.js" defer></script>
+  <script src="/beta.js" defer></script>
+  <script src="/goal-notices.js" defer></script>
+  <script src="/entry-history.js" defer></script>
+  <script src="/import-classifications.js" defer></script>
+    <script src="/dashboard.js" defer></script>
+  <script src="/financial-reports.js" defer></script>
+</head>
+<body data-notice="__NOTICE_VERSION__" data-code-validity-hours="__CODE_VALIDITY_HOURS__" data-investment-mode="__INVESTMENT_MODE__">
+  <header class="app-header"><div class="header-start"><button id="menu-open" class="icon menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-menu">☰</button><span class="tag">Beta de testes · versão __APP_VERSION__</span></div><a href="/" class="brand" aria-label="TeraKron"><img src="/brand-logo.svg" alt="" width="150" height="33"><svg class="appearance-logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 433 100"><title>TeraKron</title><rect width="100" height="100" rx="26" fill="var(--claro, #E3F3EB)"/><g transform="translate(-2 0)"><g fill="none" stroke-width="11"><path d="M12 28H50M31 28V78" stroke="var(--marca-escura, #14473A)"/><path d="M60 22.5V78M60 52L82 28M66 47L88 74.5" stroke="var(--tinta, #0B8A5F)"/></g><polygon points="91.5,17.7 88.6,34.1 75.4,21.9" fill="var(--tinta, #0B8A5F)"/></g><g transform="translate(134 22.0) scale(0.56)"><g transform="translate(0 0)" fill="none" stroke="var(--tinta, #08794E)" stroke-width="16"><path d="M0 7H64M32 7V100"/></g><g transform="translate(50 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><path d="M63 65A28 28 0 1 0 54.8 84.8M7 65H63"/></g><g transform="translate(129 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><path d="M7 100V30M7 65C7 44 20 37 38 37"/></g><g transform="translate(173 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><circle cx="35" cy="65" r="28"/><path d="M63 30V100"/></g><g transform="translate(252 0)"><g fill="none" stroke="var(--tinta, #08794E)" stroke-width="16"><path d="M7 0V100M7 62L52 16M14 55L50.5 100"/></g><polygon points="68.6,-1 62.9,26.6 41.1,5.4" fill="var(--tinta, #08794E)"/></g><g transform="translate(327 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><path d="M7 100V30M7 65C7 44 20 37 38 37"/></g><g transform="translate(371 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><circle cx="35" cy="65" r="28"/></g><g transform="translate(450 0)" fill="none" stroke="var(--marca-escura, #17463B)" stroke-width="16"><path d="M7 100V30M7 65C7 45 15 37 35 37C55 37 63 45 63 65V100"/></g></g></svg><span class="brand-tagline">Organize. Proteja. Cresça.</span></a><div class="leve-header-tools"><button type="button" id="leve-search" aria-label="Buscar lançamentos">⌕ <span>Buscar lançamento, conta ou categoria</span></button><span class="leve-protected"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Protegido</span><button id="leve-avatar" type="button" aria-label="Meu cadastro">?</button></div><div class="header-end"><button id="app-help-open" class="help-button" type="button" title="Ajuda — manual básico" aria-label="Ajuda — manual básico" aria-haspopup="dialog" aria-controls="app-help-dialog" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 8.7a2.6 2.6 0 0 1 5 1c0 1.8-2.5 1.9-2.5 3.8M12 17h.01"/></svg></button><span id="header-profile-name" tabindex="0" hidden></span><button id="logout" hidden>Sair</button></div></header>
+      <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+      <nav id="main-menu" class="main-menu" aria-label="Menu principal" hidden>
+        <div class="menu-heading"><h2>Menu</h2><button id="menu-close" class="icon" type="button" aria-label="Fechar menu">×</button></div>
+        <details class="menu-group" data-menu-group="operations" open><summary class="menu-label">Operações</summary>
+        <a href="#menu-ledger" data-menu-action="ledger">Extrato de contas</a>
+        <a href="#menu-cards" data-menu-action="cards">Faturas de cartão</a>
+        <a href="#menu-dashboard" data-menu-action="dashboard">Análises</a>
+        <a href="#menu-reports" data-menu-action="reports">Relatórios</a>
+        <a href="#menu-budget" data-menu-action="budget">Orçamento mensal</a>
+        <a href="#menu-investments" data-menu-action="investments" __INVESTMENT_VISIBILITY__>Investimentos</a><a href="#menu-planned" data-menu-action="planned">Lançamentos previstos</a>
+        </details>
+        <details class="menu-group" data-menu-group="catalogs" open><summary class="menu-label">Cadastros</summary>
+        <a href="#menu-accounts" data-menu-action="accounts">Contas</a>
+        <a href="#menu-card-catalog" data-menu-action="card-catalog">Cadastro de cartões</a>
+        <a href="#menu-account-types" data-menu-action="account-types">Tipos de conta</a>
+        <a href="#menu-categories" data-menu-action="categories">Categorias e subcategorias</a>
+        <a href="#menu-payment-methods" data-menu-action="payment-methods">Meios de pagamento</a>
+        <a href="#menu-contacts" data-menu-action="contacts">Pagadores e recebedores</a>
+        <a href="#menu-import-rules" data-menu-action="import-rules">Regras de preenchimento</a>
+        </details>
+        <details class="menu-group" data-menu-group="history" open><summary class="menu-label">Dados e histórico</summary>
+        <a href="#menu-import" data-menu-action="import">Importar CSV / Excel</a>
+        <a href="#menu-deleted" data-menu-action="deleted">Lançamentos excluídos</a>
+        <a href="#menu-audit" data-menu-action="audit">Histórico de alterações</a>
+        </details>
+        <details class="menu-group" data-menu-group="appearance" open><summary class="menu-label">Aparência</summary>
+        <details class="leve-note-layouts"><summary>Layouts de notas</summary><div id="leve-notes-slot"></div></details><small class="leve-version">Versão __APP_VERSION__</small>
+        <details class="menu-preference">
+          <summary>Layout <span id="layout-choice" class="menu-choice"></span></summary>
+          <div role="group" aria-label="Layout">
+            <button type="button" data-layout-choice="standard">Padrão</button>
+            <button type="button" data-layout-choice="integrated">Integrado</button>
+            <button type="button" data-layout-choice="digital">Digital</button>
+            <button type="button" data-layout-choice="modern">Moderno</button>
+            <button type="button" data-layout-choice="premium">Premium</button>
+            <button type="button" data-layout-choice="leve">Leve</button>
+          </div>
+        </details>
+        <details class="menu-preference">
+          <summary>Tema <span id="theme-choice" class="menu-choice"></span></summary>
+          <div role="group" aria-label="Tema">
+            <button type="button" data-theme-choice="green">Verde</button>
+            <button type="button" data-theme-choice="blue">Azul</button>
+            <button type="button" data-theme-choice="gray">Cinza</button>
+            <button type="button" data-theme-choice="lavender">Lavanda</button>
+            <button type="button" data-theme-choice="straw">Palha</button>
+            <button type="button" data-theme-choice="mist">Névoa</button>
+          </div>
+        </details>
+
+          <details class="menu-preference">
+            <summary>Densidade <span id="density-choice" class="menu-choice"></span></summary>
+            <div role="group" aria-label="Densidade dos lançamentos">
+              <button type="button" data-density-choice="layout">Do layout</button>
+              <button type="button" data-density-choice="compact">Compacta</button>
+              <button type="button" data-density-choice="comfortable">Confortável</button>
+            </div>
+          </details>
+        </details>
+        <details class="menu-group" data-menu-group="personal" open><summary class="menu-label">Área pessoal</summary>
+          <a href="#menu-profile" data-menu-action="profile">Meu cadastro</a>
+          <button type="button" id="investment-access-open" hidden>Acesso a investimentos</button>
+          <a href="#menu-help" data-menu-action="help">Ajuda</a>
+          <button type="button" data-menu-action="logout">Sair</button>
+        </details>
+      </nav>
+  <main>
+    <p id="status" role="status" aria-live="polite" hidden></p>
+    <section id="notice" class="welcome panel" aria-labelledby="notice-title" hidden>
+      <p class="eyebrow">SEU CONTROLE FINANCEIRO</p>
+      <h1 id="notice-title">Bem-vindo ao Terakron</h1>
+      <p class="brand-slogan">Organize. Proteja. Cresça.</p>
+      <p>Esta é uma versão beta em desenvolvimento.</p>
+      <p>Qualquer pessoa pode criar sua conta. Para começar, confirme seu e-mail.</p>
+      <p>Cadastre seu e-mail e confirme o código recebido para manter seu contato atualizado.</p>
+      <p>Já tem conta? Continue usando seu usuário e sua senha. Você poderá completar o e-mail em Meu cadastro.</p>
+      <div class="actions">
+        <button id="agree" class="primary" type="button">Concordo</button>
+        <button id="decline" type="button">Discordo</button>
+      </div>
+      <footer class="institutional-contact">
+        <a href="mailto:suporte@terakron.com.br">Fale conosco</a>
+        <span>Terakron · Organize. Proteja. Cresça.</span>
+      </footer>
+    </section>
+    <section id="thanks" class="welcome panel" hidden><h1 tabindex="-1">Obrigado pela visita!</h1></section>
+    <section id="access" class="welcome panel" hidden>
+      <img class="access-logo" src="/brand-logo.svg" alt="TeraKron" width="170" height="38"><p class="brand-slogan">Organize. Proteja. Cresça.</p><h1 tabindex="-1" id="access-title">Acesse sua conta</h1>
+      <p id="access-help">Entre com seu usuário ou e-mail confirmado e sua senha.</p>
+      <form id="access-form">
+        <label id="access-username-label" for="alias">Usuário ou e-mail confirmado</label>
+        <div class="alias"><input id="alias" name="alias" required minlength="2" maxlength="254" autocomplete="username"></div>
+        <label id="registration-email-field" hidden>E-mail <input id="registration-email" name="contact_email" type="email" maxlength="254" autocomplete="email" disabled></label>
+        <label id="access-password-label" for="password">Senha</label>
+        <div id="access-password-wrap" class="password-field">
+          <input id="password" name="password" type="password" minlength="12" maxlength="128" required autocomplete="current-password">
+          <button id="access-show-password" class="password-eye" type="button" aria-label="Mostrar senha" title="Mostrar senha" aria-pressed="false" aria-controls="password">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+          </button>
+        </div>
+        <label id="signup-code-field" hidden>Código de confirmação <input id="signup-code" name="signup_code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" disabled></label>
+        <div id="access-confirmation-field" hidden><label for="access-confirmation">Confirmar nova senha</label><div class="password-field"><input id="access-confirmation" name="confirmation" type="password" minlength="9" maxlength="256" autocomplete="new-password" disabled>
+          <button id="access-show-confirmation" class="password-eye" type="button" aria-label="Mostrar confirmação da senha" title="Mostrar confirmação da senha" aria-pressed="false" aria-controls="access-confirmation">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
+          </button>
+</div></div>
+        <div id="invite-field" hidden>
+          <details><summary>Já tenho um convite</summary>
+          <label for="invite">Código do convite</label>
+          <input id="invite" name="invite" type="password" inputmode="numeric" pattern="[0-9]{4}|[A-Za-z0-9_\-]{43}" minlength="4" maxlength="43" autocomplete="off" aria-describedby="invite-hint" disabled>
+          <small id="invite-hint" class="panel-note">Use os quatro dígitos ou o código original do convite para seu apelido reservado.</small></details>
+          <label class="notice-consent"><input id="invite-consent" name="notice_consent" type="checkbox" disabled> Confirmo que este cadastro e o e-mail informado são meus.</label>
+        </div>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="actions"><button id="access-submit" class="primary">Entrar</button><button id="access-mode" type="button">Criar conta</button><button id="access-recovery" type="button">Esqueci minha senha</button><button id="access-operator-recovery" type="button" class="subtle">Preciso de ajuda</button><button id="signup-correct-email" type="button" class="subtle" hidden>Corrigir e-mail</button><button id="signup-resend" type="button" class="subtle" hidden>Reenviar código</button></div>
+      </form>
+      <p><a href="/conheca">Conheça os recursos do TeraKron</a></p>
+    </section>
+    <dialog id="access-help-dialog" aria-labelledby="access-help-title"><h2 id="access-help-title">Preciso de ajuda</h2><p>Para ajuda com seu acesso, escreva para <a href="mailto:suporte@terakron.com.br">suporte@terakron.com.br</a>. Não envie sua senha ou os códigos recebidos por e-mail.</p><div class="actions"><button id="support-recovery" type="button">Recebi um código de recuperação do suporte</button><button type="button" id="access-about">Sobre esta beta</button><button type="button" id="access-help-close" data-confirm-back>Voltar</button></div></dialog>
+    <section id="workspace" hidden>
+      <aside id="email-completion-banner" class="panel-note" hidden><span>Complete seu cadastro com um e-mail válido e confirme o código recebido.</span> <button id="complete-email" type="button">Completar cadastro</button></aside>
+      <nav class="workspace-nav" aria-label="Área financeira"><div class="workspace-tabs">
+        <a id="show-ledger" href="#menu-ledger" aria-current="page">Extrato</a>
+        <a id="show-cards" href="#menu-cards">Cartões</a>
+        <a id="show-budget" href="#menu-budget">Orçamento</a>
+        <a id="invest-open" href="#menu-investments" __INVESTMENT_VISIBILITY__>Investimentos - Beta</a>
+        <a id="show-dashboard" href="#menu-dashboard">Análises</a>
+      </div><details id="daily-tip"><summary>Dica do Dia · <span id="daily-topic"></span></summary><div class="daily-content"><p id="daily-steps"></p><a id="daily-guide" target="_blank" rel="noopener">Abrir tutorial da dica</a></div></details>
+      </nav>
+      <section id="dashboard-view" class="analytical" hidden>
+  <div class="intro"><div><h1>Análises financeiras</h1><p id="dashboard-period-label" aria-live="polite"></p></div></div>
+  <section class="filters" aria-label="Filtros das análises financeiras">
+    <div class="filter-top">
+      <div class="controls" id="dashboard-presets"><button type="button" data-months="1">Este mês</button><button type="button" data-months="3">3 meses</button><button type="button" data-months="6">6 meses</button><button type="button" data-months="12">12 meses</button></div>
+      <div class="period-dates">
+        <label>De<input id="dashboard-start" type="date"></label>
+        <label>Até<input id="dashboard-end" type="date"></label>
+      </div>
+      <button class="reset" id="dashboard-reset" type="button">Limpar filtros</button>
+    </div>
+    <div class="filter-fields">
+      <label>Conta<select id="dashboard-account"><option value="">Todas as contas</option></select></label>
+      <label>Cartão<select id="dashboard-card"><option value="">Todos os cartões</option></select></label>
+      <label>Categoria<select id="dashboard-category"><option value="">Todas as categorias</option></select></label>
+      <label>Subcategoria<select id="dashboard-subcategory"><option value="">Todas as subcategorias</option></select></label>
+      <label>Contato<select id="dashboard-contact"><option value="">Todos os contatos</option></select></label>
+      <label>Situação<select id="dashboard-status"><option value="all">Realizado e previsto</option><option value="actual">Só realizado</option><option value="planned">Só previsto</option></select></label>
+    </div>
+    <p id="dashboard-error" class="error" role="alert"></p>
+  </section>
+  <div class="tiles" id="dashboard-tiles"></div>
+  <div class="grid">
+    <section class="card wide" aria-labelledby="dashboard-trend-heading"><h2 id="dashboard-trend-heading">Evolução do saldo</h2><p class="note">O caixa acompanha a conta. Cartão e categoria refinam a análise dos lançamentos.</p><canvas id="dashboard-cash-chart" role="img" aria-label="Gráfico de evolução do saldo confirmado e projetado"></canvas><div class="legend"><span class="key key-confirmed">Confirmado</span><span class="key key-planned">Projetado</span></div><details><summary>Ver saldos do gráfico</summary><div id="dashboard-balances"></div></details></section>
+    <section class="card thin" aria-labelledby="dashboard-donut-heading"><h2 id="dashboard-donut-heading">Composição das despesas</h2><p class="note">Selecione uma categoria para filtrar a análise</p><div id="dashboard-donut"></div></section>
+    <section class="card" aria-labelledby="dashboard-result-heading"><h2 id="dashboard-result-heading">Receitas e despesas</h2><p class="note">Resultado por período, com as compras de cartão classificadas como despesas</p><div id="dashboard-result-chart-leve" hidden></div><canvas id="dashboard-result-chart" role="img" aria-label="Barras comparativas de receitas e despesas"></canvas><div class="legend"><span class="key key-income">Receitas</span><span class="key key-expense">Despesas</span></div><details><summary>Ver valores do gráfico</summary><div id="dashboard-result-values"></div></details></section>
+    <section class="card" aria-labelledby="dashboard-rank-heading"><h2 id="dashboard-rank-heading">Detalhamento das despesas</h2><p class="note">Compare os grupos e selecione um para ver sua evolução</p><div class="tabs" id="dashboard-group-tabs"><button data-group="category" type="button">Categoria</button><button data-group="sub" type="button">Subcategoria</button><button data-group="contact" type="button">Contato</button></div><div id="dashboard-breakdown"></div><details id="dashboard-group-detail" hidden><summary id="dashboard-group-title"></summary><canvas id="dashboard-group-chart" role="img" aria-label="Evolução das despesas do grupo selecionado"></canvas><div id="dashboard-group-values"></div></details></section>
+    <section class="card"><h2>Faturas e limite</h2><p class="note">Faturas do mês final e limite disponível atual</p><div id="dashboard-invoice"></div></section>
+    <section class="card"><h2>Metas de despesas</h2><p class="note">Metas proporcionais aos dias selecionados</p><div id="dashboard-goals"></div><section id="dashboard-ai" class="manual-ai-suggestion" aria-label="Observações adicionais" hidden></section></section>
+    <section class="card"><h2>Saldos por conta</h2><p class="note">Posição no último dia do recorte</p><div id="dashboard-account-balances"></div></section>
+    <section class="card"><h2>Balanço patrimonial consolidado</h2><p class="note">Todas as contas, investimentos e cartões na data final</p><div id="dashboard-wealth"></div></section>
+    <section class="card full"><h2>Agenda e últimos lançamentos</h2><div class="agenda"><div><h3 id="dashboard-agenda-title">A pagar e a receber</h3><div id="dashboard-agenda"></div></div><div><h3>Últimos lançamentos realizados</h3><div id="dashboard-recent"></div></div></div></section>
+  </div>
+      </section>
+      <div id="ledger-view" class="layout">
+        <div class="leve-hello"><h1 id="leve-greeting">Olá!</h1><p>Acompanhe suas contas e seu mês.</p></div>
+        <section class="leve-summary" aria-label="Resumo do mês"><div class="leve-summary-total"><span>Saldo total das contas</span><strong id="leve-total" data-leve-total>—</strong></div><div><span>Receitas</span><strong data-leve-metric="income">—</strong></div><div><span>Despesas</span><strong data-leve-metric="expense">—</strong></div><div><span>Saldo projetado</span><strong data-leve-metric="projected">—</strong></div><p id="leve-metrics-scope" class="leve-summary-scope" aria-live="polite"></p></section>
+        <section id="leve-accounts-holder" aria-label="Contas"><div class="leve-accounts-strip"><button type="button" class="icon leve-accounts-scroll" data-leve-scroll="-1" aria-label="Contas anteriores" title="Contas anteriores">‹</button><div id="leve-account-cards" role="group" aria-label="Filtrar extrato por conta"></div><button type="button" class="icon leve-accounts-scroll" data-leve-scroll="1" aria-label="Próximas contas" title="Próximas contas">›</button></div><div class="leve-account-toolbar"><button type="button" class="subtle" id="leve-manage-accounts">Gerenciar contas</button><button type="button" id="leve-account-filters" aria-expanded="false" aria-controls="ledger-filter-sidebar">Conta e período</button></div></section>
+        <aside class="leve-information" aria-label="Informações"><section class="leve-account-overview" aria-labelledby="leve-overview-title"><h2 id="leve-overview-title">Resumo geral</h2><div id="leve-overview-slot"></div><button type="button" id="leve-clear-account" hidden>Limpar seleção · ver todas as contas</button></section><section class="leve-attention-box"><h2>Precisa de atenção</h2><p id="leve-attention">Confira seus lançamentos e previsões do mês.</p></section><section><h2>Seus dados estão protegidos</h2><p>Use a Ajuda para conhecer os cuidados com sua conta e seus dados.</p><a href="#menu-help" data-leve-help>Ajuda</a></section></aside>
+        <button id="ledger-mobile-filters" type="button" aria-expanded="false" aria-controls="ledger-filter-sidebar">Conta e período</button>
+        <aside id="ledger-filter-sidebar" class="ledger-sidebar" aria-label="Contas, filtros e resumo">
+          <section class="panel account-picker" aria-labelledby="account-picker-title">
+            <div class="row">
+              <h2 id="account-picker-title">Conta e período</h2>
+              <div class="toolbar">
+                <button id="toggle-filters" class="icon" type="button" aria-label="Mais filtros" title="Mais filtros" aria-expanded="false" aria-controls="extra-filters"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
+                <button id="new-account" class="icon" type="button" title="Nova conta" aria-label="Nova conta">＋</button>
+              </div>
+            </div>
+            <label for="filter-account">Filtrar por conta</label>
+            <div class="account-select"><span class="account-select-mark" aria-hidden="true" hidden></span><select id="filter-account"><option value="">Todas as contas</option></select></div>
+            <label for="month">Mês</label>
+            <div class="month-navigation">
+              <button type="button" class="icon" data-month="month" data-offset="-1" aria-label="Mês anterior" title="Mês anterior">‹</button>
+              <input type="month" id="month" required>
+              <button type="button" class="icon" data-month="month" data-offset="1" aria-label="Próximo mês" title="Próximo mês">›</button>
+            </div>
+            <div id="extra-filters" hidden>
+              <label for="filter-category">Categoria</label>
+              <select id="filter-category"><option value="">Todas as categorias</option><option value="none">Sem categoria</option></select>
+            </div>
+            <div id="leve-accounts-home"></div><ul id="accounts" aria-label="Saldos atuais das contas"></ul>
+          </section>
+          <details id="summary" class="panel summary" aria-labelledby="summary-title" open hidden>
+            <summary id="summary-title">Resumo do período</summary>
+            <dl>
+              <dt>Saldo anterior</dt><dd data-total="previous"></dd>
+              <dt>Saldos iniciais</dt><dd data-total="initial"></dd>
+              <dt>Receitas</dt><dd data-total="income"></dd>
+              <dt>Despesas</dt><dd data-total="expense"></dd>
+              <dt>Transferências recebidas</dt><dd data-total="transfer_in"></dd>
+              <dt>Transferências enviadas</dt><dd data-total="transfer_out"></dd>
+              <dt>Saldo final</dt><dd data-total="final"></dd>
+            </dl>
+            <dl class="projection-summary" aria-label="Projeção do período" title="Inclui lançamentos previstos e faturas projetadas no mês. O filtro de categoria não altera a projeção.">
+              <dt>Previstos líquidos</dt><dd id="projection-net"></dd>
+              <dt>Saldo projetado</dt><dd id="projection-final"></dd>
+            </dl>
+            <p id="category-total" hidden><span id="category-count"></span><strong id="category-net"></strong></p>
+          </details>
+        </aside>
+        <section class="panel ledger" aria-labelledby="ledger-title">
+          <div class="row statement-header"><h1 tabindex="-1" id="ledger-title">Extrato de movimentações</h1><div id="leve-period-slot" class="leve-period" role="group" aria-label="Período do extrato"></div><div class="toolbar"><button id="movement-search-open" class="icon" type="button" title="Buscar lançamentos" aria-label="Buscar lançamentos">⌕</button><button id="audit-open" class="icon" type="button" title="Histórico de alterações" aria-label="Histórico de alterações">◷</button><button id="export-statement" class="icon" type="button" title="Exportar extrato" aria-label="Exportar extrato">↓</button><button id="import-statement" class="icon" type="button" title="Importar CSV ou Excel" aria-label="Importar CSV ou Excel">⇧</button><button id="new-entry" class="icon primary add-movement" title="Novo lançamento" aria-label="Novo lançamento">＋</button></div></div>
+          <dl id="ledger-metrics" class="workspace-metrics" aria-label="Resumo do mês" hidden>
+            <div><dt>Saldo final</dt><dd data-metric="final"></dd></div>
+            <div><dt>Receitas</dt><dd data-metric="income"></dd></div>
+            <div><dt>Despesas</dt><dd data-metric="expense"></dd></div>
+            <div><dt>Saldo projetado</dt><dd data-metric="projected"></dd></div>
+          </dl>
+          <div class="ledger-controls">
+            <label class="cashflow-check"><input type="checkbox" id="cashflow-mode" aria-describedby="cashflow-mode-note"> Incluir previstos do mês</label>
+            <select id="statement-order" aria-label="Ordenação do extrato"><option value="desc">Mais recentes primeiro</option><option value="asc">Mais antigos primeiro</option></select>
+          </div>
+          <p id="cashflow-mode-note" class="panel-note" hidden>Saldo projetado ao fim de cada dia, incluindo previstos e faturas do mês. O filtro de categoria não altera os saldos.</p>
+          <p id="statement-opening" class="panel-note" hidden><span id="statement-opening-date"></span> <strong id="statement-opening-amount"></strong></p>
+          <p id="overdue-warning" class="overdue-warning" role="status" aria-live="polite" hidden></p><p id="empty">Nenhum lançamento no período.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Movimentações"><table id="entries" hidden><thead><tr><th scope="col">Data</th><th scope="col" class="entry-description">Descrição</th><th scope="col" class="entry-category">Categoria</th><th scope="col" class="entry-account">Conta</th><th scope="col">Status</th><th scope="col" class="amount">Valor</th><th scope="col" class="amount entry-balance" title="Saldo realizado após o lançamento"><span id="entry-balance-label">Saldo</span></th><th scope="col" class="table-actions">Ações</th><th scope="col" class="entry-contact">Contato</th></tr></thead><tbody></tbody></table></div>
+          <p id="truncated" hidden>Mostrando os 200 lançamentos mais recentes deste mês.</p>
+        </section>
+      </div>
+      <section id="investments-view" class="panel" aria-labelledby="portfolio-title" hidden>
+        <!-- local-note-layout-selector -->
+        <div class="row statement-header"><h2 id="portfolio-title" tabindex="-1">Investimentos · Visão geral</h2>
+        <div class="actions"><button id="portfolio-note-open" type="button">Importar notas de corretagem</button><button id="note-history-open" type="button">Histórico de notas</button><button id="portfolio-history-open" type="button">Evolução</button><button id="portfolio-balance-open" type="button">Balanço patrimonial</button><button id="portfolio-cash" type="button" title="Operação em conta" aria-label="Operação em conta">⇄</button><button id="portfolio-manage" type="button">Cadastros e consultas</button></div></div>
+        <p id="portfolio-summary" role="status"></p><div id="investment-home"></div><details><summary>Registros da carteira</summary><div id="portfolio-history"></div></details>
+      </section>
+      <section id="budget-view" class="panel" aria-labelledby="budget-title" hidden>
+        <div class="row statement-header"><div><h1 id="budget-title" tabindex="-1">Orçamento mensal</h1><p class="panel-note">Acompanhe metas de receitas e limites de despesas. As subcategorias entram na categoria principal.</p></div><div class="toolbar"><button id="new-category" class="icon" type="button" title="Nova categoria" aria-label="Nova categoria">＋</button></div></div>
+        <div class="budget-workspace">
+          <aside class="budget-sidebar" aria-label="Período e resumo do orçamento">
+        <div class="budget-filters">
+          <div><label for="budget-month">Mês</label><div class="month-navigation">
+            <button type="button" class="icon" data-month="budget-month" data-offset="-1" aria-label="Mês anterior" title="Mês anterior">‹</button>
+            <input id="budget-month" type="month" required>
+            <button type="button" class="icon" data-month="budget-month" data-offset="1" aria-label="Próximo mês" title="Próximo mês">›</button>
+          </div></div>
+          <div><label for="budget-kind">Tipo</label><select id="budget-kind"><option value="">Receitas e despesas</option><option value="expense">Despesas</option><option value="income">Receitas</option></select></div>
+        </div>
+        <section id="budget-month-summary" class="budget-month-summary" aria-labelledby="budget-summary-title" hidden>
+          <h2 id="budget-summary-title">Resumo mensal</h2>
+          <div id="budget-summary-groups"></div>
+        </section>
+          </aside>
+          <div class="budget-list">
+        <p id="budget-message" role="status" aria-live="polite" hidden></p>
+        <form id="budget-defaults" hidden>
+          <button type="submit">Carregar categorias padrão</button>
+        </form>
+        <div class="table-wrap"><table id="budget-table" hidden>
+          <thead><tr><th scope="col">Categoria</th><th scope="col" class="budget-type">Tipo</th><th scope="col" class="amount">Meta</th><th scope="col" class="amount">Realizado</th><th scope="col" class="amount">Restante</th><th scope="col" class="table-actions">Ações</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+          </div>
+        </div>
+      </section>
+      <section id="cards-view" class="layout" aria-label="Cartões de crédito" hidden>
+        <div class="leve-hello leve-cards-hello"><h1>Cartões de crédito</h1><p>Acompanhe suas faturas e compras.</p></div>
+        <section class="leve-summary leve-card-summary" aria-label="Resumo da fatura"><button type="button" id="invoice-compact-toggle" aria-expanded="false" aria-label="Mostrar ou recolher resumo da fatura"><span id="invoice-compact-name"></span><span>A pagar <strong id="invoice-compact-amount">—</strong></span><span aria-hidden="true">⌄</span></button><div class="leve-summary-total"><span>Total confirmado</span><strong data-leve-invoice="total_cents" data-leve-total>—</strong></div><div><span>Pago</span><strong data-leve-invoice="paid_cents">—</strong></div><div><span>A pagar confirmado</span><strong data-leve-invoice="remaining_cents">—</strong></div><div><span>A pagar com previstos</span><strong data-leve-invoice="projected">—</strong></div><p id="leve-card-scope" class="leve-summary-scope" aria-live="polite"></p></section>
+        <section id="leve-cards-holder" aria-label="Cartões"><div id="leve-card-cards" role="group" aria-label="Escolher cartão"></div></section>
+        <aside class="ledger-sidebar">
+          <section class="panel account-picker" aria-labelledby="card-picker-title">
+            <div class="row"><h2 id="card-picker-title">Cartão e faturas</h2><button id="new-card" class="icon" type="button" title="Novo cartão" aria-label="Novo cartão">＋</button></div>
+            <label for="card-select">Cartão de crédito</label>
+            <div class="account-select"><span class="account-select-mark" aria-hidden="true" hidden></span><select id="card-select"></select></div>
+            <label for="card-invoice-month">Mês da fatura</label>
+            <div class="month-navigation"><button type="button" class="icon" data-month="card-invoice-month" data-offset="-1" aria-label="Fatura anterior">‹</button><input id="card-invoice-month" type="month" required><button type="button" class="icon" data-month="card-invoice-month" data-offset="1" aria-label="Próxima fatura">›</button></div>
+            <p id="card-first-invoice" class="panel-note" hidden></p>
+            <div id="selected-invoice-payments" aria-label="Situação e ações da fatura"></div>
+            
+<dl id="card-rule" class="invoice-calendar-days" hidden>
+              <dt>Fechamento da fatura</dt><dd id="card-closing-day"></dd>
+              <dt>Vencimento</dt><dd id="card-due-day"></dd>
+            </dl>
+            <details id="invoice-options"><summary>Ações e detalhes da fatura</summary>
+            <section id="selected-invoice-summary" class="summary" hidden aria-label="Resumo da fatura selecionada">
+              <p id="invoice-unallocated" class="panel-note" hidden></p><p id="selected-invoice-due"></p>
+              <button type="button" id="invoice-show-future" aria-controls="card-future-commitments">Consultar parcelas futuras</button>
+              <dl><dt>Saldo anterior</dt><dd data-invoice="opening_cents"></dd><dt>Compras confirmadas</dt><dd data-invoice="purchase_cents"></dd><dt>Compras previstas</dt><dd data-invoice="planned_cents"></dd><dt>Créditos</dt><dd data-invoice="credit_cents"></dd><dt>Compensação de créditos</dt><dd data-invoice="settlement_credit_cents"></dd><dt>Total confirmado</dt><dd data-invoice="total_cents"></dd><dt>Pago</dt><dd data-invoice="paid_cents"></dd><dt>A pagar confirmado</dt><dd data-invoice="remaining_cents"></dd><dt>A pagar com previstos</dt><dd id="selected-invoice-projected"></dd></dl>
+            </section>
+            <details id="card-future-commitments"><summary>Parcelas e compromissos das próximas faturas</summary><p id="card-future-note" class="panel-note"></p><ul id="card-future-list" class="catalog-list"></ul></details>
+            <button id="manage-card-members" class="icon" type="button" title="Gerenciar titular, dependentes e virtuais" aria-label="Gerenciar portadores do cartão">♙</button>
+            <button id="edit-card-profile" class="icon" type="button" aria-label="Editar dados do cartão" title="Editar dados do cartão">✎</button>
+            <section id="card-summary" class="summary" aria-label="Limite e saldo" hidden>
+              
+              <dl><dt>Limite</dt><dd id="card-limit"></dd><dt>Saldo do cartão</dt><dd id="card-balance"></dd><dt>Disponível</dt><dd id="card-available"></dd></dl>
+            </section>
+            </details>
+            <nav id="card-consultations" aria-label="Consultas do cartão">
+              <button type="button" aria-controls="card-statement-panel" aria-current="true">Lançamentos da fatura</button>
+              <button type="button" aria-controls="card-purchase-history">Histórico de compras — todos os meses</button>
+              <button type="button" aria-controls="card-invoice-history">Histórico de faturas e pagamentos</button>
+              <button type="button" aria-controls="card-payment-history">Pagamentos da fatura</button>
+            </nav>
+          </section>
+        </aside>
+        <section class="panel ledger" aria-labelledby="cards-title">
+          <div class="row statement-header"><h1 id="cards-title" tabindex="-1">Lançamentos do cartão</h1><div class="toolbar"><button type="button" id="invoice-search-open" class="icon" aria-haspopup="dialog" aria-controls="invoice-search-dialog" aria-label="Procurar na fatura" title="Procurar na fatura"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a6 6 0 1 0 .01 12A6 6 0 0 0 10 4m4.5 10.5L20 20"/></svg></button><button type="button" id="invoice-filter-open" class="icon" aria-haspopup="dialog" aria-controls="invoice-filter-dialog" aria-label="Filtrar lançamentos da fatura" title="Filtrar lançamentos da fatura"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></svg></button><button id="import-card-purchases" class="icon" type="button" title="Importar fatura CSV ou Excel" aria-label="Importar fatura CSV ou Excel">⇧</button><button id="export-card-purchases" class="icon" type="button" title="Exportar compras em Excel ou CSV" aria-label="Exportar compras em Excel ou CSV" disabled>↓</button><button id="new-card-purchase" class="icon primary add-movement" type="button" title="Novo lançamento no cartão" aria-label="Novo lançamento no cartão" disabled>＋</button></div></div>
+          <p id="card-message" class="panel-note" role="status" aria-live="polite"></p>
+          <div id="card-statement-panel">
+          <dl id="invoice-metrics" class="workspace-metrics" aria-label="Resumo da fatura" hidden>
+            <div><dt>Total confirmado</dt><dd data-metric="total_cents"></dd></div>
+            <div><dt>Pago</dt><dd data-metric="paid_cents"></dd></div>
+            <div><dt>A pagar confirmado</dt><dd data-metric="remaining_cents"></dd></div>
+            <div><dt>A pagar com previstos</dt><dd data-metric="projected"></dd></div>
+          </dl>
+          <p id="card-statement-message" class="panel-note" role="status"></p>
+          <div class="table-wrap" tabindex="0" aria-label="Lançamentos da fatura selecionada"><table id="card-statement" hidden><thead><tr><th data-column-storage-label="Data da operação">Data</th><th>Descrição</th><th hidden>Fatura</th><th>Status</th><th>Parcela</th><th class="amount">Valor</th><th class="amount" title="Saldo acumulado da fatura inteira">Saldo</th><th>Ações</th><th class="invoice-extra">Tipo</th><th class="invoice-extra" hidden>Cartão</th><th>Categoria</th><th>Contato</th></tr></thead><tbody></tbody></table></div>
+          <button id="card-statement-more" type="button" hidden>Mais lançamentos desta fatura</button>
+          </div>
+          <div id="card-purchase-history" hidden>
+          <p id="card-purchase-message" class="panel-note" role="status"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Compras do cartão">
+            <table id="card-purchases" hidden><thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Status</th><th scope="col">Parcelas</th><th scope="col" class="amount">Valor</th><th scope="col" class="table-actions">Ações</th></tr></thead><tbody></tbody></table>
+          </div>
+          <button id="card-purchases-more" type="button" hidden>Compras anteriores</button></div>
+          <div id="card-invoice-history" hidden>
+            <p id="card-invoice-message" class="panel-note"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Faturas do cartão">
+            <table id="card-invoices" hidden><thead><tr><th scope="col">Vencimento</th><th scope="col" class="amount">Total</th><th scope="col" class="amount">Previsto</th><th scope="col" class="amount">Pago</th><th scope="col" class="amount">A pagar</th><th scope="col" class="table-actions">Ações</th></tr></thead><tbody></tbody></table>
+          </div>
+          </div>
+          <div id="card-payment-history" hidden>
+            <p id="card-payment-message" class="panel-note" role="status"></p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Histórico dos pagamentos">
+              <table id="card-payment-table" hidden><thead><tr><th scope="col">Data e origem</th><th scope="col">Fatura</th><th scope="col" class="amount">Valor</th><th scope="col" class="table-actions">Ações</th></tr></thead><tbody></tbody></table>
+            </div>
+            <button id="card-payment-more" type="button" hidden>Pagamentos anteriores</button>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <dialog id="draft-conflict-dialog" role="alertdialog" aria-labelledby="draft-conflict-title" aria-describedby="draft-conflict-message">
+    <div class="row draft-conflict-heading">
+      <h2 id="draft-conflict-title">Dados incompatíveis</h2>
+      <button id="draft-conflict-close" type="button" class="icon" aria-label="Fechar aviso">×</button>
+    </div>
+    <p id="draft-conflict-message"></p>
+  </dialog>
+  <dialog id="category-removal-dialog" aria-labelledby="category-removal-title">
+    <form id="category-removal-form">
+      <h2 id="category-removal-title">Excluir categoria</h2>
+      <p id="category-removal-source"></p>
+      <label id="category-removal-target" hidden>Transferir os lançamentos para <select name="target_category_id" required disabled></select></label>
+      <div id="category-removal-impact" role="status"></div>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary" disabled>Conferir impacto</button></div>
+    </form>
+  </dialog>
+  <dialog id="account-type-migration-dialog" aria-labelledby="account-type-migration-title">
+    <form id="account-type-migration-form">
+      <h2 id="account-type-migration-title">Migrar contas e excluir tipo</h2>
+      <p id="account-type-migration-source"></p>
+      <label>Tipo de destino <select name="target_type_id" required></select></label>
+      <p id="account-type-migration-impact" role="status"></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir migração</button></div>
+    </form>
+  </dialog>
+  <dialog id="invoice-search-dialog" aria-labelledby="invoice-search-title"><form method="dialog"><div class="row statement-header"><h2 id="invoice-search-title">Procurar na fatura</h2><button type="button" class="close-dialog" aria-label="Fechar">×</button></div><label>Buscar na fatura <input id="card-statement-search" type="search" maxlength="160"></label><div class="actions"><button type="submit" class="primary">Ver lançamentos</button></div></form></dialog>
+<dialog id="invoice-filter-dialog" aria-labelledby="invoice-filter-title"><form method="dialog"><div class="row statement-header"><h2 id="invoice-filter-title">Filtrar lançamentos da fatura</h2><button type="button" class="close-dialog" aria-label="Fechar">×</button></div><label>Status <select id="card-statement-state"><option value="">Todas</option><option value="planned">Previstas</option><option value="confirmed">Confirmadas</option><option value="reconciled">Conciliadas</option></select></label>
+<label>Ordenação <select id="card-statement-order"><option value="asc">Por portador · mais antigas primeiro</option><option value="desc">Por portador · mais recentes primeiro</option><option value="chronological">Todos os portadores · mais antigas primeiro</option><option value="chronological_desc">Todos os portadores · mais recentes primeiro</option></select></label>
+<label>Saldo da fatura <select id="card-statement-flow"><option value="0">Somente realizados</option><option value="1">Incluir previstos</option></select></label><div class="actions"><button id="card-statement-clear" type="button">Limpar busca e filtros</button><button type="submit" class="primary">Ver lançamentos</button></div></form></dialog>
+  <dialog id="invoice-refund-dialog" aria-labelledby="invoice-refund-title">
+    <form id="invoice-refund-form">
+      <h2 id="invoice-refund-title">Registrar estorno na fatura</h2>
+      <p id="invoice-refund-context"></p>
+      <label>Descrição <input name="description" required maxlength="200"></label>
+      <label>Data efetiva <input name="day" type="date" required></label>
+      <label>Valor do crédito (R$) <input name="amount" inputmode="decimal" required></label>
+      <label id="invoice-refund-category-field">Categoria / Subcategoria <select name="category_id"><option value="">Sem categoria</option></select></label>
+      <p id="invoice-refund-impact" role="status"></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir crédito</button></div>
+    </form>
+  </dialog>
+  <section id="import-dialog" class="import-page" role="region" aria-labelledby="import-title" hidden>
+      <div class="row statement-header"><h2 id="import-title">Importar lançamentos</h2><button type="button" class="icon close-dialog" aria-label="Fechar importação">×</button></div>
+    <details id="import-setup" open><summary>Arquivo e opções da importação</summary><form id="import-form">
+
+        <p class="panel-note">Use CSV, Excel (.xls ou .xlsx), OFX ou PDF compatível, até 2 MB. A prévia confere os dados sem alterar saldos. É possível corrigir cada linha, comparar registros e escolher exatamente quais importar.</p>
+      <p class="import-required"><strong>Modelo completo</strong> · Preencha Tipo, Descrição, Data prevista, Valor previsto e Conta. Se a linha for uma compra de cartão, informe o nome do cartão em Conta e o portador em Cartão. Para registros realizados, informe Data efetiva e Valor efetivo. Confira as linhas na prévia.</p><p class="import-setup-note"><a href="/modelo-completo-terakron.xlsx" download="modelo-completo-terakron.xlsx">Baixar Excel completo</a> · <a href="/modelo-completo-terakron.csv" download="modelo-completo-terakron.csv">Baixar CSV do mesmo padrão</a></p>
+        <details class="import-help"><summary>Padrão Excel e regras de importação</summary><p>OFX: selecione um extrato de uma conta em reais, escolha o cadastro de destino e confira os lançamentos na mesma prévia. O FITID bancário protege contra reimportação mesmo ao renomear o arquivo. Arquivos com várias contas ou outra moeda não são aceitos.</p><p>Nos arquivos do modelo anterior, mantenha os cabeçalhos Tipo, Data prevista, Valor previsto e Conta. Preencha tipo, data e valor. A coluna Conta pode ficar vazia na linha se você selecionar a conta ou o cartão padrão. Transferências exigem Conta transferência. Em compras de cartão, preencha Cartão com o portador. Data efetiva e Valor efetivo, se preenchidos, são usados nas linhas realizadas. Categoria, contato e forma de pagamento são opcionais. No CSV simples, as colunas obrigatórias são data, tipo e valor; o destino também pode vir da seleção feita na tela.</p><ul><li>Valor negativo representa saída e positivo representa entrada. Inverta o sinal somente se o arquivo tiver débitos com sinal trocado; confira o resultado na prévia.</li><li>Datas e valores nativos do Excel são aceitos. Para CSV, mantenha os mesmos cabeçalhos. Vírgula e ponto e vírgula são reconhecidos pelo cabeçalho; prefira salvar como CSV UTF-8.</li><li>A prévia mostra erros, possíveis duplicatas e vencimentos das compras. A mesma conta, data, valor e sentido de uma transferência já registrada geram um aviso de possível duplicata. Nenhuma linha é gravada sem sua confirmação. Pagamentos de fatura seguem o fluxo próprio de Cartões.</li></ul><details><summary>Compatibilidade com arquivos anteriores</summary><p><a href="/modelo-importacao-terakron.xlsx" download="modelo-importacao-terakron.xlsx">Baixar Excel simples</a> · <button id="import-template-download" type="button">Baixar CSV simples</button></p><ul>
+          <li>Colunas obrigatórias: <code>data</code>, <code>tipo</code> e <code>valor</code>. Use datas DD/MM/AAAA e valores positivos com até duas casas, sem R$ ou separador de milhar. Em lançamento A definir, a data pode ficar vazia.</li>
+          <li>Tipos: receita, despesa ou transferência. A transferência exige <code>conta_destino</code> e ignora categoria, subcategoria e contato. Use contas existentes; uma conta padrão pode completar linhas sem conta.</li>
+          <li>Compras no cartão: informe o nome exato de um cartão ativo em <code>cartao</code>, a data da compra/previsão e o valor total em <code>valor</code>. Informe <code>parcelas</code> como inteiro; se vazio, será uma parcela. <code>conta</code> pode ficar vazia quando <code>cartao</code> estiver preenchido. A prévia mostra os vencimentos; a compra realizada entra uma vez no cartão e as parcelas vão ao mês da fatura. Pague a fatura no fluxo próprio de Cartões.</li>
+          <li>O Excel do cartão exporta compras ativas, pronto para revisão e reimportação. Parcelas são recalculadas conforme o calendário vigente do cartão; pagamentos da fatura e histórico cancelado não fazem parte desse arquivo.</li>
+          <li>Categoria, subcategoria e contato são opcionais. Você pode importar com esses campos em branco. Informações complementares do arquivo só são vinculadas a cadastros compatíveis.</li>
+          <li>Para previsões, use <code>registro=planejado</code>, estado A definir, Previsto ou Confirmado e a data prevista. Realizados aceitam Confirmado; Conciliado exige comparação e confirmação explícitas.</li>
+          <li>Use uma identificação estável de origem para reconhecer reenvios. <code>id_externo</code> é opcional e deve ser único nessa origem.</li>
+        </ul></details></details>
+      <fieldset id="import-profile" aria-describedby="import-profile-hint">
+        <legend>O que você quer importar?</legend>
+        <div class="row">
+          <label><input type="radio" name="import_profile" value="account-auto" data-hint="Envie o extrato. O formato será identificado pelo arquivo." checked> Conta corrente</label>
+          <label><input type="radio" name="import_profile" value="card-auto" data-hint="Envie a fatura. Confira o cartão e a competência antes de importar."> Cartão de crédito</label>
+        </div>
+      </fieldset>
+      <button id="import-review-columns" type="button" hidden>Revisar colunas</button>
+      <p id="import-profile-hint" class="panel-note" aria-live="polite"></p>
+      <label>Arquivo CSV, Excel, OFX ou PDF compatível <input id="import-file" type="file" accept=".csv,.xls,.xlsx,.ofx,.pdf" required></label>
+      <label>Conta ou cartão padrão para linhas sem conta <span class="account-select"><span class="account-select-mark" aria-hidden="true" hidden></span><select id="import-account"><option value="">Não definir</option></select></span></label>
+      <label id="import-invoice-field" hidden>Fatura (opcional) <input id="import-invoice-month" title="Em branco, a fatura é calculada pela data da compra e pelo cartão." type="month"></label>
+      <label>Identificação estável da origem <input id="import-source" maxlength="80"><small class="panel-note">Use a mesma identificação ao reenviar a mesma planilha. O nome do arquivo será sugerido.</small></label>
+      <details><summary>Configurações da importação</summary>
+        <label class="notice-consent"><input id="import-use-rules" type="checkbox" checked> Usar minhas regras de preenchimento</label>
+        <small class="panel-note">Aplica suas regras com confirmação por linha. Desligar mantém as regras cadastradas.</small>
+        <small id="import-rules-status" class="panel-note" role="status"></small>
+        <label class="notice-consent"><input id="import-ai" type="checkbox"> Usar IA no TeraKron</label>
+        <small class="panel-note">Preferência pessoal neste espaço: sugestões na importação e nos lançamentos manuais e observações sobre metas em Análises. Sem API paga. Suas regras e alterações têm prioridade. Os avisos de metas funcionam com a IA desligada.</small>
+        <small id="import-ai-status" class="panel-note" role="status"></small>
+        <label class="notice-consent"><input id="import-auto-fill" type="checkbox"> Autopreencher com as sugestões do histórico</label>
+        <small class="panel-note">Preenche contato, descrição e categoria sugeridos. Você pode editar os campos antes de importar. As regras continuam com confirmação por linha.</small>
+      </details>
+      <label class="notice-consent"><input id="import-invert-sign" type="checkbox"> Inverter sinal no modelo anterior com coluna Valor</label>
+
+
+    </form></details>
+      <p id="import-invoice-warning" class="overdue-warning" role="status" hidden>Recomendamos informar o mês e o ano da fatura nesta página ou preencher Venc. Fatura no Excel. Quando a fatura ficar em branco nos dois lugares, o TeraKron usa a data do lançamento e o calendário do cartão.</p>
+      <section id="import-recovery" class="panel-note" aria-live="polite" hidden><strong>Conferência de importação</strong><p id="import-recovery-message"></p><div class="actions"><button id="import-recovery-check" type="button">Consultar resultado</button><button id="import-recovery-discard" type="button">Já conferi o extrato</button></div></section>
+      <p id="import-error" class="form-error" role="alert" hidden></p>
+      <p id="import-message" class="panel-note" role="status" aria-live="polite"></p>
+    <div id="import-workbench" class="import-workbench" hidden>
+      <aside class="import-summary" aria-labelledby="import-summary-title">
+        <h3 id="import-summary-title" class="import-summary-heading">Dados do arquivo</h3>
+        <details id="import-summary-details" open>
+          <summary id="import-summary-toggle">Dados do arquivo</summary>
+          <dl id="import-summary-data"></dl>
+          <p id="import-summary-line" class="panel-note" hidden></p>
+        </details>
+      </aside>
+  <dialog id="import-correction-dialog" aria-labelledby="import-correction-title" hidden>
+    <form id="import-correction-form">
+      <div class="row statement-header"><h2 id="import-correction-title">Corrigir linha</h2><button type="button" class="icon import-editor-close" aria-label="Fechar correção">×</button></div>
+      <p id="import-correction-errors" class="form-error" role="alert"></p><details class="import-row-notices"><summary>Avisos da linha</summary><p id="import-correction-info" class="panel-note"></p></details>
+      <p class="panel-note">Ajuste a prévia. O arquivo original permanece intacto; a linha será conferida novamente.</p>
+      <div id="import-correction-fields" class="import-correction-fields"></div>
+
+      <div id="import-classification-suggestions" class="import-classification-suggestions" hidden></div>
+      <label id="import-correction-absolute-field" class="import-duplicates" hidden><input id="import-correction-absolute" type="checkbox"> Ignorar o sinal negativo e usar o módulo do valor.</label>
+      <p id="import-correction-message" class="panel-note" role="status"></p>
+      <div class="actions"><button type="button" id="import-correction-reset">Usar linha original</button><button class="primary" id="import-correction-apply">Aplicar e conferir</button></div>
+    </form>
+  </dialog>
+      <section class="import-list" aria-label="Lançamentos encontrados">        <div id="import-selection-tools" class="import-selection-tools" hidden><button id="import-select-valid" type="button">Selecionar válidas visíveis</button><button id="import-clear-selection" type="button">Limpar todas as seleções</button><label>Exibir <select id="import-filter" aria-label="Filtrar linhas da prévia"><option value="all">Todas</option><option value="valid">Válidas para importar</option><option value="errors">Com erro</option><option value="duplicates">Duplicatas e possíveis repetições</option><option value="planned">Previstas</option><option value="reconciliation">A conferir</option><option value="selected">Selecionadas</option><option value="unselected">Não selecionadas</option></select></label><label class="import-preview-search">Buscar <input id="import-search" type="search" maxlength="120" placeholder="Descrição, conta ou categoria" autocomplete="off"></label><small id="import-selection-count" class="panel-note" aria-live="polite"></small><small id="import-filter-count" class="panel-note" aria-live="polite"></small></div>
+      <div id="import-preview" class="table-wrap" tabindex="0" role="region" aria-label="Prévia da importação" hidden>
+        <table><thead><tr>
+          <th scope="col"><input id="import-select-visible" type="checkbox" title="Selecionar linhas válidas visíveis" aria-label="Selecionar linhas válidas visíveis"></th>
+          <th scope="col" hidden>Linha</th><th scope="col">Data</th><th scope="col">Descrição</th>
+          <th scope="col" data-import-field="pessoa">Contato</th><th scope="col" data-import-field="categoria">Categoria</th>
+          <th scope="col" data-import-field="conta"><span id="import-destination-heading" data-column-label>Conta ou cartão</span></th>
+          <th scope="col" data-import-field="estado">Status</th><th scope="col" data-import-field="mes_fatura" data-column-storage-label="Primeira fatura">Fatura</th>
+          <th scope="col" hidden>Detalhes</th><th scope="col">Valor</th><th scope="col">Ação</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <label id="import-duplicates-field" class="import-duplicates" hidden><input id="import-allow-duplicates" type="checkbox"> Confirmo incluir também as possíveis duplicatas marcadas manualmente.</label>
+      <label id="import-card-limit-field" class="import-duplicates" hidden><input id="import-confirm-card-limit" type="checkbox"> Confirmo as compras realizadas selecionadas cujo total excede o limite disponível do cartão.</label>
+
+</section>
+    </div>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button id="import-preview-button" class="primary" type="button">Gerar prévia</button><button id="import-back" type="button" title="Voltar e preservar a prévia para continuar depois">Voltar aos lançamentos</button><small id="import-commit-reason" role="status" aria-live="polite"></small><button id="import-commit-button" class="primary" type="button" hidden>Importar selecionados</button></div>
+  </section>
+      <dialog id="import-sheet-dialog" aria-labelledby="import-sheet-title"><form id="import-sheet-form">
+<h2 id="import-sheet-title">Quais abas deseja importar?</h2>
+<div id="import-sheet-options"></div><div class="actions"><button type="button" id="import-sheet-cancel">Cancelar</button><button type="submit" class="primary">Continuar para a prévia</button></div></form></dialog>
+      <dialog id="import-column-dialog" aria-labelledby="import-column-title">
+    <form id="import-column-form">
+      <div class="row statement-header"><h2 id="import-column-title">Identificar informações do arquivo</h2><button type="button" class="icon" id="import-column-close" aria-label="Fechar identificação de colunas">×</button></div>
+      <p>Confira o significado de cada coluna. Nas que deseja deixar de fora, escolha Ignorar.</p>
+      <div class="table-wrap"><table><thead><tr data-column-tools="true"><th>Coluna no arquivo</th><th>Exemplos</th><th>Usar como</th></tr></thead><tbody id="import-column-rows"></tbody></table></div>
+      <label><input type="checkbox" id="import-column-remember" checked> Usar minhas escolhas nas próximas importações deste formato</label>
+      <small class="panel-note">Suas escolhas podem ser revistas. Ignorar uma coluna vale para suas importações e mantém a informação disponível para outros usuários.</small>
+      <p id="import-column-error" role="alert"></p>
+      <div class="actions"><button type="button" id="import-column-cancel">Cancelar</button><button type="submit" class="primary">Continuar para a prévia</button></div>
+    </form>
+  </dialog>
+  <dialog id="import-card-adjustment" aria-labelledby="import-card-adjustment-title">
+    <form>
+      <h2 id="import-card-adjustment-title">Revisar crédito</h2>
+      <p id="import-card-adjustment-source" class="panel-note"></p>
+      <label id="import-card-adjustment-choice">Como usar este crédito?
+        <select name="decision">
+          <option value="">Escolha</option><option value="refund">Reembolso</option>
+          <option value="cashback">Cashback</option><option value="reversal">Estorno</option>
+          <option value="other">Outro crédito de cartão</option><option value="ignore">Ignorar na importação</option>
+        </select>
+      </label>
+      <p id="import-card-adjustment-payment" class="panel-note" hidden>Esta regra deixa a linha fora da importação de compras. O pagamento continua no fluxo de pagamentos da fatura.</p>
+      <label id="import-card-adjustment-remember"><input type="checkbox" name="remember"> Criar regra para créditos semelhantes</label>
+      <label id="import-card-adjustment-phrase" hidden>Palavra ou frase <input name="phrase" maxlength="120" autocomplete="off"></label>
+      <p id="import-card-adjustment-error" role="status"></p>
+      <div class="actions">
+        <button type="button" id="import-card-adjustment-deactivate" hidden>Desativar regra</button>
+        <button type="button" id="import-card-adjustment-cancel">Cancelar</button>
+        <button type="submit" class="primary">Aplicar na prévia</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="import-rule-dialog" aria-labelledby="import-rule-title">
+        <form id="import-rule-form">
+          <h2 id="import-rule-title">Criar regra de preenchimento</h2>
+          <p class="panel-note">A frase pode aparecer em qualquer posição da descrição. A busca considera palavras inteiras, na ordem digitada.</p>
+          <label>Palavra ou frase <input name="phrase" maxlength="120" required autocomplete="off"></label>
+          <label>Ação <select name="action" aria-label="Ação"><option value="fill">Preencher campos</option><option value="ignore">Ignorar na importação</option></select></label>
+          <label>Natureza <select name="kind" aria-label="Natureza"><option value="">Manter a do arquivo</option><option value="expense">Despesa</option><option value="income">Receita</option><option value="transfer">Transferência entre contas</option></select></label>
+          <p id="import-rule-transfer-context" class="import-setup-note" hidden></p>
+          <label>Conta de destino <select name="destination_id" aria-label="Conta de destino"></select></label>
+          <label>Descrição <input name="description" maxlength="160" required></label>
+          <div class="rule-field-row"><label><span id="import-rule-contact-label">Contato</span><select name="contact_id" aria-labelledby="import-rule-contact-label"></select></label><button type="button" class="icon" data-rule-create="contacts" aria-label="Novo contato" title="Novo contato">+</button></div>
+          <div class="rule-field-row"><label><span id="import-rule-category-label">Categoria / Subcategoria</span><select name="category_id" aria-labelledby="import-rule-category-label"></select></label><button type="button" class="icon" data-rule-create="categories" aria-label="Nova categoria" title="Nova categoria">+</button><button type="button" class="icon" data-rule-create="subcategory" aria-label="Nova subcategoria" title="Nova subcategoria">+</button></div>
+          <div class="rule-field-row"><label>Forma de pagamento ou recebimento <select name="payment_method_id" aria-label="Forma de pagamento ou recebimento"></select></label><button type="button" class="icon" data-rule-create="payment-methods" aria-label="Nova forma de pagamento ou recebimento" title="Nova forma de pagamento ou recebimento">+</button></div>
+          <p id="import-rule-error" data-picker-error role="status"></p>
+          <div class="actions">
+            <button id="import-rule-deactivate" type="button" hidden>Desativar regra</button>
+            <button id="import-rule-cancel" type="button">Cancelar</button>
+            <button id="import-rule-save" type="submit" class="primary">Salvar regra</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="import-rule-create-dialog" aria-labelledby="import-rule-create-title">
+        <form id="import-rule-create-form">
+          <h2 id="import-rule-create-title">Novo cadastro</h2>
+          <label>Nome <input name="name" maxlength="80" required autocomplete="off"></label>
+          <label>Categoria principal <select name="parent_id" aria-label="Categoria principal"></select></label>
+          <p id="import-rule-create-error" role="status"></p>
+          <div class="actions"><button type="button" id="import-rule-create-cancel">Cancelar</button><button type="submit" class="primary">Salvar cadastro</button></div>
+        </form>
+      </dialog>
+      <dialog id="import-rules-dialog" aria-labelledby="import-rules-title">
+        <div class="statement-header"><h2 id="import-rules-title">Regras de preenchimento</h2><button id="import-rules-close" type="button" class="icon" aria-label="Fechar regras">×</button></div>
+        <p class="panel-note">Regras da sua conta neste espaço de trabalho. Alterações valem para novas conferências; os lançamentos já importados são preservados.</p>
+        <p id="import-rules-message" role="status"></p><ul id="import-rules-list"></ul>
+      </dialog>
+      <dialog id="import-quick-create" class="import-quick-create" hidden aria-labelledby="import-quick-create-title">
+        <strong id="import-quick-create-title">Novo cadastro</strong>
+        <small id="import-quick-create-help" class="panel-note"></small>
+        <label>Nome <input id="import-quick-create-name" maxlength="80" autocomplete="off"></label>
+        <div class="actions"><button type="button" id="import-quick-create-cancel">Cancelar</button><button type="button" class="primary" id="import-quick-create-save">Salvar cadastro</button></div>
+        <small id="import-quick-create-message" class="panel-note" role="status" aria-live="polite"></small>
+      </dialog>
+  <dialog id="realization-date-dialog" aria-labelledby="realization-date-title">
+    <div class="row statement-header"><h2 id="realization-date-title">Confirmar data da realização</h2><button type="button" class="icon close-dialog" aria-label="Fechar confirmação da data">×</button></div>
+    <p>A data prevista será preservada. Informe quando o pagamento ou recebimento aconteceu.</p>
+    <label>Valor da realização (R$) <input id="realization-amount" inputmode="decimal" required maxlength="16" aria-describedby="realization-amount-help"></label>
+    <small id="realization-amount-help" class="panel-note">Confirme ou ajuste o valor efetivamente pago ou recebido, com até duas casas decimais.</small>
+    <label>Data efetiva <input id="realization-date" type="date" required></label>
+    <div class="actions"><button id="realization-date-confirm" type="button" class="primary">Confirmar data e realizar</button><button type="button" class="cancel">Voltar sem realizar</button></div>
+  </dialog>
+  <dialog id="card-catalog-dialog" aria-labelledby="card-catalog-title">
+    <div class="row statement-header"><h2 id="card-catalog-title">Cadastro de cartões</h2><button type="button" class="icon close-dialog" aria-label="Fechar cadastro de cartões">×</button></div>
+    <p>Consulte e edite cartões ativos e inativos. O histórico será preservado.</p>
+    <ul id="card-catalog-items" class="catalog-records"></ul><p id="card-catalog-error" role="alert" hidden></p>
+    <div class="actions"><button id="card-catalog-new" type="button" class="primary">Novo cartão</button><button type="button" class="cancel">Fechar</button></div>
+  </dialog>
+  <dialog id="account-catalog-dialog" aria-labelledby="account-catalog-title">
+    <div class="row statement-header"><h2 id="account-catalog-title">Cadastro de contas</h2><button type="button" class="icon close-dialog" aria-label="Fechar cadastro de contas">×</button></div>
+    <p>Consulte contas ativas e inativas. Edite pelo lápis ou altere a situação sem apagar o histórico.</p>
+    <ul id="account-catalog-items" class="catalog-records"></ul>
+    <p id="account-catalog-error" role="alert" hidden></p>
+    <div class="actions"><button id="account-catalog-new" class="primary" type="button">Nova conta</button><button class="cancel" type="button">Fechar</button></div>
+  </dialog>
+  <dialog id="catalog-dialog" aria-labelledby="catalog-title">
+    <form id="catalog-form">
+      <div class="row statement-header"><h2 id="catalog-title"></h2><button type="button" class="icon close-dialog" aria-label="Fechar cadastro">×</button></div>
+      <p id="catalog-help" class="panel-note"></p>
+      <section class="catalog-records" aria-labelledby="catalog-records-title"><h3 id="catalog-records-title">Cadastrados</h3><ul id="catalog-items"></ul><div class="table-wrap" id="category-general-wrap" hidden><table aria-label="Categorias e subcategorias"><thead><tr><th>Categoria principal</th><th>Subcategoria</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead><tbody id="category-general-rows"></tbody></table></div></section>
+      <label id="catalog-kind-field" hidden>Usar em <select name="kind"><option value="expense">Despesa</option><option value="income">Receita</option><option value="both">Receitas e despesas</option></select></label>
+      <fieldset id="catalog-method-kinds" hidden><legend>Disponível para</legend><label><input type="checkbox" name="method_kind" value="income"> Receita</label><label><input type="checkbox" name="method_kind" value="expense"> Despesa</label><label><input type="checkbox" name="method_kind" value="transfer"> Transferência</label></fieldset>
+      <label id="catalog-parent-field" hidden>Categoria principal <select name="parent_id"></select></label>
+      <input name="contact_id" type="hidden" disabled><input name="method_id" type="hidden" disabled><input name="category_id" type="hidden" disabled><input name="type_id" type="hidden" disabled>
+      <label>Nome <input name="name" required maxlength="80" autocomplete="off"></label>
+      <p id="catalog-error" class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary" id="catalog-submit">Salvar</button><button type="button" class="primary" id="catalog-new-category" hidden>Adicionar cadastro</button></div>
+    </form>
+  </dialog>
+
+    <dialog id="import-payment-dialog" aria-labelledby="import-payment-title">
+      <div class="row statement-header"><h2 id="import-payment-title">Conferir pagamento</h2>
+        <button type="button" class="icon" id="import-payment-close" aria-label="Fechar pagamento">×</button></div>
+      <p id="import-payment-summary"></p>
+      <p id="import-payment-detail" role="status"></p>
+      <label id="import-payment-bank-field" hidden>Conta pagadora <select id="import-payment-bank"></select></label>
+      <label id="import-payment-negative-field" class="import-duplicates" hidden>
+        <input type="checkbox" id="import-payment-negative"> Confirmo o pagamento com saldo bancário negativo.
+      </label>
+      <div class="actions"><button id="import-payment-confirm" type="button" class="primary" disabled>Confirmar pagamento</button></div>
+    </dialog>
+    <dialog id="import-comparison-dialog" aria-labelledby="import-comparison-title">
+      <section class="import-comparison-card">
+        <div class="row statement-header"><h2 id="import-comparison-title">Comparar linha</h2><button id="import-comparison-close" class="icon" type="button" aria-label="Fechar comparação">×</button></div>
+        <p id="import-comparison-help" class="panel-note">A comparação só consulta possibilidades. Escolha manualmente uma ação; nada será vinculado ou conciliado até confirmar o lote.</p>
+        <div class="field-row"><label>Janela de datas<select id="import-comparison-window"><option value="0">Mesmo dia</option><option value="3" selected>Até 3 dias</option><option value="7">Até 7 dias</option><option value="31">Até 31 dias</option></select></label><label>Data da conferência<input id="import-comparison-proof" type="date"><small>Obrigatória apenas para conciliar.</small></label></div>
+        <p id="import-comparison-message" class="panel-note" role="status" aria-live="polite"></p>
+        <div id="import-comparison-list" class="table-wrap" tabindex="0" role="region" aria-label="Correspondências encontradas"></div>
+        <div class="actions"><button id="import-comparison-unselect" type="button">Desmarcar linha</button><button id="import-comparison-done" class="primary" type="button">Fechar</button></div>
+      </section>
+    </dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <form id="account-form">
+      <h2 id="account-title">Nova conta</h2>
+      <input name="account_id" type="hidden" disabled>
+      <input name="expected_account" type="hidden" disabled>
+      <label>Nome <input name="name" required maxlength="80"></label>
+      <label>Instituição financeira <select name="institution_code"><option value="">Identificar pelo nome</option></select></label>
+      <div id="account-bank-detection" role="status" hidden></div>
+      <label>Tipo de conta <select name="account_type" required></select></label>
+      <label>Saldo inicial <input name="amount" inputmode="decimal" value="0,00" required maxlength="16"></label>
+      <label>Data inicial <input name="initial_day" type="date" required></label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" id="account-archive-from-edit" class="account-archive-link" hidden>Inativar conta</button><button type="button" class="cancel">Cancelar</button><button class="primary">Salvar conta</button></div>
+    </form>
+  </dialog>
+  <dialog id="deleted-dialog" aria-labelledby="deleted-title">
+    <div class="row statement-header"><h2 id="deleted-title">Lançamentos excluídos</h2><button type="button" class="icon close-dialog" aria-label="Fechar">×</button></div>
+    <p>Restaure lançamentos avulsos preservando os vínculos. Ocorrências e cartões usam seus fluxos próprios.</p>
+    <p id="deleted-status" role="status"></p><ul id="deleted-results"></ul>
+    <button type="button" class="cancel">Fechar</button>
+  </dialog>
+  <dialog id="delete-entry-dialog" aria-labelledby="delete-entry-title">
+    <form id="delete-entry-form">
+      <h2 id="delete-entry-title">Confirmar operação</h2>
+      <p id="delete-entry-description"></p>
+      <p class="panel-note" id="delete-entry-reconciliation" hidden>A exclusão desfaz a conciliação. Se restaurar o lançamento, ele voltará como Confirmado.</p>
+      <input type="hidden" name="confirm_reconciled" disabled>
+      <input type="hidden" name="entry_id"><input type="hidden" name="expected_revision"><input type="hidden" name="deleted">
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Confirmar</button></div>
+    </form>
+  </dialog>
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <form id="entry-form">
+      <div class="row statement-header"><h2 id="entry-title">Novo lançamento</h2><button type="button" class="icon close-dialog" aria-label="Fechar lançamento" title="Fechar lançamento">×</button></div>
+      <p id="entry-occurrence-index" class="panel-note" hidden></p>
+      <div class="split">
+        <label>Natureza <select name="kind"><option value="expense">Despesa</option><option value="income">Receita</option><option value="transfer">Transferência</option></select></label>
+        <label>Status <select name="status"><option value="planned">Previsto</option><option value="movements">Realizado</option></select></label>
+      </div>
+      <div class="entry-account-description">
+        <label id="entry-account-field">Conta <select name="account_id" required></select></label>
+        <label>Descrição <input name="description" required maxlength="160"></label>
+      </div>
+      <label id="destination-field" hidden>Conta de destino <select name="destination_id" disabled></select></label>
+      <div class="split">
+        <div id="entry-category-field" class="field-with-action"><label>Categoria <select name="category_id"></select></label><button id="entry-add-category" type="button" class="icon" title="Criar categoria ou subcategoria" aria-label="Criar categoria ou subcategoria">+</button></div>
+        <div id="entry-contact-field" class="field-with-action"><label>Contato <select name="contact_id"></select></label><button id="entry-add-contact" type="button" class="icon" title="Criar contato" aria-label="Criar contato">+</button></div>
+      </div>
+      <div class="entry-value-row">
+        <label>Valor <input name="amount" inputmode="decimal" required maxlength="16"></label>
+        <label><span id="entry-day-label">Data</span> <input name="day" type="date" required></label>
+        <div class="field-with-action"><label>Meio de pagamento <select name="payment_method_id"></select></label><button id="entry-add-method" type="button" class="icon" title="Criar meio de pagamento" aria-label="Criar meio de pagamento">+</button></div>
+      </div>
+      <label id="realize-field" class="notice-consent" hidden><input name="realize" type="checkbox" disabled> Confirmar esta ocorrência como realizada</label>
+      <label id="repeat-field" class="notice-consent"><input name="repeat" type="checkbox"> Repetir este lançamento</label>
+      <div id="repeat-options" hidden>
+        <div class="split">
+          <label>Frequência <select name="frequency" disabled><option value="month">Mensal</option><option value="week">Semanal</option><option value="day">Diária</option><option value="year">Anual</option></select></label>
+          <label>Intervalo <input name="interval" type="number" min="1" max="120" value="1" required disabled></label>
+        </div>
+        <label>Número de ocorrências <input name="count" type="number" min="2" max="1200" placeholder="Sem término" disabled></label>
+        <div id="repeat-series-options" class="repeat-series-options">
+          <label class="check-row"><input type="checkbox" name="series_budget_only" disabled> Somente no Orçamento e nas Metas</label>
+          <label class="check-row"><input type="checkbox" name="series_variable" disabled> Valor variável: prever pela média das 3 últimas</label>
+        </div>
+        <p id="repeat-preview" class="panel-note" role="status"></p>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div id="entry-import-messages" hidden></div>
+      <section id="entry-ai" class="manual-ai" aria-label="Sugestão da IA" hidden></section>
+      <details id="entry-import-details" hidden><summary>Dados complementares</summary><div id="entry-import-extra"></div><button type="button" id="entry-import-reset">Usar linha original</button></details>
+      <section id="entry-receipts" aria-label="Comprovantes" hidden>
+        <div class="row"><span>Comprovantes</span><button type="button" class="icon" id="entry-receipt-add" aria-label="Anexar comprovante" title="Anexar comprovante">📎</button></div>
+        <input type="file" id="entry-receipt-file" accept=".pdf,.jpg,.jpeg" hidden>
+        <p class="panel-note" id="entry-receipt-message" role="status" hidden></p>
+        <ul id="entry-receipt-list"></ul>
+      </section>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Salvar lançamento</button><button type="button" id="entry-delete" class="entry-delete-action" hidden>Excluir lançamento</button></div>
+    </form>
+  </dialog>
+  <dialog id="entry-receipt-delete" aria-labelledby="entry-receipt-delete-title">
+    <form method="dialog">
+      <h2 id="entry-receipt-delete-title">Você tem certeza da exclusão?</h2>
+      <div class="actions"><button value="cancel">Cancelar</button><button value="confirm" class="primary">Confirmar</button></div>
+    </form>
+  </dialog>
+  <dialog id="budget-dialog" aria-labelledby="budget-edit-title">
+    <form id="budget-form">
+      <h2 id="budget-edit-title">Editar meta</h2>
+      <p id="budget-category"></p>
+      <details id="budget-suggestion"><summary>Sugerir pela média histórica</summary><p class="panel-note">Usa até três meses fechados e informa a cobertura. A sugestão não grava a meta.</p><button type="button" id="budget-suggest-load">Consultar média</button><p id="budget-suggest-status" role="status"></p><ul id="budget-suggest-samples"></ul><button type="button" id="budget-suggest-apply" disabled>Usar valor sugerido</button></details>
+      <input name="category_id" type="hidden">
+      <input name="month" type="hidden">
+      <label>Meta mensal (R$) <input name="amount" inputmode="decimal" required maxlength="16"></label>
+      <p id="budget-parent-minimum" class="panel-note" hidden></p>
+      <fieldset class="budget-edit-scope"><legend>Onde aplicar o ajuste?</legend>
+        <label class="budget-month-check"><input type="radio" name="scope" value="month" checked> <span id="budget-scope-month">Somente neste mês</span></label>
+        <label class="budget-month-check"><input type="radio" name="scope" value="forward"> <span id="budget-scope-forward">A partir deste mês</span></label>
+      </fieldset>
+      <p class="panel-note">Uma meta específica do mês tem prioridade sobre o padrão.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button id="budget-select-months" type="button">Selecionar meses</button><button class="primary">Salvar meta</button></div>
+    </form>
+  </dialog>
+  <dialog id="budget-schedule-dialog" aria-labelledby="budget-schedule-title">
+    <form id="budget-schedule-form">
+      <h2 id="budget-schedule-title">Definir meta</h2>
+      <p id="budget-schedule-category"></p>
+      <label id="budget-schedule-target-field" hidden>Aplicar a <select id="budget-schedule-target"></select></label>
+      <label>Valor por mês (R$) <input name="amount" inputmode="decimal" required maxlength="16"></label>
+      <label>Ano inicial <input name="year" type="number" min="1900" max="9999" required></label>
+      <label class="budget-month-check"><input id="budget-schedule-all" type="checkbox"> Todos os meses</label>
+      <div id="budget-schedule-months" role="group" aria-label="Meses da meta"></div>
+      <label>Vigência <select name="duration"><option value="year">Somente no ano inicial</option><option value="until">Até um ano inclusive</option><option value="forever">Indefinidamente</option></select></label>
+      <label id="budget-schedule-end" hidden>Último ano <input name="lastYear" type="number" min="1900" max="9999" required disabled></label>
+      <p id="budget-schedule-status" class="panel-note" role="status" hidden></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Agora não</button><button class="primary">Salvar meta</button></div>
+    </form>
+  </dialog>
+  <dialog id="category-dialog" aria-labelledby="category-edit-title">
+    <form id="category-form">
+      <div class="row statement-header"><h2 id="category-edit-title">Nova categoria ou subcategoria</h2><button type="button" class="icon close-dialog" aria-label="Fechar cadastro">×</button></div>
+      <div class="category-name-action">
+        <label for="category-root-name">Categoria</label>
+        <input id="category-root-name" name="name" list="category-root-options" placeholder="Escolha ou digite uma categoria" required maxlength="80">
+        <button type="button" class="icon" data-category-focus="name" aria-label="Digitar nova categoria">+</button>
+      </div>
+      <datalist id="category-root-options"></datalist>
+      <div class="category-name-action">
+        <label for="category-child-name">Subcategoria</label>
+        <input id="category-child-name" name="subcategory_name" list="category-child-options" placeholder="Opcional" maxlength="80">
+        <button type="button" class="icon" data-category-focus="subcategory_name" aria-label="Digitar nova subcategoria">+</button>
+      </div>
+      <datalist id="category-child-options"></datalist>
+      <label>Usar em <select name="kind"><option value="expense">Despesa</option><option value="income">Receita</option><option value="both">Receitas e despesas</option></select></label>
+      <small id="category-type-note" class="panel-note" hidden>Ao escolher uma categoria existente, a subcategoria usa o mesmo tipo.</small>
+      <div id="category-goal-summary" aria-live="polite"></div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" id="category-set-goal">Definir meta</button><button type="button" class="cancel">Cancelar</button><button class="primary">Salvar categoria</button></div>
+    </form>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <h2 id="export-title">Exportar extrato</h2>
+    <p id="export-help" class="panel-note">O arquivo inclui os lançamentos e previsões do mês com os filtros atuais. Use-o para consulta.</p>
+    <label>Modelo do arquivo <select id="export-layout"><option value="spreadsheet">Padrão de importação</option><option value="detail">Relatório detalhado</option></select></label>
+    <label id="export-scope-field" hidden>Período <select id="export-scope"><option value="month">Fatura selecionada</option><option value="all">Todos os meses</option></select></label>
+    <p id="export-scope-note" role="status" hidden></p>
+    <p id="export-progress" role="status" hidden>Preparando arquivo…</p>
+    <p id="export-error" class="form-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancelar</button>
+      <button type="button" data-format="csv">Preparar CSV</button>
+      <button type="button" class="primary" data-format="xlsx">Preparar Excel</button>
+      <a id="export-download" class="download-link" hidden></a>
+    </div>
+  </dialog>
+  <dialog id="movement-search-dialog" aria-labelledby="movement-search-title">
+    <form id="movement-search-form">
+      <div class="row statement-header"><h2 id="movement-search-title">Buscar lançamentos</h2><button type="button" class="icon close-dialog" data-close="movement-search-dialog" aria-label="Fechar busca">×</button></div>
+      <p class="panel-note">Pesquisa em todo o histórico, sem alterar saldos. A consulta mostra até 50 resultados por página.</p>
+      <label>Conjunto <select name="scope" id="search-scope"><option value="realized">Realizados</option><option value="planned">Previsões com data</option><option value="undated">A definir · sem data</option></select></label>
+      <label>Descrição <input name="q" maxlength="160" autocomplete="off" placeholder="Parte da descrição"></label>
+      <div class="split"><label>Data inicial <input name="start" type="date"></label><label>Data final <input name="end" type="date"></label></div>
+      <div class="split"><label>Tipo <select name="kind"><option value="">Todos</option><option value="income">Receita</option><option value="expense">Despesa</option><option value="transfer">Transferência</option></select></label><label>Status <select name="state" id="search-state"><option value="">Todas</option><option value="2">Confirmado</option><option value="3">Conciliado</option></select></label></div>
+      <details><summary>Mais filtros</summary><div class="split"><label>Conta <select name="account_id" id="search-account"><option value="">Todas</option></select></label><label>Categoria/subcategoria <select name="category_id" id="search-category"><option value="">Todas</option><option value="none">Sem categoria</option></select></label></div>
+      <div class="split"><label>Pagador/recebedor <select name="contact_id" id="search-contact"><option value="">Todos</option></select></label><label>Meio de pagamento <select name="method_id" id="search-method"><option value="">Todos</option></select></label></div>
+      <div class="split"><label>Valor mínimo (R$, sem sinal) <input name="minimum" inputmode="decimal" maxlength="16"></label><label>Valor máximo (R$, sem sinal) <input name="maximum" inputmode="decimal" maxlength="16"></label></div>
+      <label>ID do lançamento realizado <input name="movement_id" inputmode="numeric" maxlength="18"></label></details>
+      <p id="movement-search-status" class="panel-note" role="status" aria-live="polite"></p>
+      <div class="table-wrap search-results"><table id="movement-search-results" hidden><thead><tr><th>Data</th><th>Descrição</th><th>Conta</th><th>Categoria</th><th>Status</th><th class="amount">Valor</th></tr></thead><tbody></tbody></table></div>
+      <div class="actions"><button type="button" class="cancel" data-close="movement-search-dialog">Fechar</button><button type="button" id="movement-search-more" hidden>Mais resultados</button><button class="primary">Buscar</button></div>
+    </form>
+  </dialog>
+  <dialog id="audit-dialog" aria-labelledby="audit-title">
+    <div class="row statement-header"><h2 id="audit-title">Histórico de alterações</h2><button type="button" class="icon close-dialog" data-close="audit-dialog" aria-label="Fechar histórico">×</button></div>
+    <p class="panel-note">Registro de alterações deste espaço de trabalho. Dados de outros usuários não são exibidos.</p>
+    <p id="audit-status" class="panel-note" role="status" aria-live="polite"></p>
+    <div id="audit-results" class="table-wrap search-results"></div>
+    <div class="actions"><button type="button" class="cancel" data-close="audit-dialog">Fechar</button><button type="button" id="audit-more" hidden>Mais alterações</button></div>
+  </dialog>
+  <dialog id="account-archive-dialog" aria-labelledby="account-archive-title">
+    <form id="account-archive-form">
+      <h2 id="account-archive-title">Alterar situação do cadastro</h2>
+      <p id="account-archive-description"></p>
+      <input name="account_id" type="hidden"><input name="active" type="hidden"><input name="expected_active" type="hidden">
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Confirmar</button></div>
+    </form>
+  </dialog>
+  <dialog id="card-profile-dialog" aria-labelledby="card-profile-title">
+    <form id="card-profile-form">
+      <div class="card-profile-heading"><h2 id="card-profile-title">Editar cartão de crédito</h2><button type="button" class="icon close-dialog" aria-label="Fechar edição do cartão">×</button></div>
+      <input name="card_id" type="hidden">
+      <div class="card-profile-body">
+        <section id="card-profile-fields">
+          <div class="card-profile-grid">
+            <label class="card-profile-wide">Nome do cartão <input name="name" required maxlength="80"></label>
+            <label>Tipo <output>Crédito</output></label>
+            <label>Moeda <output>Real (R$)</output></label>
+            <label>Limite total (R$) <input name="limit" inputmode="decimal" required></label>
+            <label>Fechamento (dia) <input name="closing_day" type="number" min="1" max="31" required></label>
+            <label>Vencimento (dia) <input id="card-profile-due-day" name="due_day" type="number" min="1" max="31" required></label>
+            <label>Próxima fatura <output id="card-profile-next-due" for="card-profile-due-day"></output></label>
+            <label class="card-profile-wide">Compra no fechamento <select name="closing_policy"><option value="next">Próxima fatura</option><option value="current">Fatura atual</option></select></label>
+            <label class="card-profile-wide">Conta vinculada <select name="payment_account_id" required></select></label>
+          </div>
+          <p class="panel-note">As novas datas valem para compras futuras. A conta vinculada é o padrão para novos pagamentos.</p>
+          <fieldset class="card-profile-portadores"><legend>Portadores</legend>
+            <ul id="card-profile-members" class="catalog-list"></ul>
+            <p id="card-profile-members-status" class="panel-note" role="status"></p>
+            <button id="card-profile-add-member" type="button">+ Portador</button>
+          </fieldset>
+        </section>
+        <section id="card-profile-preview" hidden aria-labelledby="card-profile-review-title">
+          <h3 id="card-profile-review-title">Conferir alterações</h3>
+          <dl id="card-profile-review-values"></dl>
+          <p id="card-profile-review-note" class="panel-note"></p>
+        </section>
+        <p class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="actions"><button id="archive-card-profile" type="button">Inativar cartão</button><button type="button" class="cancel">Cancelar</button><button id="card-profile-back" type="button" hidden data-confirm-back>Voltar</button><button class="primary">Conferir alterações</button></div>
+    </form>
+    <section id="card-profile-member-editor" hidden></section>
+  </dialog>
+  <dialog id="card-dialog" aria-labelledby="card-edit-title">
+    <form id="card-form">
+      <div class="row statement-header"><h2 id="card-edit-title">Novo cartão</h2><button type="button" class="icon close-dialog" aria-label="Fechar cartão" title="Fechar cartão">×</button></div>
+      <div class="card-registration-row">
+      <label>Nome <input name="name" required maxlength="80"></label>
+      <label>Conta corrente vinculada <select name="payment_account_id" required></select></label>
+      </div>
+      <div class="card-registration-row card-registration-days">
+      <label>Limite (R$) <input name="limit" inputmode="decimal" required maxlength="16"></label>
+        <label>Fechamento (dia) <input name="closing_day" type="number" min="1" max="31" required></label>
+        <label>Vencimento (dia) <input name="due_day" type="number" min="1" max="31" required></label>
+      </div>
+      <label>Compra no dia do fechamento <select name="closing_policy"><option value="next">Vai para a próxima fatura</option><option value="current">Entra na fatura atual</option></select></label>
+      <details id="card-registration-opening"><summary>Saldo inicial</summary>
+      <div class="split">
+        <label>Saldo inicial (R$) <input name="initial_balance" value="0,00" inputmode="decimal" required maxlength="16"></label>
+        <label>Vencimento da dívida inicial <input name="opening_due" type="date"></label>
+      </div>
+      <p class="panel-note">Informe saldo negativo para dívida, positivo para crédito ou zero se for registrar as compras do histórico. Se souber o vencimento da dívida inicial, informe a fatura que deve recebê-la.</p>
+      </details>
+      <section class="card-registration-members" aria-labelledby="card-registration-members-title">
+        <div class="row"><h3 id="card-registration-members-title">Titular e portadores</h3><button id="card-registration-add" type="button">+ Portador</button></div>
+        <div class="card-registration-member">
+          <input id="card-registration-main" aria-label="Nome do titular" placeholder="Nome do titular" maxlength="80">
+          <span>Titular</span>
+        </div>
+        <div id="card-registration-list"></div>
+        <p class="panel-note">Todos compartilham a mesma fatura.</p>
+      </section>
+      <p id="card-preview-message" class="panel-note" role="status" hidden></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir prévia</button></div>
+    </form>
+  </dialog>
+  <dialog id="purchase-dialog" aria-labelledby="purchase-title">
+    <form id="purchase-form" data-mode="new">
+      <div class="row statement-header"><h2 id="purchase-title">Novo lançamento no cartão</h2><button type="button" class="icon close-dialog" aria-label="Fechar compra" title="Fechar compra">×</button></div>
+      <div class="purchase-fields">
+        <div class="purchase-row">
+          <label>Tipo de lançamento <select id="card-entry-type"><option value="">Compra</option><option value="refund">Estorno</option></select></label>
+          <label>Natureza <output id="purchase-nature" class="read-only-field">Despesa</output></label>
+          <label class="purchase-mobile-wide">Status <select name="realize"><option value="planned">Previsto</option><option value="confirmed">Realizado</option></select></label>
+        </div>
+        <div class="purchase-row">
+          <div id="purchase-destination" class="purchase-field">
+            <label for="purchase-card-name">Conta / cartão <output id="purchase-card-name" class="read-only-field"></output></label>
+            <button id="purchase-to-bank" type="button" class="description-link">Lançar em conta corrente</button>
+          </div>
+          <label class="purchase-wide">Descrição <input name="description" required maxlength="160"></label>
+          <input name="card_id" type="hidden">
+        </div>
+        <div id="purchase-classifications" class="purchase-row purchase-classifications">
+          <div class="field-with-action"><label>Categoria <select name="category_id"></select></label><button id="purchase-add-category" type="button" class="icon" title="Criar categoria ou subcategoria" aria-label="Criar categoria ou subcategoria">+</button></div>
+          <div class="field-with-action"><label>Contato <select name="contact_id"></select></label><button id="purchase-add-contact" type="button" class="icon" title="Criar contato" aria-label="Criar contato">+</button></div>
+        </div>
+        <div class="purchase-row">
+          <label><span id="purchase-amount-label">Valor total (R$)</span> <input name="amount" inputmode="decimal" required maxlength="16"></label>
+          <label>Data da compra <input name="purchased" type="date" required></label>
+          <div class="card-purchase-invoice-field purchase-mobile-wide purchase-field">
+            <label for="purchase-invoice-month">Lançar na fatura de</label>
+            <div id="purchase-invoice-navigation" class="month-navigation with-arrows">
+              <button type="button" class="icon" data-month="purchase-invoice-month" data-offset="-1" aria-label="Fatura anterior">‹</button>
+              <input id="purchase-invoice-month" name="invoice_month" type="month">
+              <button type="button" class="icon" data-month="purchase-invoice-month" data-offset="1" aria-label="Próxima fatura">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="purchase-row">
+          <div id="purchase-holder-slot" class="purchase-wide">
+            <label id="purchase-holder-label" for="purchase-holder">Portador / cartão virtual</label>
+            <select id="purchase-holder" name="member_id" required></select>
+            <button id="purchase-add-member" type="button" class="icon" aria-label="Escolher ou gerenciar portadores" title="Escolher ou gerenciar portadores">+</button>
+          </div>
+          <label>Repetição <select name="repetition"><option value="single">Única</option><option value="installment">Parcelada</option><option value="fixed">Fixa</option></select></label>
+        </div>
+        <div class="purchase-row" id="purchase-installments" hidden>
+          <label id="card-amount-mode-field" class="purchase-mobile-wide">Valor informado <select name="amount_mode"><option value="total">Total da compra</option><option value="installment">Valor de cada parcela</option></select></label>
+          <label class="card-installment-field">Parcela inicial <input name="first_installment" type="number" min="1" max="1200" value="1" required></label>
+          <label class="card-installment-field">Quantidade total de parcelas <input name="installments" type="number" min="1" max="1200" value="1" required></label>
+        </div>
+        <div id="card-recurrence-fields" hidden>
+          <div class="purchase-row">
+            <label class="purchase-mobile-wide">Término <select name="end_mode"><option value="defined">Quantidade definida</option><option value="endless">Sem término</option></select></label>
+            <label>Periodicidade <select name="frequency"><option value="month">Mensal</option><option value="week">Semanal</option><option value="day">Diária</option><option value="year">Anual</option></select></label>
+            <label>Repete a cada <input name="interval" type="number" min="1" max="120" value="1"></label>
+            <label id="card-recurrence-count-field">Quantidade de ocorrências <input name="count" type="number" min="1" max="1200" value="12"></label>
+          </div>
+          <p id="card-recurrence-note" class="panel-note">Valor por ocorrência. Apenas a primeira pode começar realizada; as demais são previstas.</p>
+        </div>
+        <input name="purchase_id" type="hidden" disabled>
+        <input name="expected_revision" type="hidden" disabled>
+        <input name="fixed_series_id" type="hidden" disabled>
+        <input name="fixed_number" type="hidden" disabled>
+        <label id="card-edit-scope-field" hidden>Aplicar a <select name="scope" disabled><option value="individual">Somente esta ocorrência</option><option value="future">Esta e as próximas ainda previstas</option></select></label>
+        <section id="card-purchase-edit-preview" hidden><p id="card-purchase-edit-impact" role="status"></p><ul id="card-purchase-edit-allocations"></ul></section>
+        <button type="button" id="card-purchase-edit-credits" hidden>Créditos da compra</button>
+        <label id="card-purchase-edit-limit" class="notice-consent" hidden><input name="confirm_limit" type="checkbox" disabled> Confirmo o limite excedido.</label>
+        <div id="purchase-import-fields" hidden></div>
+        <section id="purchase-ai" class="manual-ai" aria-label="Sugestão da IA" hidden></section>
+        <details id="purchase-import-details" hidden><summary>Dados complementares</summary><div id="purchase-import-extra"></div><button type="button" id="purchase-import-reset">Usar linha original</button></details>
+        <section id="purchase-preview" aria-label="Prévia das parcelas" hidden>
+          <p id="purchase-preview-message" role="status"></p>
+          <ol id="purchase-allocations"></ol>
+        </section>
+        <p class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir parcelas</button></div>
+    </form>
+  </dialog>
+  <dialog id="payment-dialog" aria-labelledby="payment-title">
+    <form id="payment-form">
+      <div class="row statement-header"><h2 id="payment-title">Registrar pagamento de fatura</h2><button type="button" class="icon close-dialog" aria-label="Fechar pagamento" title="Fechar pagamento">×</button></div>
+      <p id="payment-invoice" class="panel-note"></p>
+      <input name="card_id" type="hidden">
+      <input name="invoice_due" type="hidden">
+      <label>Conta de origem <select name="source_id" required></select></label>
+      <div class="split">
+        <label>Valor pago (R$) <input name="amount" inputmode="decimal" required maxlength="16"></label>
+        <label>Data do pagamento <input name="day" type="date" required></label>
+      </div>
+      <p class="panel-note">Registre somente um pagamento que já aconteceu. O sistema lançará uma transferência para o cartão.</p>
+      <p id="payment-preview" class="panel-note" role="status" hidden></p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir pagamento</button></div>
+    </form>
+  </dialog>
+  <dialog id="payment-cancel-dialog" aria-labelledby="payment-cancel-title">
+    <form id="payment-cancel-form">
+      <div class="row statement-header"><h2 id="payment-cancel-title">Cancelar pagamento de fatura</h2><button type="button" class="icon close-dialog" aria-label="Fechar cancelamento" title="Fechar cancelamento">×</button></div>
+      <p id="payment-cancel-description" class="panel-note"></p>
+      <p class="panel-note">Use quando o pagamento foi registrado por engano. O cancelamento corrige os saldos no Terakron e preserva a compra e o histórico.</p>
+      <input name="payment_id" type="hidden">
+      <label>Motivo <input name="reason" required maxlength="240"></label>
+      <p id="payment-cancel-preview" class="panel-note" role="status" hidden></p>
+      <label id="payment-cancel-limit" class="notice-consent" hidden><input name="confirm_limit" type="checkbox"> Confirmo que o cartão ficará acima do limite.</label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel" data-confirm-back>Voltar</button><button class="primary">Conferir cancelamento</button></div>
+    </form>
+  </dialog>
+  <dialog id="card-refund-dialog" aria-labelledby="card-refund-title">
+    <form id="card-refund-form">
+      <div class="row statement-header"><h2 id="card-refund-title">Crédito da compra</h2><button type="button" class="icon close-dialog" aria-label="Fechar crédito" title="Fechar crédito">×</button></div>
+      <p id="card-refund-description" class="panel-note"></p>
+      <p class="panel-note">Registre um crédito já efetivado pela operadora. A compra e as parcelas originais permanecem no histórico.</p>
+      <input name="purchase_id" type="hidden">
+      <div class="split">
+        <label>Valor do crédito (R$) <input name="amount" inputmode="decimal" required maxlength="16"></label>
+        <label>Data efetiva do crédito <input name="day" type="date" required></label>
+      </div>
+      <label>Aplicar crédito em <select name="credit_scope"><option value="invoice">Uma fatura</option><option value="installments">Parcelas futuras selecionadas</option></select></label>
+      <label id="card-refund-invoice-field">Vencimento da fatura que recebe o crédito <input name="invoice_due" type="date" required></label>
+      <label id="card-refund-installment-field" hidden>Parcelas e valores, uma por linha
+        <textarea name="installment_lines" rows="4" maxlength="30000" placeholder="Ex.: 2;4,00" disabled></textarea>
+      </label>
+      <label>Motivo <input name="reason" maxlength="200"></label>
+      <div id="card-refund-preview" role="status" hidden>
+        <p class="panel-note">Distribuição do crédito por fatura</p>
+        <ul id="card-refund-allocations"></ul>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel" data-confirm-back>Voltar</button><button class="primary">Conferir crédito</button></div>
+    </form>
+    <details id="card-refund-history" class="card-invoice-panel">
+      <summary>Histórico de créditos desta compra</summary>
+      <p id="card-refund-message" class="panel-note" role="status"></p>
+      <ul id="card-refund-rows"></ul>
+      <button id="card-refund-more" type="button" hidden>Créditos anteriores</button>
+    </details>
+  </dialog>
+  <dialog id="card-refund-cancel-dialog" aria-labelledby="card-refund-cancel-title">
+    <form id="card-refund-cancel-form">
+      <div class="row statement-header"><h2 id="card-refund-cancel-title">Cancelar crédito de cartão</h2><button type="button" class="icon close-dialog" aria-label="Fechar cancelamento do crédito">×</button></div>
+      <p id="card-refund-cancel-description" class="panel-note"></p>
+      <input name="reversal_id" type="hidden">
+      <label>Motivo <input name="reason" required maxlength="200"></label>
+      <div id="card-refund-cancel-preview" role="status" hidden>
+        <p class="panel-note">Valores que voltarão às faturas</p>
+        <ul id="card-refund-cancel-allocations"></ul>
+      </div>
+      <label id="card-refund-cancel-limit" class="notice-consent" hidden><input name="confirm_limit" type="checkbox"> Confirmo que o cartão ficará acima do limite.</label>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel" data-confirm-back>Voltar</button><button class="primary">Conferir cancelamento</button></div>
+    </form>
+  </dialog>
+  <dialog id="card-delete-dialog" aria-labelledby="card-delete-title">
+    <form id="card-delete-form">
+      <h2 id="card-delete-title">Você realmente quer excluir?</h2>
+      <p id="card-delete-note" class="panel-note">A exclusão abrange toda a compra, incluindo as parcelas vinculadas.</p>
+      <ul id="card-delete-items" class="catalog-list"></ul>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel" autofocus>Cancelar</button><button type="submit" class="primary card-delete-confirm">Confirmar</button></div>
+    </form>
+  </dialog>
+  <dialog id="card-plan-cancel-dialog" aria-labelledby="card-plan-cancel-title">
+    <form id="card-plan-cancel-form">
+      <div class="row statement-header"><h2 id="card-plan-cancel-title">Cancelar compra prevista</h2><button type="button" class="icon close-dialog" aria-label="Fechar cancelamento da previsão" title="Fechar cancelamento da previsão">×</button></div>
+      <p id="card-plan-cancel-description" class="panel-note"></p>
+      <p id="card-plan-cancel-notice" class="panel-note">A previsão sai das faturas. O cancelamento fica no histórico.</p>
+      <input name="purchase_id" type="hidden">
+      <input name="expected_revision" type="hidden">
+      <label>Motivo <input name="reason" required maxlength="200"></label>
+      <div id="card-plan-cancel-preview" role="status" hidden>
+        <p class="panel-note">Parcelas retiradas das faturas</p>
+        <ul id="card-plan-cancel-allocations"></ul>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel" data-confirm-back>Voltar</button><button class="primary">Conferir cancelamento</button></div>
+    </form>
+  </dialog>
+  <dialog id="card-realization-dialog" aria-labelledby="card-realization-title">
+    <form id="card-realization-form">
+      <div class="row statement-header"><h2 id="card-realization-title">Realizar compra prevista</h2><button type="button" class="icon close-dialog" aria-label="Fechar realização" title="Fechar realização">×</button></div>
+      <p id="card-realization-description" class="panel-note"></p>
+      <input name="purchase_id" type="hidden">
+      <input name="expected_revision" type="hidden">
+      <label>Data efetiva <input name="realized_day" type="date" required></label>
+      <section id="card-realization-preview" aria-label="Prévia do calendário" hidden>
+        <p id="card-realization-message" role="status"></p>
+        <ol id="card-realization-allocations"></ol>
+      </section>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir realização</button></div>
+    </form>
+  </dialog>
+<dialog id="card-conference-dialog" aria-labelledby="card-conference-title"><form id="card-conference-form"><div class="row"><h2 id="card-conference-title">Conferir compra</h2><button type="button" class="icon close-dialog" aria-label="Fechar conferência">×</button></div><p id="card-conference-description"></p><input type="hidden" name="purchase_id"><input type="hidden" name="expected_revision"><input type="hidden" name="reconciled"><label>Data da conferência <input type="date" name="day" required></label><label>Motivo <input name="reason" required maxlength="200"></label><p class="panel-note">A realização, o valor e os pagamentos serão preservados. Marque a compra como conciliada somente depois de conferir a fatura.</p><p class="form-error" role="alert" hidden></p><div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Confirmar conferência</button></div></form></dialog>
+<dialog id="card-purchase-schedule-dialog" aria-labelledby="card-purchase-schedule-title">
+  <div class="row statement-header">
+    <h2 id="card-purchase-schedule-title">Faturas da compra</h2>
+    <button type="button" class="icon close-dialog" aria-label="Fechar faturas da compra">×</button>
+  </div>
+  <p id="card-purchase-schedule-description"></p>
+  <p class="panel-note">Total das parcelas a partir do mês consultado: <strong id="card-purchase-schedule-total"></strong></p>
+  <div class="table-wrap">
+    <table class="ledger-table" aria-label="Parcelas por fatura">
+      <thead><tr><th scope="col">Parcela</th><th scope="col">Fatura</th><th scope="col">Vencimento</th><th scope="col" class="amount">Valor</th></tr></thead>
+      <tbody id="card-purchase-schedule-rows"></tbody>
+    </table>
+  </div>
+</dialog>
+<dialog id="ledger-reversal-dialog" aria-labelledby="ledger-reversal-title">
+  <form id="ledger-reversal-form">
+    <div class="row"><h2 id="ledger-reversal-title">Estorno</h2><button type="button" class="icon close-dialog" aria-label="Fechar estorno">×</button></div>
+    <p id="ledger-reversal-summary" class="panel-note"></p>
+    <ul id="ledger-reversal-history"></ul>
+    <fieldset id="ledger-reversal-fields">
+      <div class="split">
+        <label>Data do estorno <input name="day" type="date" required></label>
+        <label>Valor (R$) <input name="amount" inputmode="decimal" required></label>
+      </div>
+      <label>Descrição <input name="description" maxlength="160" required></label>
+    </fieldset>
+    <label>Motivo <input name="reason" maxlength="200"></label>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="cancel">Fechar</button><button class="primary">Confirmar</button></div>
+  </form>
+</dialog>
+<dialog id="card-closing-dialog" aria-labelledby="card-closing-title"><form id="card-closing-form">
+<div class="row statement-header"><h2 id="card-closing-title">Conferir fatura</h2><button type="button" class="icon close-dialog" aria-label="Fechar conferência da fatura">×</button></div>
+<input name="card_id" type="hidden"><input name="invoice_due" type="hidden"><input name="state" type="hidden">
+<p id="card-closing-description" class="panel-note"></p><label>Motivo <input name="reason" required maxlength="200"></label>
+<dl id="card-closing-totals">
+  <dt>Total confirmado</dt><dd data-closing-total="total_cents"></dd>
+  <dt>Total pago</dt><dd data-closing-total="paid_cents"></dd>
+  <dt>Saldo em aberto</dt><dd data-closing-total="remaining_cents"></dd>
+</dl>
+<label id="closing-payment-mode">Pagamento <select name="payment_mode"><option value="none">Fechar sem registrar pagamento</option><option value="planned">Registrar pagamento previsto</option><option value="realized">Registrar pagamento já efetuado</option></select></label>
+<fieldset id="closing-payment-fields" hidden disabled>
+  <label>Conta de débito <select name="source_id" required></select></label>
+  <div class="split">
+    <label>Data do pagamento <input name="day" type="date" required></label>
+    <label>Valor do pagamento <input name="amount" inputmode="decimal" maxlength="16" required></label>
+  </div>
+</fieldset>
+<p id="card-closing-impact" role="status" hidden></p><p class="form-error" role="alert" hidden></p>
+<div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir fatura</button></div>
+</form></dialog>
+<dialog id="card-members-dialog" aria-labelledby="card-members-title"><form id="card-member-form">
+<div class="row statement-header"><h2 id="card-members-title">Titular, dependentes e virtuais</h2><button type="button" class="icon close-dialog" aria-label="Fechar portadores">×</button></div>
+<p id="card-member-note" class="panel-note">Todos compartilham a conta, o limite e a fatura. Inativar preserva os lançamentos anteriores.</p><ul id="card-member-list" class="catalog-list"></ul>
+<button id="card-member-new" type="button">Novo portador</button>
+<input name="card_id" type="hidden"><input name="member_id" type="hidden"><input name="expected_revision" type="hidden">
+<div id="card-member-fields">
+<label>Nome <input name="name" maxlength="80" required></label>
+<label>Tipo <select name="kind"><option value="dependent">Dependente</option><option value="virtual">Virtual</option><option value="main">Titular</option></select></label>
+<label>Titular do virtual (opcional) <select name="holder_id"></select></label>
+<label><input name="active" type="checkbox" checked> Ativo</label>
+</div><p class="form-error" role="alert" hidden></p>
+<div class="actions"><button id="card-member-close" type="button" class="cancel">Fechar</button><button id="card-member-back" type="button" class="cancel" hidden data-confirm-back>Voltar</button><button class="primary">Salvar portador</button></div>
+</form></dialog>
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <div class="row statement-header"><h2 id="profile-title">Meu cadastro</h2><button type="button" class="icon close-dialog" aria-label="Fechar meu cadastro">×</button></div>
+  <details id="profile-details"><summary>Nome e endereço</summary>
+    <form id="profile-details-form">
+      <input type="hidden" name="expected_revision">
+      <label>Nome <input name="name" maxlength="120" autocomplete="name"></label>
+      <label>Endereço <textarea name="address" maxlength="500" rows="3" autocomplete="street-address"></textarea></label>
+      <p class="panel-note">Estes dados são opcionais.</p><p id="profile-details-result" class="panel-note" role="status"></p>
+      <p class="form-error" role="alert" hidden></p><div class="actions"><button class="primary">Salvar cadastro</button></div>
+    </form>
+  </details>
+  <p id="profile-email-status" class="panel-note" role="status"></p>
+  <details id="profile-email-details"><summary>Confirmar ou alterar e-mail</summary>
+  <form id="profile-email-form">
+    <label>E-mail <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+    <label>Senha atual <input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+    <p class="panel-note">Enviaremos um código para este endereço. Ao trocar o e-mail, o anterior continua válido até a nova confirmação.</p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button class="primary">Enviar código</button><button type="button" class="cancel">Fechar</button></div>
+  </form>
+  <form id="profile-code-form">
+    <label>Código recebido por e-mail <input name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required></label>
+    <p class="panel-note">O código tem seis dígitos, vale por __CODE_VALIDITY_HOURS__ horas e só pode ser usado uma vez.</p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button class="primary">Confirmar e-mail</button></div>
+  </form>
+  </details>
+  <details id="profile-second-factor"><summary>Segurança do acesso (opcional)</summary>
+    <p id="profile-factor-status" role="status">Carregando métodos de autenticação…</p>
+    <fieldset id="profile-factor-methods" class="factor-options"><legend>Método de confirmação</legend><label><input type="radio" name="method" value="totp" checked form="profile-factor-start">Aplicativo autenticador (2FA)</label><label><input type="radio" name="method" value="email" form="profile-factor-start">Código de seis dígitos por e-mail</label><label><input type="radio" disabled>SMS — implementação futura</label></fieldset>
+    <form id="profile-factor-start"><label>Senha atual <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label><p class="form-error" role="alert" hidden></p><button class="primary">Configurar método</button></form>
+    <form id="profile-factor-disable" hidden><label>Senha atual <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label><p class="form-error" role="alert" hidden></p><button class="primary">Desativar método</button></form>
+    <form id="profile-factor-proof" hidden><p id="profile-factor-instructions"></p><label id="profile-factor-secret-field" hidden>Chave do aplicativo <input id="profile-factor-secret" readonly autocomplete="off"></label><label>Código <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label><label class="check-row" id="profile-factor-use-recovery" hidden><input type="checkbox" name="recovery">Usar um código de recuperação salvo</label><p class="form-error" role="alert" hidden></p><button class="primary">Confirmar</button></form>
+    <div id="profile-factor-backups" hidden><p>Guarde estes códigos em local seguro. Cada código permite uma entrada ou desativação e só pode ser usado uma vez. Eles são mostrados somente agora.</p><pre id="profile-factor-backup-codes"></pre><button type="button" id="profile-factor-backups-hide">Já guardei os códigos</button></div>
+    <details><summary>Navegadores confiáveis</summary><p class="panel-note">A confiança dispensa apenas o segundo fator. A senha continua necessária. Você pode revogar a confiança antes do prazo.</p><p id="profile-trusted-message"></p><ul id="profile-trusted-devices"></ul><button type="button" id="profile-trusted-revoke-all" hidden>Revogar todos</button></details>
+  </details>
+  <details id="closure-details" hidden><summary>Encerrar minha conta</summary>
+    <form id="closure-request"><p>Para confirmar o encerramento, solicite um código no seu e-mail cadastrado.</p>
+      <p class="form-error" role="alert" hidden></p><button>Enviar código de encerramento</button></form>
+  </details>
+  <details id="profile-password-details"><summary>Alterar senha</summary>
+    <form id="profile-password-form">
+      <label>Senha atual <input name="current_password" type="password" required maxlength="256" autocomplete="current-password"></label>
+      <label>Nova senha <input name="new_password" type="password" required minlength="9" maxlength="256" autocomplete="new-password"></label>
+      <label>Confirmar nova senha <input name="confirmation" type="password" required minlength="9" maxlength="256" autocomplete="new-password"></label>
+      <p class="panel-note">Use pelo menos 9 caracteres, com maiúscula, minúscula, número e símbolo, sem espaços. A alteração encerra todas as sessões.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions"><button class="primary">Alterar senha</button></div>
+    </form>
+  </details>
+
+</dialog>
+<dialog id="closure-dialog" aria-labelledby="closure-title">
+  <h2 id="closure-title">Encerrar minha conta</h2>
+  <p>Ao confirmar o encerramento, você perderá todos os dados da sua conta, incluindo lançamentos, cadastros, cartões e anexos. Não será possível recuperá-los.</p>
+  <p>Backups anteriores podem conter esses dados até o fim do prazo de retenção. Se precisarmos restaurar um backup, aplicaremos os cancelamentos antes de reabrir o site.</p>
+  <form id="closure-form">
+    <label>Código enviado ao seu e-mail <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <label class="check-row"><input name="accepted" type="checkbox" required>Estou ciente de que todos os dados da minha conta serão excluídos e de que não poderei recuperá-los.</label>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-close="closure-dialog" data-confirm-back>Voltar</button><button>Encerrar conta</button></div>
+  </form>
+</dialog>
+<dialog id="recovery-password-dialog" aria-labelledby="recovery-password-title">
+  <div class="row statement-header"><h2 id="recovery-password-title">Crie sua nova senha</h2><button type="button" class="icon" data-close="recovery-password-dialog" aria-label="Fechar redefinição de senha">×</button></div>
+  <p id="recovery-password-email" class="panel-note"></p>
+  <form id="recovery-password-form">
+    <label>Nova senha <input name="password" type="password" minlength="9" maxlength="256" autocomplete="new-password" required></label>
+    <label>Confirmar nova senha <input name="confirmation" type="password" minlength="9" maxlength="256" autocomplete="new-password" required></label>
+    <p class="panel-note">Pelo menos 9 caracteres, com maiúscula, minúscula, número e símbolo. Espaços não são permitidos.</p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-close="recovery-password-dialog">Cancelar</button><button class="primary">Salvar nova senha</button></div>
+  </form>
+</dialog>
+
+<dialog id="release-notice" data-version="__APP_VERSION__" aria-labelledby="release-notice-title">
+  <form method="dialog">
+    <div class="row statement-header"><h2 id="release-notice-title">Novidades da versão __APP_VERSION__</h2><button class="icon" aria-label="Fechar novidades" autofocus>×</button></div>
+    <ul>__RELEASE_ITEMS__</ul>
+  </form>
+</dialog>
+<dialog id="app-help-dialog" class="app-help" aria-labelledby="app-help-title">
+  <div class="row"><h2 id="app-help-title" tabindex="-1">Ajuda</h2><button type="button" class="icon close-dialog" aria-label="Fechar ajuda">×</button></div>
+  <p class="panel-note">Manual básico do TeraKron</p>
+  <button type="button" id="support-queue-open" hidden>Chamados de suporte</button><dialog id="support-queue"><div class="row"><h2>Chamados de suporte</h2><button type="button" data-close="support-queue" aria-label="Fechar fila">×</button></div><label>Fila<select id="support-queue-scope"><option value="open">Novos</option><option value="assigned">Meus atendimentos</option></select></label><p role="status" id="support-queue-count"></p><ul id="support-queue-rows"></ul><button type="button" id="support-queue-next" hidden>Carregar mais</button></dialog><button type="button" id="support-open">Meus chamados</button>
+  <dialog id="support-list" aria-labelledby="support-title">
+    <div class="row"><h2 id="support-title">Meus chamados</h2><button type="button" aria-label="Fechar chamados" id="support-close">×</button></div>
+    <button type="button" id="support-new">Abrir chamado</button><ul id="support-rows"></ul>
+    <button type="button" id="support-more" hidden>Carregar mais</button><p role="status" id="support-status"></p>
+  </dialog>
+  <dialog id="support-editor" aria-labelledby="support-editor-title"><form id="support-form">
+    <h2 id="support-editor-title">Abrir chamado</h2>
+    <label>Tipo<select name="ticket_type"><option value="problem">Problema</option><option value="question">Dúvida</option><option value="suggestion">Sugestão</option></select></label>
+    <label>E-mail de login<input type="email" name="login_email" maxlength="254" autocomplete="email" required></label>
+    <label>Assunto<input name="subject" maxlength="120" required></label>
+    <label>Descrição<textarea name="message" maxlength="2000" required></textarea></label>
+    <p role="status" id="support-error"></p><div class="actions"><button type="button" id="support-cancel">Cancelar</button><button type="submit">Enviar chamado</button></div>
+  </form></dialog>
+
+  <p>Organize. Proteja. Cresça.</p>
+  <details open><summary>Por onde começar</summary>
+    <p>Use o menu para acessar o extrato, os cartões, o orçamento e os cadastros. Escolha a conta e o mês antes de consultar os lançamentos. O filtro limita a consulta; não apaga registros.</p>
+  </details>
+  <details><summary>Contas e cadastros</summary>
+    <p>Cadastre suas contas com a data e o saldo inicial corretos. Um saldo inicial representa o que já existia nessa data. Confira os valores antes de salvar ou alterar a abertura.</p>
+    <p>Em Cadastros você encontra contas, cartões, categorias, pagadores e recebedores e meios de pagamento. Use editar para corrigir os dados. Inativar preserva o histórico; é diferente de excluir.</p>
+  </details>
+  <details><summary>Receitas, despesas e transferências</summary>
+    <p>No extrato, use o ícone + para criar um lançamento. Confira conta, natureza, descrição, categoria, valor e data. Na transferência, confira também a conta de destino: ela movimenta duas contas e não representa uma nova receita ou despesa.</p>
+    <p>Digite os valores em reais com centavos. A digitação sem separador considera os últimos dois dígitos como centavos: 100 corresponde a 1,00 e 56734 a 567,34. Valores como 5.839,57 também são aceitos.</p>
+  </details>
+  <details><summary>Previsto, realizado e saldo projetado</summary>
+    <p>Previsto registra um compromisso que ainda não aconteceu. Ao confirmar, confira a data efetiva e o valor nos campos disponíveis antes de concluir. Não confunda a data da operação com o vencimento de uma fatura.</p>
+    <p>No extrato bancário, a opção de incluir previstos no fluxo permite comparar o saldo realizado com os compromissos do mês. Previsão não significa pagamento. Alertas de vencidos indicam compromissos que precisam ser revisados.</p>
+  </details>
+  <details><summary>Editar, copiar e excluir</summary>
+    <p>As ações ficam à direita de cada lançamento. Passe o ponteiro ou use o teclado para identificar a ação. Editar corrige o registro; copiar cria outro lançamento e exige conferir os dados antes de salvar.</p>
+    <p>Confira a confirmação de exclusão e os vínculos envolvidos. Se a operação pertence a um cartão ou a outra origem, siga o acesso indicado para agir no extrato de origem. Pagamentos de fatura têm uma ação própria para desfazer o pagamento.</p>
+    <p>Em Cartões, marque as compras na fatura e escolha <strong>Excluir selecionados</strong>. Para uma compra só, você também pode usar o ícone de lixeira. Confira a lista antes de confirmar. A exclusão afeta a compra inteira, inclusive as parcelas e os créditos vinculados. Os pagamentos da fatura são preservados.</p>
+  </details>
+  <details><summary>Recorrências e parcelas</summary>
+    <p>Use a opção de repetição quando houver ocorrências futuras. Confira frequência, quantidade e parcela inicial quando esses campos forem apresentados. O índice, como 4/10, identifica a ocorrência dentro da série.</p>
+    <p>Ao alterar uma série, leia o alcance indicado: somente esta ocorrência ou também as próximas. Não confirme uma alteração maior do que deseja.</p>
+  </details>
+  <details><summary>Cartões e faturas</summary>
+    <p>Escolha o cartão e o mês da fatura para consultar os lançamentos e o resumo. A data da compra, a fatura de destino e seu vencimento têm funções diferentes.</p>
+    <p>Ao lançar uma compra, confira portador, situação e fatura. Em compras parceladas, indique se o valor informado é o total da compra ou o de cada parcela e confira a prévia. Titular, dependentes e cartões virtuais compartilham a fatura do cartão principal.</p>
+    <p>O pagamento da fatura deve usar a ação da própria fatura com a conta bancária correta. Não crie outra despesa para representar o mesmo pagamento. Uma compra anterior à abertura do cartão ainda pode ser recusada; não mude a data real apenas para contornar a validação.</p>
+  </details>
+  <details id="help-authenticator">
+    <summary>Como ativar a autenticação por aplicativo (2FA)</summary>
+    <ol>
+      <li>Abra <strong>Meu cadastro → Segurança do acesso (opcional)</strong>.</li>
+      <li>Selecione <strong>Aplicativo autenticador (2FA)</strong>, digite sua senha atual e clique em <strong>Configurar método</strong>.</li>
+      <li>No autenticador, adicione uma conta manualmente com o nome TeraKron e copie o valor de <strong>Chave do aplicativo</strong>. Se solicitado, selecione <strong>Baseado em tempo (TOTP)</strong>.</li>
+      <li>Digite no TeraKron o código de seis dígitos exibido pelo autenticador e clique em <strong>Confirmar</strong>.</li>
+      <li>Guarde os códigos de recuperação em local seguro e clique em <strong>Já guardei os códigos</strong>. Os códigos são mostrados uma vez e cada um só pode ser usado uma vez.</li>
+    </ol>
+    <p>Para testar, entre em uma janela anônima com sua senha e um novo código do aplicativo. Nunca compartilhe a chave nem os códigos de recuperação.</p>
+  </details>
+  <details><summary>Guia da versão e importação</summary><p><a href="/tutorial-importacao-__APP_VERSION__.pdf" target="_blank" rel="noopener">Abrir guia da versão __APP_VERSION__ (PDF)</a></p>
+    <p><a href="/tutorial-importacao-__APP_VERSION__.pdf#page=11" target="_blank" rel="noopener">Consultar cotações, custos e resultados da carteira</a></p>
+    <p><a href="/tutorial-importacao-__APP_VERSION__.pdf#page=12" target="_blank" rel="noopener">Importar vários PDFs de corretagem</a></p>
+    <p><a href="/tutorial-importacao-__APP_VERSION__.pdf#page=13" target="_blank" rel="noopener">Usar IA quando uma linha vier quebrada</a></p>
+    <p><a href="/tutorial-importacao-__APP_VERSION__.pdf#page=14" target="_blank" rel="noopener">Excluir ou estornar uma nota de corretagem</a></p>
+    <p>No PDF, veja Importar lançamentos do Excel na página 2 e Escolher e ajustar as colunas na página 3. No modelo atual, Conta identifica a conta bancária, Cartão identifica o cartão de crédito e Titular identifica o portador.</p>
+    <p>Escolha a fatura quando necessário e gere a prévia. Revise sinais, datas, destino, classificação e avisos de possível duplicidade. Corrija linhas inválidas antes de selecionar e confirmar a importação.</p>
+    <p>Com a IA de importação ligada, confira as tabelas e as colunas sugeridas. No pré-pago, você pode responder pelas compras com a mesma divergência e decidir separadamente sobre o estorno.</p>
+    <p>A prévia não altera os saldos. Se houver dúvida sobre uma confirmação ou falha de comunicação, confira o resultado do lote antes de repetir a operação.</p>
+  </details>
+  <details><summary>Acesso, e-mail e senha</summary>
+    <p>Em Meu cadastro, informe e confirme seu e-mail com o código recebido. Contas antigas continuam podendo usar o apelido enquanto completam o endereço. Um e-mail já confirmado e inalterado não precisa ser validado novamente.</p>
+    <p>Na entrada, Esqueci minha senha envia uma senha temporária ao e-mail confirmado. Depois de validá-la, crie e confirme a nova senha. Use pelo menos 9 caracteres, com maiúscula, minúscula, número e símbolo, sem espaços.</p>
+    <p>Não compartilhe senhas, convites ou códigos. Para ajuda com acesso, use Preciso de ajuda na tela de entrada.</p>
+  </details>
+  <p><a href="/conheca" target="_blank" rel="noopener">Conheça o TeraKron</a> · <a href="/contato" target="_blank" rel="noopener">Contato e privacidade</a></p>
+  <p class="help-support">Precisa de ajuda? <a href="mailto:suporte@terakron.com.br">suporte@terakron.com.br</a></p>
+</dialog>
+
+<dialog id="wealth-history-dialog" aria-labelledby="wealth-history-title">
+  <div class="row statement-header"><h2 id="wealth-history-title">Evolução patrimonial</h2><button class="icon" type="button" data-close="wealth-history-dialog" aria-label="Fechar evolução patrimonial">×</button></div>
+  <form id="wealth-history-form"><div class="wealth-filters"><div>Contas<details id="wealth-account-picker"><summary id="wealth-account-summary">Contas · Consolidado</summary><div id="wealth-history-account"></div></details></div><button type="submit">Consultar</button><label>De <input type="month" id="wealth-history-start" required></label><label>Até <input type="month" id="wealth-history-month" required></label></div></form>
+  <p id="wealth-history-message" role="status"></p><p id="wealth-history-basis" class="panel-note"></p>
+  <div id="wealth-history-chart"></div>
+  <div class="wealth-history-table"><table><caption>Saldos mensais registrados</caption><thead><tr><th>Mês</th><th>Saldo</th><th>Cobertura</th></tr></thead><tbody id="wealth-history-rows"></tbody></table></div>
+  <section id="wealth-comparison" class="monthly-flows" aria-labelledby="wealth-comparison-title" hidden>
+    <h3 id="wealth-comparison-title">Realizado e projetado</h3>
+    <p class="panel-note" id="wealth-comparison-basis"></p>
+    <div class="wealth-comparison-table"><table>
+      <thead><tr><th scope="col">Mês</th><th scope="col">Realizado</th><th scope="col">Previstos no mês</th><th scope="col">Saldo projetado</th></tr></thead>
+      <tbody id="wealth-comparison-rows"></tbody>
+    </table></div>
+  </section>
+  <section aria-labelledby="monthly-flows-title" class="monthly-flows">
+    <h3 id="monthly-flows-title">Receitas e despesas por mês</h3>
+    <p class="panel-note">Realizados. Parcelas entram no mês de vencimento. Estornos reduzem o grupo original.</p>
+    <p class="monthly-flow-legend"><span class="monthly-flow-income">●</span> Receitas <span class="monthly-flow-expense">●</span> Despesas</p>
+    <div id="monthly-flows-chart" class="monthly-flow-scroll"></div>
+    <details><summary>Ver valores mensais</summary><table><thead><tr><th scope="col">Mês</th><th scope="col">Receitas</th><th scope="col">Despesas</th></tr></thead><tbody id="monthly-flows-rows"></tbody></table></details>
+  </section>
+</dialog>
+<dialog id="budget-balance-dialog" aria-labelledby="budget-balance-title"><div class="row statement-header"><h2 id="budget-balance-title">Balanço mensal do orçamento</h2><button class="icon" type="button" data-close="budget-balance-dialog" aria-label="Fechar balanço mensal">×</button></div><p id="budget-balance-status" role="status"></p><p class="panel-note">Todas as categorias do mês, incluindo valores sem categoria. Subcategorias não são somadas duas vezes. Metas incompletas aparecem como parciais.</p><div id="budget-comparison-chart"></div><div class="table-wrap"><table id="budget-balance-table"><thead><tr><th>Tipo</th><th>Orçado</th><th>Realizado</th><th>Diferença</th></tr></thead><tbody></tbody></table></div></dialog>
+<dialog id="factor-login-dialog" aria-labelledby="factor-login-title"><div class="row statement-header"><h2 id="factor-login-title">Confirme seu acesso</h2><button class="icon" type="button" data-close="factor-login-dialog" aria-label="Cancelar confirmação do acesso">×</button></div><form id="factor-login-form"><p id="factor-login-instructions"></p><label>Código <input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label><label class="check-row"><input type="checkbox" name="recovery">Usar um código de recuperação salvo</label><label class="check-row"><input type="checkbox" name="trust_browser">Confiar neste navegador</label><label>Prazo em dias (30 a 90) <input name="trust_days" type="number" min="30" max="90" step="1" value="30" disabled></label><p class="panel-note">A senha continua necessária. Não ative confiança em computador compartilhado. O código de acesso vale por cinco minutos. Sem acesso ao método nem aos códigos salvos, use Preciso de ajuda na entrada.</p><p class="form-error" role="alert" hidden></p><button class="primary">Confirmar e entrar</button></form></dialog>
+<dialog id="occurrence-scope-dialog" aria-labelledby="occurrence-scope-title"><form method="dialog"><h2 id="occurrence-scope-title">Aplicar alteração</h2><p>Deseja alterar somente este lançamento ou também os próximos previstos desta série?</p><p class="panel-note">Os já realizados e as datas próprias das próximas ocorrências serão preservados. Previsões futuras editadas anteriormente receberão os novos dados.</p><div class="actions"><button value="single">Somente este lançamento</button><button class="primary" value="future">Este e os próximos previstos</button><button value="cancel">Voltar à edição</button></div></form></dialog>
+<dialog id="bulk-conference-review" aria-labelledby="bulk-conference-review-title"><form method="dialog">
+  <h2 id="bulk-conference-review-title"></h2>
+  <ul id="bulk-conference-review-items" class="catalog-list"></ul>
+  <label id="bulk-conference-day-field" hidden>Data alternativa da conferência
+    <input id="bulk-conference-day" type="date" aria-describedby="bulk-conference-day-hint">
+    <small id="bulk-conference-day-hint">Em branco, usa a data prevista de cada lançamento.</small>
+  </label>
+  <div class="actions"><button value="cancel" autofocus formnovalidate data-confirm-back>Voltar</button><button id="bulk-conference-review-confirm" class="primary" value="confirm">Confirmar alterações</button></div>
+</form></dialog>
+<dialog id="bulk-ledger-state-dialog" aria-labelledby="bulk-ledger-state-title"><form id="bulk-ledger-state-form"><div class="row statement-header"><h2 id="bulk-ledger-state-title">Alterar selecionados</h2><button class="icon close-dialog" type="button" aria-label="Fechar alteração em lote">×</button></div><p id="bulk-ledger-state-count"></p><p id="bulk-ledger-action-note" class="panel-note"></p><label id="bulk-ledger-reason-field" hidden>Motivo <input name="reason" minlength="3" maxlength="200"></label><label class="check-row" id="bulk-ledger-reconciliation-field" hidden><input name="confirm_reconciled" type="checkbox">Confirmo desfazer a conciliação dos itens conciliados para aplicar a mudança.</label><p id="bulk-ledger-cancel-note" class="panel-note" hidden>O cancelamento exclui logicamente as operações selecionadas e recalcula os saldos. O histórico é preservado; estornos vinculados e operações de cartão exigem o fluxo próprio.</p><ul id="bulk-ledger-state-preview" class="catalog-list"></ul><p class="form-error" role="alert" hidden></p><div class="actions"><button class="cancel" type="button" data-confirm-back>Voltar</button><button class="primary">Conferir alterações</button></div></form></dialog>
+<dialog id="note-history" aria-labelledby="note-history-title" class="portfolio-report">
+  <div class="row statement-header"><h2 id="note-history-title">Notas de corretagem confirmadas</h2><button class="icon" data-close="note-history" aria-label="Fechar histórico">×</button></div>
+  <label>Buscar por número ou corretora <input type="search" id="note-history-search" maxlength="100"></label>
+  <button type="button" id="manual-note-open">Digitar nota</button>
+  <button type="button" id="manual-note-resume">Abrir rascunho</button>
+  <p id="note-history-status" role="status"></p>
+  <div class="table-wrap"><table><thead><tr><th>Nota</th><th>Corretora</th><th>Pregão</th><th>Liquidação</th><th>Líquido</th><th>Ação</th></tr></thead><tbody id="note-history-rows"></tbody></table></div>
+  <button id="note-history-more" type="button" hidden>Ver mais notas</button>
+</dialog>
+<dialog id="manual-note-dialog" aria-labelledby="manual-note-title">
+  <form id="manual-note-form">
+    <div class="row"><h2 id="manual-note-title">Digitar nota</h2><button type="button" class="icon" data-close="manual-note-dialog" aria-label="Fechar">×</button></div>
+    <div class="purchase-row">
+      <label>Conta <select name="account_id" required></select></label>
+      <label>Número da nota <input name="number" maxlength="40" required></label>
+      <label>Data do pregão <input type="date" name="trading_day" required></label>
+      <label>Data de liquidação <input type="date" name="settlement_day"></label>
+      <label>Emolumentos (R$) <input name="fees_cents" inputmode="decimal"></label>
+      <label>Outros custos (R$) <input name="expenses_cents" inputmode="decimal"></label>
+      <label>IRRF cobrado (R$) <input name="withholding_cents" inputmode="decimal"></label>
+      <label>Líquido da nota (R$) <input name="net_cents" inputmode="decimal"></label>
+    </div>
+    <fieldset id="manual-note-operations">
+      <legend>Operações à vista</legend>
+      <div id="manual-note-lines"></div>
+      <button type="button" id="manual-note-add">Adicionar operação</button>
+      <p class="panel-note">Informe o líquido antes do IRRF. O IRRF será lançado separadamente ao liquidar.</p>
+    </fieldset>
+    <div id="manual-irrf-search" hidden>
+      <button type="button" id="manual-irrf-find">Buscar débito</button>
+      <fieldset id="manual-irrf-matches" hidden>
+        <legend>Débito já registrado</legend>
+        <div id="manual-irrf-results"></div>
+        <p class="panel-note">Confira o débito antes de vincular. A liquidação e o saldo do Extrato serão preservados.</p>
+      </fieldset>
+    </div>
+    <section id="manual-note-day-trade" hidden aria-labelledby="manual-day-trade-title">
+      <h3 id="manual-day-trade-title">Conferência de day trade</h3>
+      <ul id="manual-note-day-trade-rows"></ul>
+    </section>
+    <p role="status" id="manual-note-status"></p>
+    <div class="actions"><button class="primary">Conferir e salvar</button><button type="button" id="manual-note-confirm" hidden>Confirmar nota</button></div>
+  </form>
+</dialog>
+<dialog id="manual-missing-dialog" aria-labelledby="manual-missing-title">
+  <form method="dialog">
+    <h2 id="manual-missing-title">Conferir nota manual</h2>
+    <dl id="manual-missing-totals" class="note-detail-fields"></dl>
+    <fieldset>
+      <legend>Dados em aberto</legend>
+      <p id="manual-missing-fields"></p>
+      <label class="check"><input id="manual-missing-confirm" type="checkbox">Confirmo que quero salvar com esses dados em aberto.</label>
+    </fieldset>
+    <div class="actions"><button value="back" data-confirm-back>Voltar à conferência</button><button class="primary" value="confirm" disabled>Confirmar nota</button></div>
+  </form>
+</dialog>
+<dialog id="manual-note-resume-dialog" aria-labelledby="manual-note-resume-title">
+  <form id="manual-note-resume-form">
+    <div class="row"><h2 id="manual-note-resume-title">Abrir rascunho</h2><button type="button" class="icon" data-close="manual-note-resume-dialog" aria-label="Fechar">×</button></div>
+    <label>Código do rascunho <input name="code" type="number" min="1" required></label>
+    <p role="status"></p><button class="primary">Abrir</button>
+  </form>
+</dialog>
+<dialog id="manual-note-daytrade-dialog" class="portfolio-report" aria-labelledby="manual-note-daytrade-title">
+  <form id="manual-note-daytrade-form">
+    <div class="row"><h2 id="manual-note-daytrade-title">Day trade entre notas</h2><button type="button" class="icon" data-close="manual-note-daytrade-dialog" aria-label="Fechar conferência">×</button></div>
+    <label>Outra nota do mesmo pregão <select name="other" required></select></label>
+    <ul id="manual-note-daytrade-changes"></ul>
+    <p role="status" id="manual-note-daytrade-message"></p>
+    <div class="actions"><button class="primary">Conferir distribuição</button></div>
+  </form>
+</dialog>
+<dialog id="note-detail" class="portfolio-report" aria-labelledby="note-detail-title">
+  <div class="note-detail-heading">
+    <h2 id="note-detail-title"></h2>
+    <details id="note-correction-actions" hidden><summary>Mais ações</summary>
+      <div class="note-detail-menu">
+        <button id="manual-note-daytrade-open" type="button">Day trade entre notas</button>
+        <button id="note-edit-open" type="button" hidden>Editar nota</button>
+        <button id="manual-note-edit" type="button">Editar liquidação e IRRF</button>
+        <button id="note-attachment-open" type="button" hidden>Anexar PDF</button>
+        <button id="note-reverse-open" type="button">Estornar nota</button>
+        <button id="note-delete-open" type="button">Excluir nota</button>
+      </div>
+    </details>
+  </div>
+  <p id="note-correction-state" role="status" hidden></p>
+  <p id="note-attachment-result" role="status" hidden></p>
+  <dl id="note-detail-context" class="note-detail-fields"></dl>
+  <p id="note-manual-missing" class="panel-note" hidden></p>
+  <p id="note-manual-irrf-linked" class="panel-note" hidden>IRRF vinculado a débito já registrado no Extrato.</p>
+  <div id="note-detail-groups"></div>
+  <form method="dialog" class="actions"><button id="note-settle-open" type="button">Liquidação da nota</button><button class="primary">Fechar</button></form>
+</dialog>
+<dialog id="note-attachment-dialog" aria-labelledby="note-attachment-title">
+  <form id="note-attachment-form">
+    <div class="row"><h2 id="note-attachment-title">Anexar PDF</h2><button type="button" class="icon close-dialog" aria-label="Fechar">×</button></div>
+    <p id="note-attachment-context"></p>
+    <label>PDF da nota <input type="file" name="file" accept=".pdf,application/pdf" required></label>
+    <p id="note-attachment-hint" role="status"></p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary" disabled>Anexar PDF</button></div>
+  </form>
+</dialog>
+<dialog id="note-correction-dialog" aria-labelledby="note-correction-title">
+  <h2 id="note-correction-title"></h2>
+  <p id="note-correction-description"></p>
+  <ul id="note-correction-entries"></ul>
+  <form id="note-correction-form">
+    <label>Motivo <input name="reason" minlength="3" maxlength="200" required></label>
+    <p id="note-correction-linked" hidden><label><input type="checkbox" name="includeLinked"> Incluir lançamento que já existia no Extrato</label></p>
+    <p id="note-correction-reconciled" hidden><label><input type="checkbox" name="reconciled"> Confirmar desfazimento da conciliação</label></p>
+    <p id="note-correction-status" role="status"></p>
+    <div class="actions">
+      <button type="button" id="note-correction-back">Cancelar</button>
+      <button type="submit" class="primary" id="note-correction-submit" disabled>Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="note-settle" class="portfolio-report" aria-labelledby="note-settle-title">
+  <div class="row statement-header"><h2 id="note-settle-title">Liquidação da nota</h2><button class="icon" data-close="note-settle" aria-label="Fechar liquidação">×</button></div>
+  <h3 id="note-settle-name"></h3><label>Conta de liquidação <select id="note-settle-account"></select></label>
+  <dl class="note-settle-summary"><dt>Pregão</dt><dd id="note-settle-trade"></dd><dt>Liquidação</dt><dd id="note-settle-day"></dd><dt>Líquido da nota</dt><dd id="note-settle-net"></dd></dl>
+  <fieldset id="note-settle-options" hidden><legend>Lançamento encontrado no extrato</legend><div id="note-settle-matches"></div><button id="note-settle-more" type="button" hidden>Ver mais lançamentos</button></fieldset>
+  <p id="note-settle-status" role="status"></p><div class="actions"><button id="note-settle-save" class="primary" type="button" disabled>Confirmar liquidação</button></div>
+</dialog>
+<dialog id="portfolio-balance" class="portfolio-report" aria-labelledby="portfolio-balance-title">
+  <div class="row statement-header"><h2 id="portfolio-balance-title">Balanço patrimonial</h2><button class="icon" data-close="portfolio-balance" aria-label="Fechar balanço">×</button></div>
+  <label>Mês <input type="month" id="portfolio-balance-month" required></label><p id="portfolio-balance-cutoff"></p>
+  <table><thead><tr><th>Composição</th><th>Valor</th></tr></thead><tbody id="portfolio-balance-items"></tbody>
+  <tfoot><tr><th>Patrimônio líquido</th><td id="portfolio-balance-net"></td></tr></tfoot></table>
+  <p id="portfolio-balance-status" role="status"></p>
+</dialog>
+<dialog id="portfolio-valuation" aria-labelledby="portfolio-valuation-title" class="portfolio-report">
+  <div class="row statement-header"><h2 id="portfolio-valuation-title">Evolução dos investimentos</h2><button class="icon" type="button" data-close="portfolio-valuation" aria-label="Fechar evolução dos investimentos">×</button></div>
+  <div class="portfolio-valuation-filters">
+    <label>Carteira <select id="portfolio-valuation-account"><option value="">Todas as carteiras</option></select></label>
+    <label>Ativo <select id="portfolio-valuation-asset"><option value="">Todos os ativos</option></select></label>
+    <label>Mês inicial <select id="portfolio-valuation-start"></select></label>
+    <label>Mês final <select id="portfolio-valuation-end"></select></label>
+  </div>
+  <p class="panel-note">O gráfico usa as posições e as últimas cotações até cada fechamento.</p>
+  <p id="portfolio-valuation-status" role="status"></p>
+  <ol id="portfolio-valuation-chart" aria-label="Valor das posições por mês"></ol>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Mês</th><th scope="col">Valor das posições</th><th scope="col">Cotações usadas</th></tr></thead>
+    <tbody id="portfolio-valuation-rows"></tbody></table></div>
+</dialog>
+<dialog id="portfolio-note" aria-labelledby="portfolio-note-title" class="portfolio-report">
+  <div class="row statement-header"><h2 id="portfolio-note-title">Importar notas de corretagem</h2><button class="icon" type="button" data-close="portfolio-note" aria-label="Fechar conferência da nota">×</button></div>
+  <form id="portfolio-note-form">
+    <div class="split">
+      <label>Conta de investimento <select name="account_id" required><option value="">Selecione a conta</option></select></label>
+      <label id="note-upload-target">Selecione ou arraste os PDFs <input name="document" type="file" accept=".pdf,application/pdf" multiple required></label>
+    </div>
+    <p><button id="portfolio-note-review" type="submit">Importar PDF</button> <button id="note-ai-assist" type="button" hidden>Tentar leitura com IA</button></p>
+  </form>
+  <section id="portfolio-note-preview" aria-labelledby="portfolio-note-operations" hidden>
+    <label id="note-ai-confirm-label" class="note-check" hidden><input id="note-ai-confirm" type="checkbox"> Conferi as linhas reunidas pela IA com o PDF original</label>
+    <div class="row portfolio-note-navigation">
+      <label id="portfolio-note-select-label" hidden>Nota no PDF <select id="portfolio-note-select"></select></label>
+      <div class="note-actions-block"><label class="note-check" id="note-attach-label" hidden><input id="note-attach-pdf" type="checkbox"> Anexar PDF ao lançamento</label><div class="actions"><button id="portfolio-note-skip" type="button" hidden>Pular nota</button><button class="primary" id="portfolio-note-confirm" type="button">Importar nota</button><button type="button" id="note-finish">Encerrar lote</button></div><p id="note-registered" role="status"></p><p id="note-action-status" role="status"></p></div>
+    </div>
+    <details id="note-trade-editor" hidden>
+      <summary>Editar quantidade e preço</summary>
+      <form id="note-trade-form">
+        <fieldset id="note-trade-fields">
+          <legend>Execuções da nota</legend>
+          <div id="note-trade-lines"></div>
+        </fieldset>
+        <dl class="note-trade-totals">
+          <div class="note-trade-futures" hidden><dt>Contratos a compensar</dt><dd id="note-trade-balance"></dd></div>
+          <div class="note-trade-futures" hidden><dt>Ajuste day trade</dt><dd id="note-trade-adjustment"></dd></div>
+          <div class="note-trade-futures" hidden><dt>Taxas</dt><dd id="note-trade-fees"></dd></div>
+          <div class="note-trade-futures" hidden><dt>IRRF projetado</dt><dd id="note-trade-irrf"></dd></div>
+          <div><dt>Líquido impresso</dt><dd id="note-trade-printed"></dd></div>
+          <div><dt>Líquido calculado</dt><dd id="note-trade-calculated"></dd></div>
+          <div><dt>Diferença</dt><dd id="note-trade-difference"></dd></div>
+        </dl>
+        <p id="note-trade-message" role="status"></p>
+        <div class="actions"><button type="submit" class="primary">Conferir alterações</button></div>
+      </form>
+    </details>
+    <div class="portfolio-note-layout">
+      <aside class="portfolio-note-summary" aria-labelledby="portfolio-note-operations">
+        <h3 id="portfolio-note-operations"></h3>
+        <dl id="portfolio-note-facts"></dl>
+        <dl id="portfolio-note-totals"></dl>
+        <div id="note-difference" role="status" tabindex="-1"></div>
+        <div id="note-day-trade-split" hidden>
+          <div id="note-day-trade-lines"></div>
+          <label class="note-check"><input type="checkbox" id="note-confirm-split"> Confirmo a divisão em ordem de execução</label>
+        </div>
+        <details id="note-cost-details"><summary>Taxas e despesas</summary><dl id="note-fees"></dl>
+          <label id="note-extra-label">Outras despesas conferidas (R$) <input id="note-extra" type="text" inputmode="decimal"></label></details>
+        <label>Distribuir outros custos <select id="note-rate"><option value="orders">Por ordem de compra ou venda</option><option value="value">Proporcional ao valor bruto</option></select></label>
+        <label class="check"><input type="checkbox" id="note-remember"> Lembrar rateio</label>
+        <label id="note-ir-label">Descontar IRRF do líquido? <select id="note-ir"><option value="">Escolha</option><option value="yes">Sim</option><option value="no">Não</option></select></label>
+      </aside>
+      <div id="portfolio-note-groups" aria-label="Operações por ativo"></div>
+    </div>
+  </section>
+  <p id="portfolio-note-status" role="status"></p><section id="note-receipt" aria-live="polite" hidden></section>
+</dialog>
+<dialog id="note-ticker-dialog" aria-labelledby="note-ticker-title">
+  <form id="note-ticker-form">
+    <div class="row"><h2 id="note-ticker-title">Conferir ticker da nota</h2><button type="button" aria-label="Fechar" class="icon close-dialog">×</button></div>
+    <p id="note-ticker-source"></p>
+    <div class="actions">
+      <label>Buscar por ticker ou emissor <input name="query" type="search" maxlength="80" minlength="2" required></label>
+      <button class="primary">Buscar</button>
+    </div>
+    <div id="note-ticker-results"></div>
+    <p id="note-ticker-message" role="status"></p>
+  </form>
+</dialog>
+<dialog id="note-password-dialog" aria-labelledby="note-password-title">
+    <form id="note-password-form" method="dialog">
+      <h2 id="note-password-title">Senha do PDF</h2>
+      <p id="note-password-filename"></p>
+      <label>Senha <input id="note-password" type="password" maxlength="256" autocomplete="off" autofocus></label>
+      <p id="note-password-status" role="status"></p>
+      <div class="actions"><button type="submit" value="skip" formnovalidate>Pular arquivo</button><button type="submit" class="primary" value="read">Abrir PDF</button></div>
+    </form>
+  </dialog>
+<dialog id="portfolio-wizard" aria-labelledby="portfolio-step"><h2 id="portfolio-step">Operação em conta</h2><label id="portfolio-label">Conta</label><div class="account-select"><span class="account-select-mark" aria-hidden="true" hidden></span><select id="portfolio-option" aria-labelledby="portfolio-label"></select></div><div class="actions"><button id="portfolio-back" type="button" data-confirm-back>Voltar</button><button id="portfolio-next" class="primary" type="button">Continuar</button></div></dialog>
+<dialog id="investment-access-dialog" aria-labelledby="investment-access-title"><div class="row statement-header"><h2 id="investment-access-title">Acesso a investimentos</h2><button type="button" id="investment-access-close" aria-label="Fechar">×</button></div><label>Usuário ou e-mail confirmado <input id="investment-access-user" autocomplete="off" maxlength="254"></label><button type="button" id="investment-access-find">Consultar usuário</button><p id="investment-access-result" role="status"></p><div class="actions"><button type="button" id="investment-access-allow" hidden>Liberar investimentos</button><button type="button" id="investment-access-deny" hidden>Retirar acesso</button></div></dialog>
+<dialog id="invest-dialog" aria-labelledby="invest-title"><div class="row statement-header"><h2 id="invest-title">Investimentos</h2><button type="button" aria-label="Fechar investimentos" id="invest-close">×</button></div>
+<label>Operação<select id="invest-action"></select></label><form id="invest-form"><div id="invest-fields"></div><div class="investment-form-actions"><button type="button" id="investment-cancel-application" hidden>Cancelar</button><button class="primary">Salvar</button></div></form>
+<p id="invest-result" role="status"></p><div id="invest-history"></div></dialog>
+<dialog id="login-approval-dialog" aria-labelledby="login-approval-title"><form method="dialog"><h2 id="login-approval-title">Permitir outro acesso?</h2><p>Outro navegador tentou entrar na sua conta. Se foi você, permita o acesso.</p><div class="actions"><button value="deny" autofocus>Bloquear</button><button value="allow">Permitir</button></div></form></dialog></body>
+</html>
+

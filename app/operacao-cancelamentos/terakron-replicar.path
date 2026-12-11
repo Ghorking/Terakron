@@ -1,0 +1,5 @@
+[Path]
+PathChanged=/var/lib/terakron-encerramentos/publica/confirmados
+Unit=terakron-replicar.service
+[Install]
+WantedBy=multi-user.target

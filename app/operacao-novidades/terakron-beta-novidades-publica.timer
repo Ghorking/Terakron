@@ -1,0 +1,10 @@
+[Unit]
+Description=Boletim TeraKron às quartas e domingos às 18h de São Paulo
+
+[Timer]
+OnCalendar=Wed,Sun *-*-* 18:00:00 America/Sao_Paulo
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

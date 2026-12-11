@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "TeraKron",
+  "short_name": "TeraKron",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14473a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/icone-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icone-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

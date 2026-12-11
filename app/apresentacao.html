@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terakron | Controle financeiro pessoal</title>
+  <meta name="description" content="Terakron é um aplicativo de controle financeiro pessoal em desenvolvimento para organizar contas, despesas, receitas, orçamento e cartões de crédito.">
+  <meta name="keywords" content="Terakron, controle financeiro pessoal, finanças pessoais, orçamento mensal, despesas e receitas, cartões de crédito">
+  <link rel="canonical" href="https://terakron.com.br/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Terakron">
+  <meta property="og:title" content="Terakron | Controle financeiro pessoal">
+  <meta property="og:description" content="Conheça o Terakron, um aplicativo de finanças pessoais em desenvolvimento com cadastro aberto e confirmação de e-mail.">
+  <meta property="og:url" content="https://terakron.com.br/">
+  <style>
+    :root { color-scheme: light; font: 100%/1.5 system-ui, sans-serif; color: #152e29; background: #f1f5f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { display: flex; align-items: center; gap: .8rem; padding: .8rem max(1rem, calc((100vw - 1200px) / 2)); background: #153c33; color: white; }
+    header strong { font-size: 1.24rem; }
+    .tag { padding: .2rem .6rem; border: 1px solid #90b3a7; border-radius: 1rem; font-size: .78rem; }
+    main { padding: 1rem; }
+    .welcome { max-width: 34rem; margin: clamp(2rem, 8vh, 6rem) auto 1rem; padding: clamp(1.2rem, 5vw, 2.5rem); border: 1px solid #ccd9d2; border-radius: .85rem; background: white; }
+    .eyebrow { color: #336258; font-size: .78rem; font-weight: 750; letter-spacing: .08em; }
+    h1, h2, p { margin: 0 0 .7rem; }
+    h1 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.2; }
+    h2 { font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.15rem; }
+    .actions button { padding: .5rem .65rem; border: 1px solid #8ea99e; border-radius: .45rem; background: #f1f5f2; color: #152e29; font: inherit; font-weight: 680; cursor: pointer; }
+    .actions .primary { border-color: #195848; background: #195848; color: white; }
+    .actions button:focus-visible { outline: 3px solid #1a77a4; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header><strong>Terakron</strong><span class="tag">Beta de testes</span></header>
+  <main>
+    <section class="welcome" id="inicio" aria-labelledby="titulo">
+      <p class="eyebrow">BETA EM DESENVOLVIMENTO</p>
+      <h1 id="titulo" tabindex="-1">Bem-vindo ao Terakron</h1>
+      <p>O Terakron é um aplicativo de controle financeiro pessoal para organizar contas, receitas, despesas e transferências. A proposta é reunir no extrato o que já aconteceu e o que está previsto, para você acompanhar o saldo e planejar os próximos meses.</p>
+      <h2>Crie sua conta</h2>
+      <p>Escolha um apelido e informe seu e-mail. Você receberá um código de confirmação para criar sua senha. Depois, o acesso pode ser feito com o usuário ou e-mail confirmado e a senha escolhida.</p>
+      <h2>Seu cadastro</h2>
+      <p>Confirme seu e-mail com o código recebido. Se já tem uma conta, seus dados continuam disponíveis: complete o endereço em Meu cadastro. Não compartilhe sua senha ou seus códigos.</p>
+      <div class="actions">
+        <button class="primary" type="button" data-next="convite">Criar conta</button>
+        <button type="button" data-next="convite">Concordo</button>
+        <button type="button" data-next="discordo">Discordo</button>
+      </div>
+    </section>
+    <section class="welcome" id="convite" aria-labelledby="titulo-convite" hidden>
+      <p class="eyebrow">CADASTRO</p>
+      <h1 id="titulo-convite" tabindex="-1">Confirme seu e-mail</h1>
+      <p>Na tela de entrada, selecione Cadastre-se. Informe o código recebido por e-mail e defina sua senha. <a href="/">Abrir a tela de entrada</a></p>
+      <div class="actions"><button type="button" data-next="inicio">Voltar</button></div>
+    </section>
+    <section class="welcome" id="discordo" aria-labelledby="titulo-despedida" hidden>
+      <h1 id="titulo-despedida" tabindex="-1">Obrigado pela visita!</h1>
+      <p>Você pode voltar a qualquer momento para conhecer as novidades do Terakron.</p>
+      <div class="actions"><button type="button" data-next="inicio">Voltar</button></div>
+    </section>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll('button[data-next]')) {
+      button.addEventListener('click', () => {
+        button.closest('.welcome').hidden = true;
+        const next = document.getElementById(button.dataset.next);
+        next.hidden = false;
+        next.querySelector('h1').focus();
+      });
+    }
+  </script>
+</body>
+</html>

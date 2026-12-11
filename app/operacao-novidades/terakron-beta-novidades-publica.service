@@ -1,0 +1,19 @@
+[Unit]
+Description=Enviar boletim semanal do TeraKron
+After=terakron-beta-publica.service
+
+[Service]
+Type=oneshot
+User=terakron-beta-publica
+SupplementaryGroups=terakron
+NoNewPrivileges=yes
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/var/lib/terakron-beta-publica/workspaces
+ReadWritePaths=/var/lib/terakron-beta-publica
+LoadCredential=beta-publica.keys:/etc/terakron/beta-publica.keys
+LoadCredentialEncrypted=terakron-smtp.json:/etc/terakron-mail/producao-smtp.cred
+Environment=STATE_DIRECTORY=/var/lib/terakron-beta-publica
+TimeoutStartSec=1800
+ExecStart=/bin/sh -ec 'dir="$$(systemctl show -p WorkingDirectory --value terakron-beta-publica.service)"; exec /opt/terakron/venv/bin/python -I -B "$$dir/enviar_novidades_producao.py" --scheduled --send --all'
