@@ -73,7 +73,7 @@ const investmentManagementPage=byId('invest-dialog');
 Object.defineProperty(investmentManagementPage,'open',{get(){return !this.hidden}});
 // 1.0089 r10: lançamentos (aplicação, venda/resgate, provento e evento) abrem em pop-up sobre a página;
 // o cadastro geral continua como página. window.terakronInvestPopup é marcado por manage() em beta.js.
-let investPopup=false;
+let investPopup=false,investPopupDirty=false;
 investmentManagementPage.showModal=()=>{
   if(window.terakronInvestPopup){
     window.terakronInvestPopup=false;
@@ -81,7 +81,8 @@ investmentManagementPage.showModal=()=>{
     investPopup=true;investmentManagementPage.hidden=false;investmentManagementPage.classList.add('invest-popup');
     // a página de cadastros é uma seção (não um <dialog>): o pop-up é sobreposto com fundo e Esc para fechar.
     let shade=document.querySelector('.invest-popup-backdrop');
-    if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>investmentManagementPage.close();document.body.append(shade);}
+    if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>closeInvestPopupByUser();document.body.append(shade);}
+    investPopupDirty=false;
     shade.hidden=false;document.body.classList.add('invest-popup-open');
     investmentManagementPage.setAttribute('role','dialog');investmentManagementPage.setAttribute('aria-modal','true');
     requestAnimationFrame(()=>investmentManagementPage.querySelector('select:not([disabled]),input:not([disabled]):not([type=hidden])')?.focus());
@@ -91,6 +92,8 @@ investmentManagementPage.showModal=()=>{
 };
 investmentManagementPage.close=()=>{
   if(investPopup){
+    if(investPopupDirty&&!confirm('Fechar e descartar o que foi digitado neste lançamento?'))return;
+    investPopupDirty=false;
     investPopup=false;investmentManagementPage.classList.remove('invest-popup');
     investmentManagementPage.hidden=true;investmentManagementPage.removeAttribute('role');investmentManagementPage.removeAttribute('aria-modal');
     const shade=document.querySelector('.invest-popup-backdrop');if(shade)shade.hidden=true;document.body.classList.remove('invest-popup-open');
@@ -99,9 +102,18 @@ investmentManagementPage.close=()=>{
   }
   if(noteView==='invest-dialog')leaveNotePage();
 };
-document.addEventListener('keydown',event=>{if(investPopup&&event.key==='Escape'){event.preventDefault();investmentManagementPage.close();}});
+// 1.0089 r11 (P_LOTE15_04): fechar pelo ×, Esc ou fundo com dados digitados pede confirmação; o rascunho fica se a pessoa desistir.
+investmentManagementPage.addEventListener('input',event=>{if(investPopup&&event.isTrusted)investPopupDirty=true;});
+function closeInvestPopupByUser(){investmentManagementPage.close();}
+document.addEventListener('keydown',event=>{
+  if(!investPopup)return;
+  if(event.key==='Escape'){event.preventDefault();closeInvestPopupByUser();}
+  // P_LOTE15_15: Ctrl+Enter confere e salva o lançamento aberto no pop-up.
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();investmentManagementPage.querySelector('form .primary:not([disabled])')?.click();}
+});
+investmentManagementPage.addEventListener('submit',()=>{investPopupDirty=false;},true);
 investmentManagementPage.addEventListener('click',event=>{
-  if(investPopup&&event.target.closest('[data-note-back]')){event.preventDefault();event.stopImmediatePropagation();investmentManagementPage.close();}
+  if(investPopup&&event.target.closest('[data-note-back]')){event.preventDefault();event.stopImmediatePropagation();closeInvestPopupByUser();}
 },true);
 document.addEventListener('click',event=>{
   if(noteView && event.target.closest('.note-page-navigation :is(.invest-home-nav, .investment-area-tabs) button'))leaveNotePage();

@@ -84,6 +84,18 @@ def balances(db, account, asset, day, end):
     return held, max(Decimal(0),available)
 
 
+def available_position(db, data):
+    """1.0089 r11: quantidade em carteira e disponível para venda/resgate (sem gravar nada)."""
+    account=number(data['account'],'a conta da posição','account')
+    asset=number(data['asset'],'o ativo','asset')
+    day=application_day(data['day'])
+    if not table_exists(db,'investment_assets'):
+        return {'held':'0','available':'0'}
+    held,available=balances(db,account,asset,day.isoformat(),today_in_sao_paulo().isoformat())
+    plain=lambda d:format(d.normalize(),'f') if d else '0'
+    return {'held':plain(held),'available':plain(available)}
+
+
 def payout_condition(db, movement, legacy_asset=None):
     if not table_exists(db,'investment_payout_links'):
         return ''
@@ -198,7 +210,8 @@ def plan(db, data):
     if quantity>available:
         if quantity<=held:
             raise FinanceValidationError('Essa quantidade deixaria uma operação posterior sem posição suficiente.',field='quantity')
-        raise FinanceValidationError('A quantidade supera a posição na conta e na data escolhidas.',field='quantity')
+        shown=format(available.normalize(),'f').replace('.',',') if available else '0'
+        raise FinanceValidationError(f'A quantidade supera a posição disponível na conta e na data escolhidas ({shown}).',field='quantity')
     future=settlement>today
     matches=credit_matches(db,cash,settlement.isoformat(),cents,future)
     if not matches and occupied_credit(db,cash,settlement.isoformat(),cents):

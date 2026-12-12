@@ -139,6 +139,9 @@ class BetaWrites:
         'investment-disposal-preview': {'operation','account','asset','cash_account','day','settlement_day','quantity','proceeds','receipt'},
         'investment-disposal': {'operation','account','asset','cash_account','day','settlement_day','quantity','proceeds','receipt',
                                 'request_key','cash_choice','settlement_revision'},
+        'investment-disposal-available': {'account','asset','day'},
+        'event-attachment': {'request_key','event_kind','event_id','attachment'},  # 1.0089 r11 (P_LOTE15_12)
+        'asset-nickname': {'request_key','asset','nickname'},  # 1.0089 r11 (P_LOTE15_11)  # 1.0089 r11 (P_LOTE15_06/07)
         'investment-payout-preview': {'payout_type','asset','cash_account','day','settlement_day','proceeds','receipt'},
         'investment-income-forecast': {'request_key'},
         'investment-private-payment': {'asset','cash_account','kind','settlement_day','proceeds','request_key'},
@@ -320,6 +323,12 @@ class BetaWrites:
             self.finance.require_write_access(token,workspace)
             with self.finance.connection(token,workspace) as db:
                 return plan(db,data)
+        if action=='investment-disposal-available':
+            # 1.0089 r11: posição disponível na conta e na data, para o atalho Tudo e a dica da quantidade.
+            from investment_disposals import available_position
+            self.finance.require_write_access(token,workspace)
+            with self.finance.connection(token,workspace) as db:
+                return available_position(db,data)
         if action=='investment-payout-preview':
             from investment_payouts import plan
             self.finance.require_write_access(token,workspace)
@@ -527,7 +536,7 @@ class BetaWrites:
 
         prepared_attachments, removed_attachments = (), ()
         investment_receipt = action=='investment-fund-position' and 'attachment' in data
-        event_receipt = action=='event-add' and data.get('attachment') is not None  # 1.0089 r7
+        event_receipt = action in ('event-add','event-attachment') and data.get('attachment') is not None  # 1.0089 r7/r11
         operation_receipt = action in ('investment-disposal','investment-payout') and data.get('attachment') is not None  # 1.0089 r9
         if investment_receipt and (not isinstance(data.get('asset_terms'),dict) or data['asset_terms'].get('kind')!='other'):
             raise FinanceValidationError('O comprovante precisa de uma compra de outros ativos vinculada ao Extrato.')
@@ -561,7 +570,19 @@ class BetaWrites:
             def confirm_balance(before, after):
                 self._confirm_balance(token, workspace, action, data, before, after, confirmation)
 
-            if action in investment_records.FIELDS:
+            if action == 'asset-nickname':
+                import investment_nicknames
+                asset_id = data['asset']
+                if not (isinstance(asset_id,str) and asset_id.isdigit()) or not db.execute('SELECT 1 FROM investment_assets WHERE id=?',(int(asset_id),)).fetchone():
+                    raise FinanceValidationError('Selecione um ativo cadastrado.',field='asset')
+                if not isinstance(data['nickname'],str):
+                    raise FinanceValidationError('Apelido inválido.',field='nickname')
+                investment_nicknames.store(db,int(asset_id),data['nickname'])
+                result = {'saved':True}
+            elif action == 'event-attachment':
+                from investment_event_receipts import replace as replace_event_receipt
+                result = {'saved':True,'attachment_id':replace_event_receipt(db,data['event_kind'],data['event_id'],prepared_attachments[0])}
+            elif action in investment_records.FIELDS:
                 result = investment_records.save(db,action,data,context.user_id)
                 if action=='event-add':
                     event_ref=result.pop('event_ref',None)
@@ -997,7 +1018,7 @@ class BetaWrites:
                     or not all(isinstance(value,str) and re.fullmatch(r'[0-9a-f]{32}',value) for value in removed)
                     or len(set(removed))!=len(removed) or not (files or removed)):
                 raise FinanceValidationError('Confira a seleção de comprovantes.')
-        elif action in ('movement-with-attachment','investment-fund-position','event-add','investment-disposal','investment-payout'):
+        elif action in ('movement-with-attachment','investment-fund-position','event-add','event-attachment','investment-disposal','investment-payout'):
             files = [data['attachment']]
         else:
             files = [{name:data[name] for name in ('name','content')}]

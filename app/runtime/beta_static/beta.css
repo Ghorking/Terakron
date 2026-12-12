@@ -2260,3 +2260,19 @@ tr.position-account-row{background:#fafbfc}
 @media (max-width:600px){.investment-exit-layout,.investment-payout-layout{grid-template-columns:minmax(0,1fr)}
 .investment-exit-layout>label,.investment-payout-layout>label{grid-column:1/-1}}
 .investment-exit-layout>[data-field="receipt_file"]{order:13;grid-column:1/-1}.investment-payout-layout>[data-field="receipt_file"]{grid-column:1/-1}
+
+/* 1.0089 r11: Tudo, disponível e preço por unidade na venda/resgate. */
+.investment-quantity-all{align-self:flex-start;margin-top:4px;padding:2px 10px;min-height:0;font-size:.78rem;border-radius:999px;background:transparent;border:1px solid #b9c8d3;color:#245e87}
+.investment-quantity-all:disabled{opacity:.45}
+.investment-available-note,.investment-unit-note{display:block;color:#5b6b78;font-size:.76rem}
+
+/* 1.0089 r11: Tudo, disponível e preço por unidade na venda/resgate. */
+.investment-quantity-all{align-self:flex-start;margin-top:4px;padding:2px 10px;min-height:0;font-size:.78rem;border-radius:999px;background:transparent;border:1px solid #b9c8d3;color:#245e87}
+.investment-quantity-all:disabled{opacity:.45}
+.investment-available-note,.investment-unit-note{display:block;color:#5b6b78;font-size:.76rem}
+.investment-conversion-preview{grid-column:1/-1;margin:2px 0 6px;padding:6px 10px;border-left:3px solid #9fc1d6;background:#f4f8fb;color:#33495a;font-size:.82rem}
+.investment-nickname-batch p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}.investment-nickname-batch input[type=text]{min-width:180px;flex:1 1 180px}.investment-nickname-batch small{color:#5b6b78;flex-basis:100%;padding-left:22px}
+#invest-dialog .investment-exit-layout>label[data-field=quantity]{position:relative}
+#invest-dialog .investment-exit-layout .investment-quantity-all{position:absolute;right:0;top:-2px;margin:0}
+#invest-dialog .investment-exit-layout>label:is([data-field=gross],[data-field=quantity]){justify-content:flex-start}
+#invest-dialog .investment-exit-layout>label:is([data-field=gross],[data-field=quantity]){align-self:start}

@@ -6143,3 +6143,27 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 ### 1.0089 r10 — 12/12/2026 (homologação local 50941, ATIVA)
 - P_INV_POPUP_OPERACOES_01: aplicação (Novo investimento), venda/resgate, provento, transferência e evento corporativo abertos por ação agora aparecem em pop-up sobre a página (paginas.js: invest-dialog com classe invest-popup, fundo .invest-popup-backdrop, × e Esc fecham, foco no primeiro campo; no celular ocupa a tela). O título mantém o nome da operação. Cadastros continuam como página. Histórico de cadastros oculto dentro do pop-up. Conferido na 50990 em 1280 e 412 px.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 1bc19ededb49cc634e713abf83063826eb0d1b7657afed163b08fb992e132bd1; backup backups/homologacao-local-antes-10089-r10-20261212-150137261; retorno para r9.
+
+### Lote de 15 melhorias — pedido do titular em 12/12/2026 (1.0089 r11)
+Escolhidas pelo agente a partir do uso real (investimentos, Extrato, proventos), registradas antes de implementar:
+- P_LOTE15_01 (P4): Extrato: busca também pela descrição completa quando a linha mostra o apelido.
+- P_LOTE15_02 (P6): Extrato: dica (title) com a descrição completa nas linhas que mostram apelido.
+- P_LOTE15_03 (P6): Histórico do ativo: dica com o nome completo quando aparece o apelido.
+- P_LOTE15_04 (P3): Pop-up de lançamento: ao fechar (×/Esc/fundo) com dados digitados, pedir confirmação para não perder o rascunho.
+- P_LOTE15_05 (P4): Pop-up: Registrar provento aberto pela página Proventos também em pop-up.
+- P_LOTE15_06 (P4): Resgate/venda: atalho Tudo que preenche a quantidade com a posição disponível na data.
+- P_LOTE15_07 (P4): Resgate/venda: mostrar a posição disponível na data junto da quantidade antes de conferir.
+- P_LOTE15_08 (P4): Provento: lembrar a última conta de crédito usada para o ativo.
+- P_LOTE15_09 (P5): Venda/resgate: mostrar o preço por unidade (líquido ÷ quantidade) como dica.
+- P_LOTE15_10 (P6): Cadastros > Ativos: mostrar o apelido com o nome completo abaixo.
+- P_LOTE15_11 (P4): Apelidos: botão para sugerir apelidos em lote para nomes longos sem apelido (com revisão antes de salvar).
+- P_LOTE15_12 (P4): Eventos: anexar ou trocar o comprovante de um evento já registrado.
+- P_LOTE15_13 (P5): Histórico do ativo: 📎 nas linhas de venda/resgate/provento com comprovante.
+- P_LOTE15_14 (P4): Conversão: prévia do resultado (quantidades antes e depois) antes de salvar.
+- P_LOTE15_15 (P4): Pop-up: Ctrl+Enter salva e o foco volta ao primeiro campo com erro.
+
+### 1.0089 r11 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 15 melhorias
+- Entregues P_LOTE15_01 a 15: busca por apelido encontra o nome completo (movement_search); dica com a descrição completa no Extrato; nome completo no ativo (já desde r6); confirmação ao fechar pop-up com dados digitados; provento em pop-up (coberto pela r10); Tudo e Disponível na data na venda/resgate (ação investment-disposal-available); erro de quantidade mostra o disponível; conta de crédito do provento lembrada por ativo (localStorage); líquido por unidade; apelido — nome completo em Ativos e no seletor; Sugestões de apelido em lote (ação asset-nickname); Anexar/Trocar 📎 em evento já registrado (ação event-attachment); 📎 nas linhas de venda/resgate/provento do histórico do ativo; prévia da Conversão; Ctrl+Enter salva no pop-up.
+- Testes: qa_investimentos_10089_r2.py seção 8; tela conferida na 50990 (fictícia). Ajuda: venda-tudo-disponivel, popup-lancamentos-investimento, apelidos-em-lote, anexo-evento atualizado.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 5afeb64e954ae99b2478955cd881711822fff3d3243d7423d5cc9e655d1615cf; backup backups/homologacao-local-antes-10089-r11-20261212-153514671; retorno para r10.
+- Limitações: a sugestão em lote não foi vista na tela (a base fictícia não tem nomes longos; coberta pelo teste automático); a prévia da Conversão mostra 'ativo de origem' quando o ativo não está selecionado.

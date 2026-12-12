@@ -30,7 +30,15 @@ class MovementSearch:
         clauses=['m.deleted=0'];params=[]
         needle=one('q')
         if len(needle)>160:raise ValueError('Busca: máximo de 160 caracteres.')
-        if needle:clauses.append('instr(search_text(m.description),?)>0');params.append(self.filter_text(needle))
+        if needle:
+            # 1.0089 r11 (P_LOTE15_01): a busca pelo apelido do ativo também encontra os lançamentos com o nome completo.
+            with self.accounts.connect() as probe:
+                nicknames=bool(probe.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_asset_nicknames'").fetchone())
+            if nicknames:
+                clauses.append('''instr(search_text(m.description),?)>0 OR EXISTS (SELECT 1 FROM investment_asset_nicknames n
+                    JOIN investment_assets a ON a.id=n.asset WHERE instr(search_text(n.nickname),?)>0
+                    AND instr(search_text(m.description),search_text(a.name))>0)''');params+=[self.filter_text(needle)]*2
+            else:clauses.append('instr(search_text(m.description),?)>0');params.append(self.filter_text(needle))
         columns=movement_column_filters(one,self.filter_text)
         category_label="COALESCE(parent.name || ' / ','') || COALESCE(c.name,'Sem categoria')"
         state_label="CASE WHEN e.state=3 THEN 'Conciliado' ELSE 'Confirmado · realizado' END"

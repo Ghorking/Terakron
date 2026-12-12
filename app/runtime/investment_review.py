@@ -303,6 +303,8 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
             for row in operations:
                 index=bisect_right(days,row['day'])
                 row['balance_day']=float(closing[days[index-1]]) if index else 0.0
+        # 1.0089 r11 (P_LOTE15_13): 📎 também nas vendas/resgates e proventos com comprovante no lançamento.
+        _attach_entry_receipts(db,operations)
         operations.sort(key=lambda r:r['day'],reverse=True)
         from investment_nicknames import rename_rows  # 1.0089 r7: apelido no histórico
         rename_rows(db,operations)
@@ -341,3 +343,25 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
     registered=list_rows(db,first.isoformat(),month_end.isoformat(),account,by_payment=True)
     return dict(payouts=payouts,registered_payouts=registered,credits=candidates,enabled=enabled)
 
+
+def _attach_entry_receipts(db, operations):
+    """Preenche attachment_id das linhas com entry_id (comprovante comum do lançamento ou do previsto)."""
+    wanted=[int(r['entry_id']) for r in operations if r.get('entry_id') and not r.get('attachment_id') and str(r['entry_id']).isdigit()]
+    if not wanted:
+        return
+    found={}
+    names={n for (n,) in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('attachments','investment_purchase_receipts')")}
+    for start in range(0,len(wanted),400):
+        chunk=wanted[start:start+400];marks=','.join('?'*len(chunk))
+        if 'attachments' in names:
+            for entry,ident in db.execute(f"""SELECT e.id,(SELECT f.id FROM attachments f WHERE f.deleted=0 AND
+                    ((e.movement_id IS NOT NULL AND f.movement_id=e.movement_id) OR (e.transfer_id IS NOT NULL AND f.transfer_id=e.transfer_id))
+                    ORDER BY f.created_at LIMIT 1) FROM lifecycle_entries e WHERE e.id IN ({marks})""",chunk):
+                if ident:found[entry]=ident
+        if 'investment_purchase_receipts' in names:
+            for entry,ident in db.execute(f'SELECT entry_id,id FROM investment_purchase_receipts WHERE deleted=0 AND entry_id IN ({marks})',chunk):
+                found.setdefault(entry,ident)
+    for row in operations:
+        ident=found.get(int(row['entry_id'])) if row.get('entry_id') and str(row['entry_id']).isdigit() else None
+        if ident and not row.get('attachment_id'):
+            row['attachment_id']=ident

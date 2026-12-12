@@ -1111,6 +1111,8 @@ async function runMovementSearch(more = false, keepHeader = false) {
         });
         description.append(edit);
       }else description.textContent=item.description||'—';
+      // 1.0089 r11 (P_LOTE15_02): linha com apelido mostra a descrição gravada completa na dica.
+      if(item.full_description){description.title=item.full_description;description.dataset.fullDescription=item.full_description;}
       row.insertCell().textContent = item.account || '—';
       row.insertCell().textContent = item.category || '—';
       row.insertCell().textContent = item.state_label || 'Realizado';
@@ -9676,7 +9678,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const operation=payout?field('payout_type','Tipo de provento','select',payoutKinds):
      field('operation','Operação','select',[['sale','Venda'],['redeem','Resgate']]);
    const account=payout?null:field('account','Conta da posição','select',accountOptions);
-   const asset=field('asset','Ativo','select',data.assets.map(a=>[a.id,a.name+(a.active?'':' · Inativo')]));
+   // 1.0089 r11: na lista, o apelido vem antes do nome completo (mais fácil de achar).
+   const asset=field('asset','Ativo','select',data.assets.map(a=>[a.id,(a.nickname?a.nickname+' — ':'')+a.name+(a.active?'':' · Inativo')]));
    // r72: FII e Fiagro pagam rendimento; ao escolher um deles, sugere Rendimento no lugar de Dividendo (o usuário pode trocar).
    if(payout)asset.addEventListener('change',()=>{
      const chosen=data.assets.find(a=>String(a.id)===asset.value);
@@ -9686,6 +9689,16 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const day=field('day',payout?'Data do evento (opcional)':'Data da operação','date');
    const cash=field('cash_account','Conta do crédito','select',accountOptions);
    const settlement=field('settlement_day',payout?'Data do pagamento':'Data da liquidação','date');
+   // 1.0089 r11 (P_LOTE15_08): o provento lembra a última conta de crédito escolhida para o ativo (neste navegador e espaço).
+   if(payout){
+     const memoryKey=()=>'terakron.payout-cash.'+workspace+'.'+asset.value;
+     cash.addEventListener('change',event=>{if(event.isTrusted&&asset.value&&cash.value){try{localStorage.setItem(memoryKey(),cash.value);}catch{}}});
+     asset.addEventListener('change',()=>{
+       if(cash.value||!asset.value)return;
+       let saved='';try{saved=localStorage.getItem(memoryKey())||'';}catch{}
+       if(saved&&[...cash.options].some(o=>o.value===saved)){cash.value=saved;cash.dispatchEvent(new Event('change',{bubbles:true}));}
+     });
+   }
    const quantity=payout?null:field('quantity','Quantidade');
    // 1.0089 r2: venda/resgate com valor bruto, IRRF, IOF e outras despesas; o líquido é calculado (e pode ser editado).
    const costs=payout?null:{gross:field('gross','Valor bruto (R$)'),irrf:field('irrf','IRRF (R$)'),
@@ -9737,6 +9750,37 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      for(const node of [asset,day,operation])node.addEventListener('change',()=>{if(!quantityTyped)quoteNote.textContent='';autoQuantity();});
    }
    for(const node of [quantity].filter(Boolean)){node.inputMode='decimal';node.setAttribute('data-investment-decimal','');}
+   // 1.0089 r11 (P_LOTE15_06/07/09): posição disponível na data, atalho Tudo e preço por unidade.
+   if(quantity){
+     const qLabel=quantity.closest('label');
+     const all=make('button','Tudo');all.type='button';all.className='investment-quantity-all';all.disabled=true;
+     all.title='Preencher com toda a posição disponível na data';all.setAttribute('aria-label','Usar toda a posição disponível');
+     const availableNote=make('small','');availableNote.className='investment-available-note';availableNote.setAttribute('aria-live','polite');
+     const unitNote=make('small','');unitNote.className='investment-unit-note';
+     qLabel.append(all,availableNote,unitNote);
+     let availableValue='',availableRun=0;
+     const shownQty=value=>String(value).replace('.',',');
+     async function refreshAvailable(){
+       const run=++availableRun;availableValue='';all.disabled=true;availableNote.textContent='';
+       if(!account.value||!asset.value||!day.value)return;
+       try{
+         const r=await api('/api/workspaces/'+workspace+'/investment-disposal-available',{account:account.value,asset:asset.value,day:day.value});
+         if(run!==availableRun)return;
+         availableValue=r.available||'0';all.disabled=!(Number(availableValue)>0);
+         availableNote.textContent='Disponível na data: '+shownQty(availableValue)+(r.held&&r.held!==availableValue?' (em carteira: '+shownQty(r.held)+')':'');
+       }catch(error){if(run===availableRun)availableNote.textContent='';}
+     }
+     all.onclick=()=>{if(!availableValue)return;quantity.value=shownQty(availableValue);quantity.dispatchEvent(new Event('input',{bubbles:true}));quantity.dispatchEvent(new Event('change',{bubbles:true}));quantity.focus();};
+     for(const node of [account,asset,day])node.addEventListener('change',refreshAvailable);
+     const parseNum=text=>{const c=String(text).trim();if(!c)return NaN;return Number((/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(c)?c.replaceAll('.',''):c).replace(',','.'));};
+     const unitPrice=()=>{
+       const q=parseNum(quantity.value),v=parseNum(proceeds.value);
+       unitNote.textContent=q>0&&v>0?'Líquido por unidade: R$ '+(v/q).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:6}):'';
+     };
+     for(const node of [quantity,proceeds])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(unitPrice,0));
+     if(costs)for(const node of Object.values(costs))node.addEventListener('change',()=>setTimeout(unitPrice,0));
+     quantity.terakronRefreshAvailable=refreshAvailable;
+   }
    const hint=make('small','Informe o principal que está saindo da posição. Inclua rendimentos no valor líquido recebido.');
    if(quantity)quantity.closest('label').append(hint);hint.hidden=true;
    const cashPanel=make('section');cashPanel.className='fund-registration-settlement';cashPanel.hidden=true;
@@ -10270,6 +10314,21 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      fields.description.required=kind==='note';
    }
    type.onchange=sync;sync();
+   // 1.0089 r11 (P_LOTE15_14): prévia da Conversão antes de salvar (sai do ativo de origem, entra no recebido).
+   const conversionPreview=make('p');conversionPreview.className='investment-conversion-preview';conversionPreview.setAttribute('aria-live','polite');
+   ratioTo.closest('label').after(conversionPreview);
+   const readNumber=value=>{const c=String(value||'').trim();if(!c)return NaN;return Number(c.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));};
+   const shownNumber=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:8});
+   function previewConversion(){
+     conversionPreview.hidden=type.value!=='conversion';if(conversionPreview.hidden)return;
+     const from=readNumber(quantity.value),to=readNumber(ratioTo.value);
+     const origin=fields.asset.selectedOptions[0]?.value?fields.asset.selectedOptions[0].text:'ativo de origem';
+     const target=targetNew.value.trim()?targetNew.value.trim().toUpperCase()+' (novo)':targetAsset.selectedOptions[0]?.value?targetAsset.selectedOptions[0].text:'ativo recebido';
+     conversionPreview.textContent=from>0&&to>0?'Prévia: sai '+shownNumber(from)+' de '+origin+' e entra '+shownNumber(to)+' de '+target+
+       ' (1 para '+shownNumber(to/from)+'). O custo é levado na mesma proporção.':'Informe a quantidade convertida e a recebida para ver a prévia.';
+   }
+   for(const node of [quantity,ratioTo,targetNew,targetAsset,fields.asset,type])for(const kind of ['input','change'])node.addEventListener(kind,()=>setTimeout(previewConversion,0));
+   previewConversion();
  }
  function offerSubscriptionPayment(v,status){
    const number=value=>Number(String(value||'').trim().replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
@@ -10298,6 +10357,25 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      if(current(request)&&owner===workspace){homeDirty=true;await load(request,()=>false);}
    }catch(error){if(current(request))byId('invest-result').textContent=error.message;button.disabled=false;}
  }
+ // 1.0089 r11 (P_LOTE15_12): anexar ou trocar o comprovante (PDF ou JPG) de um evento já registrado.
+ function eventAttachButton(kind,id,has){
+   const wrap=document.createElement('span'),pick=document.createElement('input'),button=document.createElement('button');
+   pick.type='file';pick.accept='application/pdf,image/jpeg,.pdf,.jpg,.jpeg';pick.hidden=true;
+   button.type='button';button.className='investment-review-link investment-event-attach';button.textContent=has?'Trocar 📎':'Anexar 📎';
+   button.title=has?'Trocar o comprovante deste evento':'Anexar comprovante (PDF ou JPG) a este evento';button.setAttribute('aria-label',button.title);
+   button.onclick=()=>pick.click();
+   pick.onchange=async()=>{
+     const file=pick.files[0];if(!file)return;
+     if(file.size>2*1024*1024){byId('invest-result').textContent='O comprovante deve ter até 2 MB.';pick.value='';return;}
+     const owner=workspace,request=managementRequest;button.disabled=true;
+     try{
+       await api('/api/workspaces/'+owner+'/event-attachment',{event_kind:kind,event_id:String(id),attachment:await encodeReceipt(file),request_key:crypto.randomUUID()});
+       if(current(request)&&owner===workspace){byId('invest-result').textContent='Comprovante anexado.';await load(request,()=>false);}
+     }catch(error){if(current(request))byId('invest-result').textContent=error.message;button.disabled=false;}
+     pick.value='';
+   };
+   wrap.append(button,pick);return wrap;
+ }
  function history(box,records,accountList){box.replaceChildren();
    const assetNames=new Map(records.assets.map(item=>[item.id,item.name]));
    const accountsById=new Map(accountList.map(item=>[item.id,item]));
@@ -10311,10 +10389,11 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const clip=file=>{if(!file)return '';const link=document.createElement('a');link.textContent='📎';link.className='investment-event-clip';link.href='/api/workspaces/'+workspace+'/attachments/'+file[0];link.target='_blank';link.rel='noopener noreferrer';link.title='Abrir comprovante '+file[1];link.setAttribute('aria-label','Abrir comprovante '+file[1]);return link;};
    for(const [title,rows] of [
      ['Carteiras',records.portfolios.map(r=>[r.name,account(r.account),r.bank?account(r.bank):'Sem conta corrente'])],
-     ['Ativos',records.assets.map(r=>[r.name,r.kind,r.active?'Ativo':'Inativo'])],
+     // 1.0089 r11 (P_LOTE15_10): ativo com apelido mostra o apelido e o nome completo.
+     ['Ativos',records.assets.map(r=>[r.nickname?r.nickname+' — '+r.name:r.name,r.kind,r.active?'Ativo':'Inativo'])],
      ['Posições por data',records.positions.map(r=>[day(r.day),account(r.account),asset(r.asset),num(r.quantity)])],
      ['Cotações manuais',records.quotes.map(r=>[day(r.day),asset(r.asset),'R$ '+num(r.price),r.source])],
-     ['Eventos',records.events.map(r=>[day(r.day),account(r.account),asset(r.asset),r.description,...(r.attachment?[clip(r.attachment)]:[])])]]){
+     ['Eventos',records.events.map(r=>[day(r.day),account(r.account),asset(r.asset),r.description,...(r.attachment?[clip(r.attachment)]:[]),...(r.id!=null?[eventAttachButton('note',r.id,!!r.attachment)]:[])])]]){
      if(!rows.length&&title!=='Posições por data')continue;
      const section=document.createElement('details'),header=document.createElement('summary');
      header.textContent=title;
@@ -10331,6 +10410,32 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
      box.append(section);
    }
+   // 1.0089 r11 (P_LOTE15_11): sugerir apelidos em lote para nomes longos sem apelido; a pessoa revisa antes de salvar.
+   const suggestible=records.assets.filter(r=>r.active&&!r.nickname&&r.nickname_suggestion);
+   if(suggestible.length){
+     const section=document.createElement('details'),header=document.createElement('summary');
+     header.textContent='Sugestões de apelido · '+suggestible.length;section.className='investment-nickname-batch';section.append(header);
+     const note=document.createElement('p');note.className='investment-event-hint';note.textContent='Revise cada apelido (até 40 caracteres). Desmarque os que não quiser. O nome completo continua gravado.';section.append(note);
+     const lines=[];
+     for(const r of suggestible){
+       const p=document.createElement('p'),check=document.createElement('input'),text=document.createElement('input');
+       check.type='checkbox';check.checked=true;check.setAttribute('aria-label','Usar apelido para '+r.name);
+       text.type='text';text.maxLength=40;text.value=r.nickname_suggestion;text.setAttribute('aria-label','Apelido de '+r.name);
+       const full=document.createElement('small');full.textContent=r.name;p.append(check,' ',text,' ',full);section.append(p);lines.push([r,check,text]);
+     }
+     const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='Salvar apelidos marcados';
+     save.onclick=async()=>{
+       const owner=workspace,request=managementRequest;save.disabled=true;let done=0;
+       try{
+         for(const [r,check,text] of lines){
+           if(!check.checked||!text.value.trim())continue;
+           await api('/api/workspaces/'+owner+'/asset-nickname',{asset:String(r.id),nickname:text.value.trim(),request_key:crypto.randomUUID()});done++;
+         }
+         if(current(request)&&owner===workspace){byId('invest-result').textContent=done+' apelido'+(done===1?' salvo.':'s salvos.');homeDirty=true;await load(request,()=>false);}
+       }catch(error){if(current(request))byId('invest-result').textContent=error.message;save.disabled=false;}
+     };
+     section.append(save);box.append(section);
+   }
    const corporate=records.corporate_events||[];
    if(corporate.length){
      const section=document.createElement('details'),header=document.createElement('summary');
@@ -10340,7 +10445,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        p.append(day(row.day),' · ');
        if(row.account==null)p.append('Todas as contas');
        else{p.append(account(row.account));if(row.target_account)p.append(' → ',account(row.target_account));}
-       p.append(' · ',asset(row.asset),' · ',row.description,' ');if(row.attachment)p.append(clip(row.attachment),' ');
+       p.append(' · ',asset(row.asset),' · ',row.description,' ');if(row.attachment)p.append(clip(row.attachment),' ');p.append(eventAttachButton('corporate',row.id,!!row.attachment),' ');
        remove.type='button';remove.className='investment-review-link';remove.textContent='Excluir';
        remove.title='Excluir este evento';remove.setAttribute('aria-label','Excluir o evento de '+day(row.day)+' · '+asset(row.asset));
        remove.onclick=()=>removeCorporateEvent(row,remove);

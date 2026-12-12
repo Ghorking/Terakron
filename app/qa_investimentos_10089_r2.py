@@ -240,6 +240,32 @@ with TemporaryDirectory() as folder:
         assert db.execute('SELECT description FROM lifecycle_entries WHERE id=?', (saved['entry_id'],)).fetchone()[0] == stored
     print('APROVADO: apelido no Histórico e no Extrato só na exibição; a descrição gravada não muda.', repr(stored), '->', repr(row['description']))
 
+    # 8) Lote de 15 (1.0089 r11): posição disponível, erro com o disponível, clipe no histórico,
+    #    comprovante anexado depois ao evento e apelido salvo pela sugestão em lote.
+    got = req(own + '/investment-disposal-available', 201, dict(account=str(broker), asset=str(stock), day='2026-03-05'), cookie)
+    from decimal import Decimal as _D
+    assert _D(got['available']) >= 0 and _D(got['held']) >= _D(got['available']), got
+    too_many = dict(sale, day='2026-03-05', quantity=str(_D(got['held']) + 1000))
+    failed = req(own + '/investment-disposal-preview', 400, too_many, cookie)
+    assert 'disponível' in str(failed), failed
+    history = req(own + '/investment-review/historico/2026-03', cookie=cookie, query=f'asset={stock}')['operations']
+    assert any(r.get('attachment_id') == sold['attachment_id'] for r in history), [r.get('attachment_id') for r in history]
+    req(own + '/event-add', 201, dict(request_key='qa-10089-r11-anotacao', event_type='note', account=str(broker), asset=str(stock),
+        day='2026-03-07', description='Anotação QA r11'), cookie)
+    with db_bound() as (db, _):
+        note_id = next(e['id'] for e in snapshot(db)['events'] if e['description'] == 'Anotação QA r11')
+    first = req(own + '/event-attachment', 201, dict(request_key='qa-10089-r11-anexo-1', event_kind='note', event_id=str(note_id), attachment=receipt), cookie)
+    second = req(own + '/event-attachment', 201, dict(request_key='qa-10089-r11-anexo-2', event_kind='note', event_id=str(note_id), attachment=receipt), cookie)
+    req(own + '/event-attachment', 400, dict(request_key='qa-10089-r11-anexo-x', event_kind='note', event_id='999999', attachment=receipt), cookie)
+    with db_bound() as (db, _):
+        rows = db.execute("SELECT id FROM investment_event_receipts WHERE event_kind='note' AND event_id=?", (note_id,)).fetchall()
+        assert rows == [(second['attachment_id'],)] and first['attachment_id'] != second['attachment_id'], rows
+    req(own + '/asset-nickname', 201, dict(request_key='qa-10089-r11-apelido-lote', asset=str(nick_asset), nickname='Alfa Lote'), cookie)
+    req(own + '/asset-nickname', 400, dict(request_key='qa-10089-r11-apelido-lote-x', asset='999999', nickname='X'), cookie)
+    with db_bound() as (db, _):
+        assert {a['id']: a for a in snapshot(db)['assets']}[nick_asset]['nickname'] == 'Alfa Lote'
+    print('APROVADO: lote r11 (disponível, erro com o disponível, clipe no histórico, anexo depois no evento, apelido em lote).')
+
 source = (candidate / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange",
                "field('gross','Valor bruto (R$)')", "investment-fund-quote/'+chosen.id+'?ate='", "if(next.warnings?.length)"):

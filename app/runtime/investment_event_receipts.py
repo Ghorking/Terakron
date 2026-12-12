@@ -17,6 +17,21 @@ def insert(db, kind, event_id, prepared):
     return identity
 
 
+def replace(db, kind, event_id, prepared):
+    """1.0089 r11 (P_LOTE15_12): anexa ou troca o comprovante de um evento já registrado."""
+    from finance_validation import FinanceValidationError
+    tables = {'corporate': 'investment_corporate_events', 'note': 'investment_events'}
+    if kind not in tables:
+        raise FinanceValidationError('Evento inválido.', field='event_kind')
+    if type(event_id) is not int and not (isinstance(event_id, str) and event_id.isdigit()):
+        raise FinanceValidationError('Evento inválido.', field='event_id')
+    event_id = int(event_id)
+    if not table_exists(db, tables[kind]) or not db.execute(f'SELECT 1 FROM {tables[kind]} WHERE id=?', (event_id,)).fetchone():
+        raise FinanceValidationError('Evento não encontrado.', field='event_id')
+    remove_for(db, kind, event_id)
+    return insert(db, kind, event_id, prepared)
+
+
 def download(db, identity):
     if not table_exists(db, TABLE):
         return None
