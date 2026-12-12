@@ -18,6 +18,8 @@ TYPES = {
     'subscription': 'Subscrição exercida',
     'merger': 'Incorporação ou conversão',
     'transfer': 'Transferência de custódia',
+    # 1.0089 r2: conversão por conta (quantidade convertida -> quantidade recebida), levando o custo proporcional.
+    'conversion': 'Conversão',
 }
 # Eventos do emissor valem para todas as contas que têm o ativo.
 ALL_ACCOUNTS = {'split', 'reverse-split', 'bonus', 'merger'}
@@ -136,7 +138,9 @@ def save(db, v):
         if kind == 'reverse-split' and Decimal(ratio_to) >= Decimal(ratio_from):
             raise FinanceValidationError('No grupamento a quantidade diminui: o segundo número deve ser menor.',
                                          field='ratio_to')
-    if kind in ('subscription', 'merger'):
+    if kind == 'conversion':
+        ratio_to = _number(v.get('ratio_to'), 'Quantidade recebida', 'ratio_to')
+    if kind in ('subscription', 'merger', 'conversion'):
         target_asset = _id(v.get('target_asset'), 'o ativo recebido', 'target_asset')
         if target_asset == asset:
             raise FinanceValidationError('O ativo recebido deve ser diferente do ativo de origem.', field='target_asset')
@@ -149,8 +153,10 @@ def save(db, v):
         if not db.execute("SELECT 1 FROM accounts WHERE id=? AND active=1 AND account_type IN ('checking','investment','brokerage')",
                           (target_account,)).fetchone():
             raise FinanceValidationError('Selecione uma conta de destino ativa.', field='target_account')
-    if kind in ('subscription', 'transfer'):
-        quantity = _number(v.get('quantity'), 'Quantidade', 'quantity', required=kind == 'subscription')
+    if kind in ('subscription', 'transfer', 'conversion'):
+        quantity = _number(v.get('quantity'), 'Quantidade', 'quantity', required=kind in ('subscription', 'conversion'))
+    if kind == 'conversion':
+        ratio_from = quantity
     if kind in ('bonus', 'subscription'):
         unit_cost = _number(v.get('unit_cost'), 'Custo por unidade recebida', 'unit_cost',
                             required=kind == 'subscription', allow_zero=True)
@@ -266,6 +272,12 @@ def resolve(db, end, account_id=None, asset_id=None, cutoff=None, depth=0):
                 paid = received * Decimal(unit_cost) * 100
                 emit(day, holder, target_asset, received, received, 0,
                      UNKNOWN_COST if carried is None else carried + paid)
+            elif kind == 'conversion':
+                used = min(units, Decimal(quantity))
+                received = Decimal(ratio_to) * used / Decimal(quantity)
+                carried = None if cost is None else Decimal(cost) * used / units
+                emit(day, holder, asset, -used, 0, used, 0)
+                emit(day, holder, target_asset, received, received, 0, UNKNOWN_COST if carried is None else carried)
             elif kind == 'transfer':
                 moved = units if quantity is None else min(units, Decimal(quantity))
                 carried = None if cost is None else Decimal(cost) * moved / units

@@ -114,6 +114,43 @@ with TemporaryDirectory() as folder:
     assert rows and all(e['investment_lock'].get('operation_entry') for e in rows), rows
     print('APROVADO: o Extrato recebe a operação de origem para corrigir/excluir; exclusão do provento a mais.')
 
+    # 4) P_INV_EVENTOS_COBERTURA_01: aluguel BTC crédito e débito (eventos que não mudam a quantidade).
+    stock = req(own + '/asset-add', 201, dict(request_key='qa-10089-r2-acao-btc', name='ACAO QA3', asset_class='Ação', ticker='ACQA3'), cookie)['asset_id']
+    req(own + '/position-add', 201, dict(request_key='qa-10089-r2-pos-acao', account=str(broker), asset=str(stock), day='2026-01-05', quantity='50', average_price='20'), cookie)
+    for kind, text, key in (('btc', '3.10', 'qa-10089-r2-btc-credito'), ('btc_debit', '0.45', 'qa-10089-r2-btc-debito')):
+        values = dict(payout_type=kind, asset=str(stock), day='2026-02-02', cash_account=str(broker), settlement_day='2026-02-05', proceeds=text, receipt='')
+        preview = req(own + '/investment-payout-preview', 200, values, cookie)
+        done = req(own + '/investment-payout', 201, dict(values, cash_choice='create', settlement_revision=preview['revision'], request_key=key), cookie)
+        with db_bound() as (db, _):
+            kind_cash, cents = db.execute('SELECT kind,cents FROM lifecycle_entries WHERE id=?', (done['entry_id'],)).fetchone()
+        assert (kind_cash, cents) == (('income', 310) if kind == 'btc' else ('expense', 45)), (kind, kind_cash, cents)
+    with db_bound() as (db, _):
+        from investment_payouts import list_rows
+        rows = {r['payout_type']: r['cents'] for r in list_rows(db, '2026-02-01', '2026-02-28', None) if r['asset'] == stock}
+        units = db.execute('SELECT quantity FROM investment_positions WHERE asset=?', (stock,)).fetchall()
+    assert rows == {'btc': 310, 'btc_debit': -45}, rows
+    assert [float(u[0]) for u in units] == [50.0], 'BTC não altera a quantidade'
+    print('APROVADO: aluguel BTC crédito entra como receita e débito como despesa, sem mudar a quantidade.')
+
+    # 5) P_INV_CONVERSAO_01: conversão por conta, quantidade convertida -> recebida, custo proporcional.
+    target = req(own + '/asset-add', 201, dict(request_key='qa-10089-r2-fii-novo', name='FIINOVO11', asset_class='FII', ticker='FNQA11'), cookie)['asset_id']
+    req(own + '/position-add', 201, dict(request_key='qa-10089-r2-pos-outra', account=str(other), asset=str(fii), day='2026-01-05', quantity='30', average_price='10'), cookie)
+    bad = req(own + '/event-add', 400, dict(request_key='qa-10089-r2-conv-ruim', event_type='conversion', account=str(broker), asset=str(fii),
+              day='2026-03-02', description='', target_asset=str(target), quantity='40', ratio_to=''), cookie)
+    assert bad.get('field') in ('ratio_to', None), bad
+    req(own + '/event-add', 201, dict(request_key='qa-10089-r2-conversao', event_type='conversion', account=str(broker), asset=str(fii),
+        day='2026-03-02', description='', target_asset=str(target), quantity='40', ratio_to='20'), cookie)
+    with db_bound() as (db, _):
+        from investment_valuation import position_events
+        def held(asset, account):
+            total = 0
+            for event in position_events(db, '2026-03-31', account, asset)[0]:
+                total = float(event[4]) if event[1] == 1 else total + float(event[4])
+            return total
+        assert held(fii, broker) == 60 and held(target, broker) == 20, (held(fii, broker), held(target, broker))
+        assert held(fii, other) == 30 and held(target, other) == 0, 'a outra conta não muda'
+    print('APROVADO: conversão por conta troca 40 cotas por 20 do novo ativo e preserva a outra conta.')
+
 source = (candidate / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange",
                "field('gross','Valor bruto (R$)')", "investment-fund-quote/'+chosen.id+'?ate='", "if(next.warnings?.length)"):

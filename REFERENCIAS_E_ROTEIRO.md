@@ -6104,3 +6104,8 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_RESGATE_COTAS_AUTO_01: resgate de fundo com CNPJ consulta a cota da CVM na data e preenche a quantidade (bruto ÷ cota), editável, com a cota usada à vista; sem cota, aviso sem bloquear.
 - Ajuda: tópicos resgate-custos e corrigir-operacao-extrato. Teste novo qa_investimentos_10089_r2.py; qa_invest_trava_10088_r14 atualizado para o campo operation_entry.
 - 1.0089 r2 ATIVA na 50941 (12/12/2026). ZIP SHA256 f99b579a55b505d3cd4c553bf28c3fcd4c35713293a43952fdb8a85bf57b9c62; backup backups/homologacao-local-antes-10089-r2-20261212-120136198; retorno para r1. Suíte: aprovado=136, nao_rodou=18, aposentado=7, nenhuma falha. Conferido na 50990 (fictícia): lápis/lixeira nas linhas geradas por investimento abrem a operação de origem; formulário de resgate calcula o líquido (5.000,00 − 29,51 − 1,00 = 4.969,49) depois da máscara de moeda (correção aplicada antes do pacote). Aceite do titular pendente.
+
+### 1.0089 r3 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_EVENTOS_COBERTURA_01: todos os eventos verificados com dados fictícios (desdobramento, grupamento, bonificação, subscrição, incorporação, transferência, conversão, aluguel BTC crédito/débito); nenhuma falha encontrada. Teste qa_investimentos_10089_r2.py ampliado.
+- P_INV_CONVERSAO_01: evento Conversão por conta (Quantidade convertida -> Quantidade recebida, custo proporcional; outras contas intactas). Pendente: cadastrar o novo código dentro do evento.
+- Ajuda: tópico conversao-ativo. Suíte: aprovado=136, nenhuma falha. ZIP SHA256 cc22d45781777db27841a86ba0d4c82f7b102c693f4ef2025d5927424da28272; backup backups/homologacao-local-antes-10089-r3-20261212-123319721; retorno para r2.

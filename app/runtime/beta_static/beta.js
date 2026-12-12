@@ -10180,7 +10180,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    ['bonus','Bonificação','Acrescenta ações em todas as contas. Ex.: 10 para 1 — uma ação nova para cada dez. O custo atribuído pela empresa soma ao custo. Frações não entram na posição.'],
    ['subscription','Subscrição exercida','Consome os direitos exercidos e acrescenta o ativo recebido com o preço de emissão. Proporção em branco = 1 para 1. Depois de salvar, use o atalho para lançar o pagamento no Extrato.'],
    ['merger','Incorporação ou conversão','Troca toda a posição do ativo de origem pelo ativo recebido, em todas as contas, levando o custo. Ex.: 2 para 1 — duas antigas viram uma nova.'],
-   ['transfer','Transferência de custódia','Move o ativo para outra conta com o custo proporcional. Quantidade em branco = toda a posição.']
+   ['transfer','Transferência de custódia','Move o ativo para outra conta com o custo proporcional. Quantidade em branco = toda a posição.'],
+   ['conversion','Conversão','Converte, nesta conta, a quantidade informada do ativo de origem na quantidade recebida do novo ativo, levando o custo proporcional. Ex.: FII convertido em outro FII.']
  ];
  function addCorporateEventFields(box,eligible){
    const fields=form.elements,make=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;};
@@ -10202,7 +10203,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    fields.description.closest('label').before(extra);
    const groups={split:[ratioFrom,ratioTo],'reverse-split':[ratioFrom,ratioTo],bonus:[ratioFrom,ratioTo,unitCost],
      subscription:[targetAsset,quantity,ratioFrom,ratioTo,unitCost],merger:[targetAsset,ratioFrom,ratioTo],
-     transfer:[targetAccount,quantity]};
+     transfer:[targetAccount,quantity],conversion:[targetAsset,quantity,ratioTo]};
    const allAccounts=new Set(['split','reverse-split','bonus','merger']);
    const accountLabel=fields.account.closest('label'),descriptionLabel=fields.description.closest('label');
    function sync(){
@@ -10211,14 +10212,15 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      for(const node of [ratioFrom,ratioTo,targetAsset,targetAccount,quantity,unitCost]){
        const visible=shown.has(node);node.closest('label').hidden=!visible;node.disabled=!visible;
        node.required=visible&&(node===targetAsset||node===targetAccount||(kind!=='subscription'&&(node===ratioFrom||node===ratioTo))||
-         (kind==='subscription'&&(node===quantity||node===unitCost)));
+         (kind==='subscription'&&(node===quantity||node===unitCost))||(kind==='conversion'&&(node===quantity||node===ratioTo)));
      }
      const every=allAccounts.has(kind);
      accountLabel.hidden=every;fields.account.required=!every;if(every)fields.account.value='';
      accountLabel.firstChild.textContent=kind==='transfer'?'Conta de origem':labels.account;
      fields.asset.closest('label').firstChild.textContent=kind==='subscription'?'Direito de subscrição exercido':
-       kind==='merger'?'Ativo de origem':labels.asset;
-     quantity.closest('label').firstChild.textContent=kind==='subscription'?'Quantidade de direitos exercidos':'Quantidade (opcional)';
+       kind==='merger'||kind==='conversion'?'Ativo de origem':labels.asset;
+     ratioTo.closest('label').firstChild.textContent=kind==='conversion'?'Quantidade recebida':'para';
+     quantity.closest('label').firstChild.textContent=kind==='subscription'?'Quantidade de direitos exercidos':kind==='conversion'?'Quantidade convertida':'Quantidade (opcional)';
      unitCost.closest('label').firstChild.textContent=kind==='subscription'?'Preço de emissão por ação recebida (R$)':'Custo atribuído por ação recebida (R$, opcional)';
      descriptionLabel.firstChild.textContent=kind==='note'?labels.description:'Observação (opcional)';
      fields.description.required=kind==='note';
