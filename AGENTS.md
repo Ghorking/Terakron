@@ -210,3 +210,7 @@ Manter 1.0084 como versão numérica enquanto a homologação local evolui de r1
 ## Validação visual na homologação local — 06/12/2026
 
 Por orientação do usuário, aplicar e testar mudanças visuais diretamente na homologação local. Usar a versão ativa desse ambiente para o usuário ver o resultado e orientar os refinamentos. Esta orientação substitui, para a homologação local, as exigências anteriores de aprovação prévia de layout ou de HTML demonstrativo. A ativação em outros ambientes continua sujeita às autorizações correspondentes.
+
+## Regra de ouro — limite das revisões locais — 12/12/2026
+
+Por determinação expressa do titular, ao chegar à revisão r99, a entrega seguinte incrementa a versão numérica e reinicia em r1 (por exemplo, 1.0088 r99 → 1.0089 r1). Esta regra substitui os tetos históricos de revisão local. Exceção expressa para a entrega já executada de hoje: preservar 1.0088 r100, sem renomear ou alterar o pacote instalado. A próxima entrega após essa exceção será 1.0089 r1. Registrar versão, revisão e SHA-256 nos controles e manter as autorizações de cada ambiente; a mudança de numeração não autoriza publicação web ou produção.

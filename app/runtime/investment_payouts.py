@@ -104,6 +104,15 @@ def plan(db, data):
                 settlement_day=date,cents=cents,future=future,matches=matches,payout_type=kind,receipt=receipt)
     if cash_kind=='expense':
         result['cash_kind']='expense'
+    # 1.0089 r2: outro provento do mesmo ativo, conta e pagamento (ex.: Rendimento e Dividendo do mesmo FII) é
+    # provável duplicidade. Avisa antes de gravar, sem bloquear.
+    same=db.execute('''SELECT payout_type,cents FROM investment_payouts WHERE asset=? AND cash_account=? AND settlement_day=?
+                       ORDER BY entry_id''',(asset,account,date)).fetchall() if table_exists(db,'investment_payouts') else []
+    if same:
+        shown='/'.join(reversed(date.split('-')))
+        listed='; '.join(f"{KINDS.get(k,k)} R$ {c//100:,}".replace(',','.')+f",{c%100:02d}" for k,c in same)
+        result['warnings']=[f'Já há provento deste ativo nesta conta com pagamento em {shown} ({listed}). '
+                            'Se for o mesmo pagamento, corrija o existente em vez de lançar outro.']
     result['revision']=sha256(json.dumps(result,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     return result
 

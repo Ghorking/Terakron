@@ -188,11 +188,13 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
             exists(db,'investment_operation_reversals')) else set()
         if exists(db,'investment_disposals'):
             from investment_disposals import LABELS
+            disposal_costs={row[0]:dict(gross=row[1],irrf=row[2],iof=row[3],other=row[4]) for row in db.execute(
+                'SELECT entry_id,gross_cents,irrf_cents,iof_cents,other_costs_cents FROM investment_disposal_costs')} if exists(db,'investment_disposal_costs') else {}
             from investment_records import PRIVATE_TITLES
-            for day,name,kind,quantity,cents,settlement,state,deleted,changed,operation,entry,identity in db.execute('''
+            for day,name,kind,quantity,cents,settlement,state,deleted,changed,operation,entry,identity,holder in db.execute('''
                 SELECT d.day,a.name,a.kind,d.quantity,d.cents,d.settlement_day,e.state,e.deleted,
                     (e.account_id<>d.cash_account OR e.kind<>'income' OR e.cents<>d.cents OR
-                        COALESCE(e.realized_day,e.expected_day,'')<>d.settlement_day),d.operation,d.entry_id,d.asset
+                        COALESCE(e.realized_day,e.expected_day,'')<>d.settlement_day),d.operation,d.entry_id,d.asset,d.account
                 FROM investment_disposals d JOIN investment_assets a ON a.id=d.asset
                 JOIN lifecycle_entries e ON e.id=d.entry_id
                 WHERE d.day BETWEEN ? AND ? AND (? IS NULL OR d.account=?)
@@ -205,8 +207,10 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                     ' · crédito excluído' if deleted else ' · crédito alterado' if changed else ' · liquidação prevista' if state==1 else '')
                 operations.append(dict(day=day,label=label,name=name,cents=cents,settlement=settlement,
                                        quantity=quantity,principal=kind in ('CDB',*PRIVATE_TITLES),
-                                       entry_id=str(entry),reversed=entry in reversed_entries,
+                                       entry_id=str(entry),reversed=entry in reversed_entries,account=holder,
                                        delta=None if entry in reversed_entries or quantity is None else -abs(float(quantity))))
+                if entry in disposal_costs:
+                    operations[-1]['costs']=disposal_costs[entry]
         if exists(db,'investment_fund_debits'):
             from investment_application_assets import CASH_KINDS
             terms=exists(db,'investment_receipt_terms')
@@ -216,9 +220,9 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
             file_cases=[f'WHEN EXISTS (SELECT 1 FROM {table} f WHERE f.id={file_field} AND f.deleted=0) THEN {file_field}'
                         for table in ('attachments','investment_purchase_receipts') if terms and exists(db,table)]
             visible_file=('CASE '+' '.join(file_cases)+' END') if file_cases else 'NULL'
-            for day,name,cents,settlement,state,deleted,debit_kind,entry,identity,kind,file_id,quantity in db.execute(f'''
+            for day,name,cents,settlement,state,deleted,debit_kind,entry,identity,kind,file_id,quantity,holder in db.execute(f'''
                 SELECT p.day,a.name,p.invested_cents,p.settlement_day,e.state,e.deleted,{receipt_field},d.entry_id,p.asset,a.kind,{visible_file},
-                    (SELECT q.quantity FROM investment_positions q WHERE q.account=p.account AND q.asset=p.asset AND q.day=p.day)
+                    (SELECT q.quantity FROM investment_positions q WHERE q.account=p.account AND q.asset=p.asset AND q.day=p.day),p.account
                 FROM investment_fund_applications p JOIN investment_fund_debits d USING(account,asset,day)
                 JOIN investment_assets a ON a.id=p.asset JOIN lifecycle_entries e ON e.id=d.entry_id
                 {receipt_join}
@@ -232,7 +236,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                     ' · débito excluído' if deleted else ' · liquidação prevista' if state==1 else '')
                 cash_only=debit_kind in ('margin','adjustment','fees')
                 operations.append(dict(day=day,label=label,name=name,cents=-cents,settlement=settlement,
-                                       entry_id=str(entry),reversed=entry in reversed_entries,
+                                       entry_id=str(entry),reversed=entry in reversed_entries,account=holder,
                                        quantity=None if cash_only else quantity,
                                        delta=None if cash_only or entry in reversed_entries or quantity is None else abs(float(quantity))))
                 if file_id and not deleted:
@@ -244,7 +248,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                 from investment_valuation import registered_securities, match_security
                 identifiers=registered_securities(db)
             merged={}
-            for ident,num,day,raw,is_active in db.execute(f"SELECT id,number,trading_day,trades_json,{active} FROM investment_notes WHERE trading_day BETWEEN ? AND ? AND (? IS NULL OR account_id=?) ORDER BY trading_day,id",args):
+            for ident,num,day,raw,is_active,holder in db.execute(f"SELECT id,number,trading_day,trades_json,{active},account_id FROM investment_notes WHERE trading_day BETWEEN ? AND ? AND (? IS NULL OR account_id=?) ORDER BY trading_day,id",args):
                 for trade in json.loads(raw):
                     if asset is not None:
                         matched=match_security(trade,identifiers)
@@ -275,7 +279,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                             if same['delta'] is not None:same['delta']+=(1 if buy else -1)*abs(float(amount))
                             same['executions']=same.get('executions',1)+1
                             continue
-                        operations.append(dict(note=ident,number=num,day=day,label=label,
+                        operations.append(dict(note=ident,number=num,day=day,label=label,account=holder,
                             name=leg['security'],quantity=amount,
                             cents=leg['gross_cents']*(-1 if buy else 1),
                             delta=None if not is_active or amount is None else (1 if buy else -1)*abs(float(amount))))
@@ -293,7 +297,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                 holdings[holder]=units if rank==1 else holdings.get(holder,Decimal(0))+units
                 closing[day]=sum(holdings.values(),Decimal(0))
                 if rank==1 and day>=first.isoformat():
-                    operations.append(dict(day=day,label='Posição informada',name='',quantity=str(units),
+                    operations.append(dict(day=day,label='Posição informada',name='',quantity=str(units),account=holder,
                                            cents=None,snapshot=True,delta=None))
             days=sorted(closing)
             for row in operations:

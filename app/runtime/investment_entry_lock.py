@@ -28,6 +28,7 @@ LINKS = (
 # 08/12/2026, regra do titular: o lançamento de IR (IRRF da nota) é exceção. Continua ligado à nota
 # (Abrir no investimento), mas pode ser editado, excluído ou estornado direto no Extrato.
 EDITABLE_IN_LEDGER = ('investment_note_irrf_entries', 'investment_note_external_irrf')
+OPERATION_TABLES = ('investment_fund_debits', 'investment_disposals', 'investment_payouts')
 
 ENTRY_ACTIONS =('edit-entry', 'edit-entry-with-attachments', 'realize-entry', 'delete-entry')
 REVERSAL_ACTIONS = ('ledger-reversal', 'ledger-reversal-preview')
@@ -54,6 +55,9 @@ def locks(db, entry_ids):
                 current['asset'] = current['asset'] or asset_id
                 current['note'] = current['note'] or note_id
                 current['locked'] = current['locked'] or table not in EDITABLE_IN_LEDGER
+                # 1.0089 r2: operações que o Extrato pode corrigir ou excluir pela origem, em pop-up.
+                if table in OPERATION_TABLES:
+                    current['operation_entry'] = entry
     return found
 
 

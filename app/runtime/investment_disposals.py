@@ -16,6 +16,43 @@ from investment_valuation import position_events
 
 
 LABELS = {'sale':'Venda','redeem':'Resgate'}
+# 1.0089 r2: composição opcional do valor (bruto, IRRF, IOF, outras despesas); o crédito no Extrato continua sendo o líquido.
+COST_FIELDS = {'gross':'o valor bruto','irrf':'o IRRF','iof':'o IOF','other_costs':'as outras despesas'}
+
+
+def _cost_cents(value, field, label):
+    text = value.strip() if isinstance(value, str) else ''
+    if not text:
+        return 0
+    try:
+        amount = Decimal(text)
+    except Exception:
+        raise FinanceValidationError(f'Informe {label} em reais e centavos.', field=field) from None
+    if not amount.is_finite() or amount < 0 or amount != amount.quantize(Decimal('0.01')) or amount >= Decimal('1e13'):
+        raise FinanceValidationError(f'Informe {label} em reais e centavos.', field=field)
+    return int(amount * 100)
+
+
+def cost_values(data):
+    if not any(isinstance(data.get(k), str) and data.get(k).strip() for k in COST_FIELDS):
+        return None
+    values = {k + '_cents': _cost_cents(data.get(k), k, label) for k, label in COST_FIELDS.items()}
+    if values['gross_cents'] <= 0:
+        raise FinanceValidationError('Informe o valor bruto para detalhar IRRF, IOF e despesas.', field='gross')
+    net = values['gross_cents'] - values['irrf_cents'] - values['iof_cents'] - values['other_costs_cents']
+    if net <= 0:
+        raise FinanceValidationError('IRRF, IOF e despesas não podem igualar ou superar o valor bruto.', field='gross')
+    values['net_cents'] = net
+    return values
+
+
+def store_costs(db, entry_id, costs):
+    db.execute('''CREATE TABLE IF NOT EXISTS investment_disposal_costs(
+        entry_id INTEGER PRIMARY KEY REFERENCES lifecycle_entries(id), gross_cents INTEGER NOT NULL CHECK(gross_cents>0),
+        irrf_cents INTEGER NOT NULL CHECK(irrf_cents>=0), iof_cents INTEGER NOT NULL CHECK(iof_cents>=0),
+        other_costs_cents INTEGER NOT NULL CHECK(other_costs_cents>=0))''')
+    db.execute('INSERT OR REPLACE INTO investment_disposal_costs VALUES(?,?,?,?,?)',
+               (entry_id, costs['gross_cents'], costs['irrf_cents'], costs['iof_cents'], costs['other_costs_cents']))
 
 
 def number(value, label, field):
@@ -137,10 +174,16 @@ def plan(db, data):
     quantity=Decimal(decimal(data['quantity'],'Quantidade',field='quantity'))
     if quantity<=0:
         raise FinanceValidationError('Informe uma quantidade positiva.',field='quantity')
+    costs=cost_values(data)
+    if costs and not str(data.get('proceeds') or '').strip():
+        data=dict(data,proceeds=f"{costs['net_cents']//100}.{costs['net_cents']%100:02d}")
     try:
         cents=invested_cents(data['proceeds'])
     except FinanceValidationError:
         raise FinanceValidationError('Informe o valor líquido recebido em reais e centavos.',field='proceeds') from None
+    if costs and costs['net_cents']!=cents:
+        shown=f"R$ {costs['net_cents']/100:,.2f}".replace(',','X').replace('.',',').replace('X','.')
+        raise FinanceValidationError(f'O valor líquido deve ser o bruto menos IRRF, IOF e outras despesas ({shown}).',field='proceeds')
     raw_receipt=data['receipt']
     if not isinstance(raw_receipt,str) or len(raw_receipt.strip())>80 or any(not c.isprintable() for c in raw_receipt.strip()):
         raise FinanceValidationError('Informe uma referência de até 80 caracteres.',field='receipt')
@@ -164,6 +207,8 @@ def plan(db, data):
                 asset_class=asset_class_label(asset_row[1]),account_name=available_accounts[account],cash_name=available_accounts[cash],
                 day=day.isoformat(),settlement_day=settlement.isoformat(),quantity=quantity_text,cents=cents,
                 receipt=receipt,held=str(held),available=str(available),remaining=str(held-quantity),future=future,matches=matches)
+    if costs:
+        result['costs']={k:v for k,v in costs.items() if k!='net_cents'}
     result['revision']=sha256(json.dumps(result,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     return result
 
@@ -210,4 +255,6 @@ def commit(db, data, accounts):
     columns=('account','asset','cash_account','operation','day','settlement_day','quantity','cents','receipt')
     cursor=db.execute('''INSERT INTO investment_disposals(account,asset,cash_account,operation,day,settlement_day,
         quantity,cents,receipt,entry_id) VALUES(?,?,?,?,?,?,?,?,?,?)''',tuple(preview[key] for key in columns)+(entry_id,))
+    if preview.get('costs'):
+        store_costs(db,entry_id,preview['costs'])
     return dict(id=cursor.lastrowid,entry_id=entry_id,cash_state=state,cash_choice=choice,remaining=preview['remaining'])

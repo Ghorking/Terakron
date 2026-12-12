@@ -259,7 +259,11 @@ function investmentAssetPage(options) {
           Number(row.rate).toLocaleString('pt-BR',{maximumFractionDigits:6}),net,row.account_name])tr.append(element('td',t));
         const state=element('td',row.divergent?'Divergente':row.registered?'Registrado':'A registrar');
         if(row.divergent){state.className='investment-event-divergent';state.title='Valor registrado '+money.format(Number(row.registered_net))+'; pela posição atual na data-com, '+money.format(Number(row.net))+'.';
-          if(tools){const fix=action('Atualizar',()=>tools.correct({entry_id:row.entry_id,label:labels[row.payout_type]||'Provento',name:item.name,suggested_cents:Math.round(Number(row.net)*100)}));fix.className='investment-review-link';state.append(' ',fix);}}
+          // 1.0089 r2: Atualizar (valor da B3) e Excluir sempre disponíveis no divergente, pela operação de origem em pop-up.
+          const change=window.terakronInvestmentChange,refresh=async()=>{if(request===generation&&tab==='events')show('events');};
+          const payoutRow={entry_id:row.entry_id,label:labels[row.payout_type]||'Provento',name:item.name,suggested_cents:Math.round(Number(row.net)*100)};
+          if(change||tools){const fix=action('Atualizar',()=>change?change(payoutRow,'edit',refresh):tools.correct(payoutRow));fix.className='investment-review-link';state.append(' ',fix);}
+          if(change){const drop=action('Excluir',()=>change(payoutRow,'delete',refresh));drop.className='investment-review-link';drop.title='Excluir o provento registrado';state.append(' ',drop);}}
         tr.append(state);table.append(tr);checks.push([check,row,state]);
       }
       const sync=()=>{const live=checks.filter(([c])=>!c.disabled);all.checked=live.length>0&&live.every(([c])=>c.checked);
@@ -340,7 +344,7 @@ function investmentAssetPage(options) {
       const show=value=>principal?money.format(value):units.format(value);
       const wrap=element('div');wrap.className='table-wrap investment-quantity-ledger';
       const table=element('table'),head=table.createTHead().insertRow();
-      for(const label of ['Data','Operação','Entrada','Saída',principal?'Saldo (principal)':'Saldo (quantidade)','Valor','Liquidação','']){
+      for(const label of ['Data','Operação','Conta','Entrada','Saída',principal?'Saldo (principal)':'Saldo (quantidade)','Valor','Liquidação','']){
         const th=element('th',label);if(['Entrada','Saída','Valor'].includes(label)||label.startsWith('Saldo'))th.className='amount';head.append(th);
       }
       const body=table.createTBody();
@@ -358,6 +362,9 @@ function investmentAssetPage(options) {
           const link=action('Nota '+row.number,()=>openNote(row.note));
           link.className='investment-review-link';link.title='Abrir a nota '+row.number;label.append(link);
         }
+        // 1.0089 r2: conta/corretora de cada operação, para achar a linha certa antes de editar ou excluir.
+        const holder=line.insertCell();holder.className='investment-history-account';
+        holder.textContent=row.account==null?'—':((options.allAccounts||options.accounts||[]).find(a=>String(a.id)===String(row.account))?.name||'Conta '+row.account);
         const inflow=line.insertCell(),outflow=line.insertCell(),saldo=line.insertCell(),value=line.insertCell();
         inflow.className=outflow.className=saldo.className=value.className='amount';
         if(row.snapshot)inflow.textContent='Posição '+show(Number(row.quantity));
@@ -368,6 +375,9 @@ function investmentAssetPage(options) {
         if(balance<0)saldo.classList.add('negative');
         if(row.cents==null)value.textContent='—';
         else{value.textContent=money.format(row.cents/100);if(row.cents<0)value.classList.add('negative');}
+        // 1.0089 r2: composição do resgate/venda (bruto, IRRF, IOF, despesas) abaixo do líquido.
+        if(row.costs){const parts=['Bruto '+money.format(row.costs.gross/100)];for(const [k,l] of [['irrf','IRRF'],['iof','IOF'],['other','Despesas']])if(row.costs[k])parts.push(l+' '+money.format(row.costs[k]/100));
+          const small=element('small',parts.join(' · '));small.className='investment-history-costs';value.append(document.createElement('br'),small);}
         line.insertCell().textContent=row.settlement?noteDay(row.settlement):'—';
         const actions=line.insertCell();actions.className='table-actions';
         if(row.attachment_id){

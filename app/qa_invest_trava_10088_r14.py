@@ -29,7 +29,7 @@ with sqlite3.connect(':memory:') as db:
     db.execute('CREATE TABLE investment_income_forecasts(original_entry INTEGER, current_entry INTEGER)')
     db.execute('INSERT INTO investment_income_forecasts VALUES(2, 2)')
 
-    assert locks(db, [1, 2, 3, 4, None]) == {1: {'asset': 54, 'note': None, 'locked': True}, 4: {'asset': None, 'note': 77, 'locked': True}}
+    assert locks(db, [1, 2, 3, 4, None]) == {1: {'asset': 54, 'note': None, 'locked': True, 'operation_entry': 1}, 4: {'asset': None, 'note': 77, 'locked': True}}
     assert entry_for_reference(db, 'm:11') == 1 and entry_for_reference(db, 't:13') == 3
     assert entry_for_reference(db, 'x:11') is None and entry_for_reference(db, None) is None
     for action in ('edit-entry', 'edit-entry-with-attachments', 'realize-entry', 'delete-entry'):

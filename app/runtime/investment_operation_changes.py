@@ -216,6 +216,7 @@ def inspection(db, accounts, data):
                 reversal['original']['day'],reversal['original']['cents'])!=(effective,entry['cents']):
             raise FinanceValidationError('A realização diverge do lançamento vinculado. Confira o Extrato.')
     action=data['action']
+    duplicate_warning=None
     if action=='edit':
         target=target_values(db,original,entry_id,data.get('values'),today)
         if entry['deleted'] or (reversal and reversal['used_cents']):
@@ -226,7 +227,9 @@ def inspection(db, accounts, data):
             duplicate=(existing_debit(db,account,day,cents) if kind=='expense' else
                        occupied_credit(db,account,day,cents) or credit_matches(db,account,day,cents,day>today))
             if duplicate:
-                raise FinanceValidationError('Há outro lançamento com a mesma conta, data e valor. Confira o Extrato.')
+                # 1.0089 r2: aviso, não bloqueio. A edição altera só este lançamento; nunca cria outro.
+                duplicate_warning=('Há outro lançamento com a mesma conta, data e valor no Extrato. A edição altera só este lançamento; '
+                                   'se o outro já é o correto, use Excluir nesta operação para não ficar em dobro.')
         effect='update' if cash_changes else 'keep'
     elif action=='reverse':
         if data.get('values') is not None:
@@ -252,7 +255,7 @@ def inspection(db, accounts, data):
     position=None if original['operation']=='payout' else inventory(db,original,target,entry_id,today)
     public=dict(entry_id=entry_id,action=action,original=original,target=target,position=position,cash=cash,
                 needs_reconciliation=entry['state']==3 and effect=='update',today=today,
-                warnings=date_warnings(db,original,target))
+                warnings=date_warnings(db,original,target)+([duplicate_warning] if duplicate_warning else []))
     public['revision']=sha256(json.dumps([public,entry['revision'],reversal['signature'] if reversal else None],
                                         sort_keys=True).encode()).hexdigest()
     return public,entry,reversal
@@ -269,6 +272,9 @@ def edit_position(db, original, target, entry_id):
     if original['operation']!='application':
         db.execute('''UPDATE investment_disposals SET day=?,settlement_day=?,quantity=?,cents=?,receipt=? WHERE entry_id=?''',
                    (target['day'],target['settlement'],target['quantity'],target['cents'],target['receipt'],entry_id))
+        if table_exists(db,'investment_disposal_costs'):
+            # 1.0089 r2: o líquido editado mantém IRRF, IOF e despesas; o bruto acompanha.
+            db.execute('''UPDATE investment_disposal_costs SET gross_cents=?+irrf_cents+iof_cents+other_costs_cents WHERE entry_id=?''',(target['cents'],entry_id))
         return
     old=(original['account'],original['asset'],original['day'])
     new=old[:2]+(target['day'],)
@@ -306,6 +312,8 @@ def remove_operation(db, original, entry_id):
         return
     if original['operation']!='application':
         db.execute('DELETE FROM investment_disposals WHERE entry_id=?',(entry_id,))
+        if table_exists(db,'investment_disposal_costs'):
+            db.execute('DELETE FROM investment_disposal_costs WHERE entry_id=?',(entry_id,))
         return
     key=(original['account'],original['asset'],original['day'])
     db.execute('DELETE FROM investment_fund_debits WHERE entry_id=?',(entry_id,))

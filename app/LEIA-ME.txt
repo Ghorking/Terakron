@@ -1,3 +1,9 @@
+Candidato 1.0089 r2 — homologação local 50941.
+r2: resgate com IR/IOF/despesas e cotas pela CVM; edição de provento sem bloqueio; corrigir/excluir pelo Extrato; conta no histórico do ativo.
+Seleção ao lado de ⋮, menu compacto, Clonar lançamento, sobreposição e fechamento ao tocar fora.
+Base permanente preservada; teste isolado obrigatório antes de ativar.
+
+Histórico do pacote de origem (1.0088 r100):
 TeraKron - Organize. Proteja. Cresça.
 Candidato 1.0088 r93 - 09/12/2026 (homologação local; não ativado na web)
 r93: conciliar pelo extrato do banco.
@@ -184,3 +190,5 @@ r79: Carteira mobile compacta com navegação horizontal e filtros de conta/per�
 r81: Dica do Dia no cabeçalho do celular no layout Leve.
 
 r82: resumo recolhível da Carteira no celular.
+
+12/12/2026 - r96: Cartões compactos no celular; primeira fatura e calendário em Ações e detalhes. Desktop preservado.

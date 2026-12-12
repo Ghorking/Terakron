@@ -279,6 +279,7 @@ function setMode(mode) {
   if(password.strengthBox){password.strengthBox.hidden=!(signupPassword||choosing);password.updateStrength();}
   byId('access-confirmation-field').hidden=!(choosing||signupPassword);byId('access-confirmation').disabled=!(choosing||signupPassword);byId('access-confirmation').required=choosing||signupPassword;byId('access-confirmation').value='';byId('access-confirmation').type='password';setPasswordEye(false,'access-show-confirmation','confirmação da senha');
   byId('access-password-label').textContent=validating?'Código de recuperação':choosing?'Nova senha':mailValidating?'Senha temporária recebida por e-mail':signupPassword?'Criar senha':'Senha';
+  byId('legacy-invite-fields').hidden=true;byId('legacy-invite-fields').open=false;
   byId('invite-field').hidden=!register;byId('invite').disabled=!register;byId('invite').required=false;byId('invite-consent').disabled=!register;byId('invite-consent').required=register;
   if(login){
     byId('invite').value='';
@@ -862,8 +863,8 @@ async function refresh(options) {
         copy.type = 'button';
         copy.className = 'icon';
         setUiGlyph(copy,'copy','⧉');
-        copy.title = 'Copiar lançamento';
-        copy.setAttribute('aria-label', 'Copiar ' + item.description);
+        copy.title = 'Clonar lançamento';
+        copy.setAttribute('aria-label', 'Clonar lançamento: ' + item.description);
         copy.addEventListener('click', () => copyStatementEntry(item, copy));
         actions.append(copy);
       }
@@ -890,10 +891,22 @@ async function refresh(options) {
         copy.type = 'button';
         copy.className = 'icon';
         setUiGlyph(copy,'copy','⧉');
-        copy.title = 'Copiar lançamento';
-        copy.setAttribute('aria-label', 'Copiar ' + item.description);
+        copy.title = 'Clonar lançamento';
+        copy.setAttribute('aria-label', 'Clonar lançamento: ' + item.description);
         copy.addEventListener('click', () => copyStatementEntry(item, copy));
         actions.append(copy);
+      }
+      // 1.0089 r2: lançamento gerado por compra, venda, resgate ou provento — editar e excluir abrem a operação de origem
+      // em pop-up sobre o Extrato (posição, caixa e histórico continuam coerentes).
+      if (ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange) {
+        const row = {entry_id: String(ledgerLock.operation_entry), label: 'Extrato', name: item.description};
+        for (const [action, glyph, symbol, title] of [['edit','edit','✎','Corrigir a operação de origem'],['delete','delete','⌫','Excluir a operação de origem']]) {
+          const button = document.createElement('button');
+          button.type = 'button'; button.className = 'icon'; setUiGlyph(button, glyph, symbol);
+          button.title = title; button.setAttribute('aria-label', title + ': ' + item.description);
+          button.addEventListener('click', () => window.terakronInvestmentChange(row, action, async () => refresh()));
+          actions.append(button);
+        }
       }
       const deletionId=item.deletable_entry_id??item.entry_id;
       if (!ledgerLock && (deletionId || item.occurrence) && !item.card_payment_id) {
@@ -8365,13 +8378,41 @@ removalForm.addEventListener('submit',async event=>{
   const media=matchMedia('(max-width:600px)');
   let openInvoiceMenu=null;
   function compact(menu){return media.matches||menu.classList.contains('invoice-row-menu');}
+  function prepareCompactMenuOpen(menu){
+    if(!compact(menu)||menu.open)return;
+    for(const other of document.querySelectorAll('.mobile-row-actions[open]')){
+      if(other!==menu&&compact(other))other.open=false;
+    }
+    openInvoiceMenu=menu;
+  }
   function positionInvoiceMenu(menu){
+    if(media.matches&&menu?.closest('table')?.id==='entries'){
+      positionStatementMenu(menu);return;
+    }
     if(!menu?.isConnected||!menu.open||media.matches)return;
     const summary=menu.firstElementChild,list=summary.nextElementSibling;
     const anchor=summary.getBoundingClientRect();
     const left=Math.max(8,Math.min(anchor.right-list.offsetWidth,innerWidth-list.offsetWidth-8));
     const top=anchor.bottom+list.offsetHeight+12<=innerHeight
       ?anchor.bottom+4:Math.max(8,anchor.top-list.offsetHeight-4);
+    list.style.left=left+'px';
+    list.style.top=top+'px';
+  }
+  function positionStatementMenu(menu){
+    if(!menu?.isConnected||!menu.open||!media.matches)return;
+    const summary=menu.firstElementChild,list=summary.nextElementSibling;
+    const anchor=summary.getBoundingClientRect();
+    const left=Math.max(8,Math.min(anchor.right-list.offsetWidth,innerWidth-list.offsetWidth-8));
+    const viewport=window.visualViewport;
+    const viewportTop=viewport?.offsetTop||0;
+    const viewportBottom=viewportTop+(viewport?.height||innerHeight);
+    const nav=document.querySelector('#workspace .workspace-nav');
+    const navTop=nav&&getComputedStyle(nav).display!=='none'?nav.getBoundingClientRect().top:viewportBottom;
+    const bottom=Math.min(viewportBottom-8,navTop>0?navTop-8:viewportBottom-8);
+    if(anchor.top>=bottom||anchor.bottom<=viewportTop){menu.open=false;return;}
+    list.style.maxHeight=Math.max(28,bottom-viewportTop-8)+'px';
+    const top=anchor.bottom+list.offsetHeight+4<=bottom?anchor.bottom+4:
+      Math.max(viewportTop+8,Math.min(anchor.top-list.offsetHeight-4,bottom-list.offsetHeight));
     list.style.left=left+'px';
     list.style.top=top+'px';
   }
@@ -8391,10 +8432,13 @@ removalForm.addEventListener('submit',async event=>{
       if(invoice)menu.classList.add('invoice-row-menu');
       const summary=document.createElement('summary');summary.textContent='⋮';
       summary.setAttribute('aria-label','Ações do lançamento');
+      summary.addEventListener('click',()=>prepareCompactMenuOpen(menu));
       const list=document.createElement('div');list.className='mobile-row-action-list';
       for(const button of buttons){
         const label=document.createElement('span');label.className='mobile-action-label';
-        label.textContent=button.getAttribute('aria-label')||button.title||'Ação';
+        label.dataset.fullLabel=button.getAttribute('aria-label')||button.title||'Ação';
+        label.dataset.shortLabel=host.closest('table')?.id==='entries'?(label.dataset.fullLabel.startsWith('Clonar')?'Clonar lançamento':label.dataset.fullLabel.replace(/^(Editar|Copiar|Excluir)(?:\s.+)?$/,'$1')):label.dataset.fullLabel;
+        label.textContent=media.matches?label.dataset.shortLabel:label.dataset.fullLabel;
         button.append(label);list.append(button);
         button.addEventListener('click',()=>{
           if(!compact(menu))return;
@@ -8407,15 +8451,16 @@ removalForm.addEventListener('submit',async event=>{
         menu.quickEdit=list.querySelector('[data-invoice-quick-edit]');
         menu.editNext=menu.quickEdit?.nextElementSibling||null;
         placeQuickEdit(menu);
+      for(const label of menu.querySelectorAll('.mobile-action-label'))label.textContent=media.matches?label.dataset.shortLabel:label.dataset.fullLabel;
       }
       menu.addEventListener('toggle',()=>{
-        if(invoice&&menu.open)openInvoiceMenu=menu;
+        if(menu.open&&compact(menu))openInvoiceMenu=menu;
         else if(openInvoiceMenu===menu)openInvoiceMenu=null;
         if(!menu.open||!compact(menu))return;
         for(const other of document.querySelectorAll('.mobile-row-actions[open]')){
           if(other!==menu&&compact(other))other.open=false;
         }
-        if(invoice)positionInvoiceMenu(menu);
+        if(invoice||host.closest('table')?.id==='entries')positionInvoiceMenu(menu);
       });
       menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;summary.focus();event.preventDefault();event.stopPropagation();}});
     }
@@ -8436,15 +8481,18 @@ removalForm.addEventListener('submit',async event=>{
     }).observe(table.tBodies[0],{childList:true,subtree:true});decorate(table);
   }
   document.addEventListener('pointerdown',event=>{
-    if(!media.matches&&openInvoiceMenu?.open&&!openInvoiceMenu.contains(event.target))openInvoiceMenu.open=false;
+    if(openInvoiceMenu?.open&&!openInvoiceMenu.contains(event.target))openInvoiceMenu.open=false;
   });
   const updateInvoiceMenu=()=>positionInvoiceMenu(openInvoiceMenu);
   window.addEventListener('scroll',updateInvoiceMenu,true);
   window.addEventListener('resize',updateInvoiceMenu);
+  window.visualViewport?.addEventListener('resize',updateInvoiceMenu);
+  window.visualViewport?.addEventListener('scroll',updateInvoiceMenu);
   media.addEventListener('change',()=>{
     for(const menu of document.querySelectorAll('.mobile-row-actions')){
       menu.open=!compact(menu);
       placeQuickEdit(menu);
+      for(const label of menu.querySelectorAll('.mobile-action-label'))label.textContent=media.matches?label.dataset.shortLabel:label.dataset.fullLabel;
     }
   });
 })();
@@ -9639,9 +9687,52 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const cash=field('cash_account','Conta do crédito','select',accountOptions);
    const settlement=field('settlement_day',payout?'Data do pagamento':'Data da liquidação','date');
    const quantity=payout?null:field('quantity','Quantidade');
-   const proceeds=field('proceeds','Valor líquido a receber (R$)');
+   // 1.0089 r2: venda/resgate com valor bruto, IRRF, IOF e outras despesas; o líquido é calculado (e pode ser editado).
+   const costs=payout?null:{gross:field('gross','Valor bruto (R$)'),irrf:field('irrf','IRRF (R$)'),
+     iof:field('iof','IOF (R$)'),other_costs:field('other_costs','Outras despesas (R$)')};
+   const proceeds=field('proceeds',payout?'Valor líquido a receber (R$)':'Valor líquido (R$)');
    field('receipt',payout?'Comprovante (opcional)':'Referência do comprovante (opcional)').maxLength=80;
    proceeds.inputMode='decimal';
+   const quoteNote=make('small','');quoteNote.className='investment-quote-note';quoteNote.setAttribute('aria-live','polite');
+   if(quantity)quantity.closest('label').append(quoteNote);
+   if(costs){
+     for(const node of Object.values(costs)){node.inputMode='decimal';node.required=false;}
+     const parseMoney=text=>{const clean=String(text).trim();if(!clean)return 0;
+       const n=Number((/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(clean)?clean.replaceAll('.',''):clean).replace(',','.'));return Number.isFinite(n)?n:NaN;};
+     let netTyped=false,quantityTyped=false,quoteRun=0;
+     quoteNote.reset=()=>{netTyped=quantityTyped=false;quoteRun++;};
+     proceeds.addEventListener('input',event=>{if(event.isTrusted)netTyped=Boolean(proceeds.value.trim());});
+     quantity.addEventListener('input',event=>{if(event.isTrusted){quantityTyped=Boolean(quantity.value.trim());if(quantityTyped)quoteNote.textContent='';}});
+     const recompute=()=>{
+       const gross=parseMoney(costs.gross.value);
+       if(!(gross>0)||netTyped)return;
+       const net=gross-parseMoney(costs.irrf.value)-parseMoney(costs.iof.value)-parseMoney(costs.other_costs.value);
+       if(Number.isFinite(net))proceeds.value=net.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+     };
+     // a máscara de moeda formata o campo depois do evento; calcula em seguida, com o valor já formatado.
+     for(const node of Object.values(costs))for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(recompute,0));
+     // Resgate de fundo com CNPJ: busca a cota da data na CVM e calcula a quantidade (bruto ÷ cota). A pessoa pode editar.
+     const fundKinds=['Fundo','Fundo de renda fixa','Fundo multimercado','Fundo de ações','Fundo cambial','FMP-FGTS'];
+     async function autoQuantity(){
+       const run=++quoteRun,chosen=data.assets.find(a=>String(a.id)===asset.value);
+       if(quantityTyped||operation.value!=='redeem'||!chosen||!chosen.cnpj||!fundKinds.includes(chosen.kind)||!day.value)return;
+       const gross=parseMoney(costs.gross.value)||parseMoney(proceeds.value);
+       if(!(gross>0))return;
+       quoteNote.textContent='Consultando a cota na CVM…';
+       try{
+         const q=await api('/api/workspaces/'+workspace+'/investment-fund-quote/'+chosen.id+'?ate='+day.value);
+         if(run!==quoteRun||quantityTyped)return;
+         if(!q.valor){quoteNote.textContent='Cota não encontrada; informe a quantidade.';return;}
+         const unit=Number(q.valor);
+         quantity.value=String(Number((gross/unit).toFixed(8))).replace('.',',');
+         quantity.dispatchEvent(new Event('change',{bubbles:true}));
+         quoteNote.textContent='Cota de '+noteDay(q.data||day.value)+': '+String(q.valor).replace('.',',')+' (CVM). Quantidade calculada pelo '+
+           (parseMoney(costs.gross.value)>0?'valor bruto':'valor líquido (aproximada; informe o bruto)')+'; pode editar.';
+       }catch(error){if(run===quoteRun)quoteNote.textContent='Cota indisponível agora ('+error.message+'). Informe a quantidade.';}
+     }
+     for(const node of [costs.gross,proceeds])node.addEventListener('change',autoQuantity);
+     for(const node of [asset,day,operation])node.addEventListener('change',()=>{if(!quantityTyped)quoteNote.textContent='';autoQuantity();});
+   }
    for(const node of [quantity].filter(Boolean)){node.inputMode='decimal';node.setAttribute('data-investment-decimal','');}
    const hint=make('small','Informe o principal que está saindo da posição. Inclua rendimentos no valor líquido recebido.');
    if(quantity)quantity.closest('label').append(hint);hint.hidden=true;
@@ -9728,6 +9819,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const valid=()=>current(sequence)&&choice.value===(payout?'payout-new':'investment-exit')&&fields.isConnected;
      const values=Object.fromEntries(Object.entries(inputs).map(([name,input])=>[name,input.value.trim()]));
      if(!payout)values.quantity=decimalForPayload(values.quantity);
+     if(!payout)for(const key of ['gross','irrf','iof','other_costs'])values[key]=decimalForPayload(values[key]);
      values.proceeds=decimalForPayload(values.proceeds);
      const address='/api/workspaces/'+scope+(payout?'/investment-payout':'/investment-disposal');
      lock(true);
@@ -9751,6 +9843,10 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          // r65: um único crédito compatível já no Extrato é vinculado direto (Wilson: etapa desnecessária); só pergunta com mais de um.
          if(next.matches.length>1){cashPanel.hidden=false;options.disabled=false;status.textContent='';
            options.querySelector('input')?.focus();return;}
+         // 1.0089 r2: provável duplicidade (outro provento do mesmo ativo, conta e pagamento) — avisa e pede um segundo clique.
+         if(next.warnings?.length){cashPanel.hidden=false;options.disabled=false;
+           for(const text of next.warnings){const warn=make('p','⚠ '+text);warn.className='investment-date-warning';options.append(warn);}
+           status.textContent='Confira o aviso e clique de novo para registrar.';return;}
        }
        const target=options.querySelector('input:checked')?.value;
        if(!target)return;
@@ -9762,6 +9858,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        if(!valid())return;
        if(quantity)quantity.value='';
        proceeds.value='';inputs.receipt.value='';lastCommand='';reset();
+       if(costs){for(const node of Object.values(costs))node.value='';quoteNote.textContent='';quoteNote.reset?.();}
        status.textContent=(payout?'Provento registrado. ':operation.value==='redeem'?'Resgate registrado. ':'Venda registrada. ')+
          (saved.cash_choice==='link'?'Crédito existente vinculado.':
            saved.cash_state==='planned'?'Crédito previsto no Extrato.':'Crédito lançado no Extrato.');
@@ -10379,6 +10476,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    modal.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
    sync();
  }
+ // 1.0089 r2: o Extrato corrige ou exclui o lançamento gerado por investimento pela própria operação de origem, em pop-up.
+ window.terakronInvestmentChange=(row,action,done)=>openInvestmentCorrection(row,action,'/api/workspaces/'+workspace+'/',done||(async()=>{}));
  async function portfolioHome(records,base,latest){
    resetHome();
    function element(tag,label){
@@ -14975,3 +15074,43 @@ ledgerIconBar(byId('card-statement'),byId('card-statement-bulk-status'),null);
   new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['data-layout']});
   update();
 })();
+
+// r96: reutiliza os mesmos elementos e ações; apenas muda o agrupamento mobile.
+(function mobileCardDetails(){
+ function setup(){
+  const picker=document.querySelector('#cards-view .account-picker'),details=document.getElementById('invoice-options');
+  if(!picker||!details)return;
+  const homes=new Map();
+  const tabs=[...document.querySelectorAll('#card-consultations>button')].map((node,index)=>({node,text:node.textContent,aria:node.getAttribute('aria-label'),title:node.getAttribute('title'),short:['Fatura','Compras','Faturas','Pagamentos'][index]}));
+  function arrange(){
+   const narrow=matchMedia('(max-width:600px)').matches;
+   for(const tab of tabs){
+    const text=narrow?tab.short:tab.text;if(tab.node.textContent!==text)tab.node.textContent=text;
+    for(const [attr,value] of [['aria-label',narrow?(tab.aria||tab.text):tab.aria],['title',narrow?(tab.title||tab.text):tab.title]]){
+     if(value===null)tab.node.removeAttribute(attr);else tab.node.setAttribute(attr,value);
+    }
+   }
+   for(const id of ['card-first-invoice','card-rule']){
+    const node=document.getElementById(id);if(!node)continue;
+    let home=homes.get(id);
+    if(!home||home.node!==node){
+     const marker=document.createComment('original '+id);node.before(marker);home={node,marker};homes.set(id,home);
+    }
+    if(narrow){if(node.parentElement!==details)details.append(node);}
+    else if(home.marker.parentNode&&node.previousSibling!==home.marker)home.marker.after(node);
+   }
+  }
+  arrange();
+  new MutationObserver(arrange).observe(picker,{childList:true});
+  window.addEventListener('resize',arrange);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+})();
+
+// Convites antigos permanecem acessíveis pela ajuda, fora do cadastro público.
+byId('legacy-invite-open').addEventListener('click',()=>{
+ accessGeneration++;signupContext=null;status();
+ byId('access-help-dialog').close();setMode('register');
+ byId('legacy-invite-fields').hidden=false;byId('legacy-invite-fields').open=true;
+ byId('alias').focus();
+});

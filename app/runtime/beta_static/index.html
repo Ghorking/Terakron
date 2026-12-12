@@ -128,7 +128,7 @@
           </button>
 </div></div>
         <div id="invite-field" hidden>
-          <details><summary>Já tenho um convite</summary>
+          <details id="legacy-invite-fields" hidden><summary>Convite anteriormente recebido</summary>
           <label for="invite">Código do convite</label>
           <input id="invite" name="invite" type="password" inputmode="numeric" pattern="[0-9]{4}|[A-Za-z0-9_\-]{43}" minlength="4" maxlength="43" autocomplete="off" aria-describedby="invite-hint" disabled>
           <small id="invite-hint" class="panel-note">Use os quatro dígitos ou o código original do convite para seu apelido reservado.</small></details>
@@ -139,7 +139,7 @@
       </form>
       <p><a href="/conheca">Conheça os recursos do TeraKron</a></p>
     </section>
-    <dialog id="access-help-dialog" aria-labelledby="access-help-title"><h2 id="access-help-title">Preciso de ajuda</h2><p>Para ajuda com seu acesso, escreva para <a href="mailto:suporte@terakron.com.br">suporte@terakron.com.br</a>. Não envie sua senha ou os códigos recebidos por e-mail.</p><div class="actions"><button id="support-recovery" type="button">Recebi um código de recuperação do suporte</button><button type="button" id="access-about">Sobre esta beta</button><button type="button" id="access-help-close" data-confirm-back>Voltar</button></div></dialog>
+    <dialog id="access-help-dialog" aria-labelledby="access-help-title"><h2 id="access-help-title">Preciso de ajuda</h2><p>Para ajuda com seu acesso, escreva para <a href="mailto:suporte@terakron.com.br">suporte@terakron.com.br</a>. Não envie sua senha ou os códigos recebidos por e-mail.</p><div class="actions"><button id="support-recovery" type="button">Recebi um código de recuperação do suporte</button><button type="button" id="access-about">Sobre esta beta</button><button type="button" id="legacy-invite-open">Usar um convite já recebido</button><button type="button" id="access-help-close" data-confirm-back>Voltar</button></div></dialog>
     <section id="workspace" hidden>
       <aside id="email-completion-banner" class="panel-note" hidden><span>Complete seu cadastro com um e-mail válido e confirme o código recebido.</span> <button id="complete-email" type="button">Completar cadastro</button></aside>
       <nav class="workspace-nav" aria-label="Área financeira"><div class="workspace-tabs">

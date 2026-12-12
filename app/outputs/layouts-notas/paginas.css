@@ -1005,3 +1005,173 @@ dialog .actions{align-items:center}
  #investment-home .investment-income-calendar>header h3{font-size:.78rem;margin:0}
  #investment-home .investment-income-calendar>header p{font-size:.65rem;line-height:1.3;margin:4px 0}
 }
+
+/* r94: prioriza a consulta mobile, preservando aviso, ações e estados. */
+@media(max-width:600px){
+ #email-completion-banner:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 12px!important;padding:6px 8px!important;font-size:11px!important;line-height:1.3}
+ #email-completion-banner>span{font-size:inherit;line-height:inherit;margin:0}
+ #email-completion-banner>#complete-email{font-size:11px!important;line-height:1.25;max-width:94px;min-height:36px;margin:0!important;padding:4px 6px!important;white-space:normal}
+ #investment-home .toolbar:has(.investment-income-title){gap:4px 8px!important}
+ #investment-home .toolbar>.investment-income-title{margin:0!important;padding:0!important;font-size:14px!important;line-height:1.3}
+ #investment-home .toolbar:has(.investment-income-title)>label{font-size:11px!important;line-height:1.2;gap:2px}
+ #investment-home .toolbar:has(.investment-income-title)>label>select{height:34px!important;min-height:34px!important;font-size:12px!important;padding:4px 8px!important}
+ #investment-home .investment-income-actions{align-items:center!important;gap:4px!important;padding:0!important}
+ #investment-home .investment-income-actions>button{font-size:11px!important;min-height:34px!important;line-height:1.2!important;padding:6px!important;align-self:center}
+ #investment-home .investment-income-more{padding:0!important;border:0!important;min-height:0!important;background:transparent!important;align-self:center}
+ #investment-home .investment-income-more>summary{padding:6px 10px!important;min-height:34px!important;border:0!important;background:transparent!important;line-height:1.2}
+ #investment-home .investment-income-more-menu{line-height:1.4}
+ #investment-home .investment-income-metrics{gap:6px!important;margin:6px 0!important}
+ #investment-home .investment-income-metrics>.investment-review-totals{padding:7px 8px!important;border-radius:6px;line-height:1.3}
+ #investment-home .investment-income-metrics dt{font-size:10px!important;line-height:1.3!important}
+ #investment-home .investment-income-metrics dd{font-size:13px!important;line-height:1.3!important;margin:3px 0 0!important}
+ #investment-home .investment-income-metrics small{font-size:10px!important;line-height:1.3!important}
+ #investment-home .investment-income-calendar>header{align-items:flex-start;gap:8px}
+ #investment-home .investment-income-calendar>header h3{font-size:12px!important;line-height:1.3!important}
+ #investment-home .investment-income-calendar>header p{font-size:10px!important;line-height:1.35!important}
+ #investment-home .investment-income-calendar>header button{font-size:11px;min-height:34px;padding:4px 6px}
+}
+/* r95: Cartões e Orçamento compactos; mesmas ações e ícones. */
+@media(max-width:600px){
+ #cards-view .leve-cards-hello{margin:0 0 6px;padding:0}
+ #cards-view .leve-cards-hello h1{font-size:14px;margin:0 0 3px;line-height:1.3}
+ #cards-view .leve-cards-hello p{font-size:11px;margin:0;line-height:1.3}
+ #cards-view .account-picker{padding:8px 10px!important}
+ #cards-view .account-picker>.row{margin:0 0 4px}
+ #cards-view #card-picker-title{font-size:13px;margin:0;line-height:1.3}
+ #cards-view .account-picker>.month-navigation{margin:4px 0}
+ #cards-view .account-picker>.month-navigation input{font-size:12px;min-height:34px;height:34px}
+ #cards-view #invoice-options{margin:4px 0;padding:0;border:0}
+ #cards-view #invoice-options>summary{font-size:11px;padding:5px 0;line-height:1.3}
+ #cards-view #card-consultations{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;margin:6px 0 0!important;padding:0!important}
+ #cards-view #card-consultations>button{font-size:11px!important;line-height:1.2!important;padding:5px 7px!important;min-height:34px!important;margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ #cards-view .ledger>.statement-header{gap:4px;margin-bottom:6px;padding-bottom:6px}
+ #cards-view #cards-title{font-size:14px!important;margin:0;line-height:1.3}
+ #cards-view #card-message{font-size:11px;line-height:1.35;margin:6px 0}
+ #budget-view{padding:10px!important}
+ #budget-view>.statement-header{gap:6px;margin:0 0 8px;padding-bottom:6px;align-items:center}
+ #budget-view>.statement-header>div:first-child{min-width:0;flex:1}
+ #budget-view #budget-title{font-size:14px;margin:0 0 4px;line-height:1.3}
+ #budget-view>.statement-header .panel-note{font-size:11px;line-height:1.3;margin:0}
+ #budget-view>.statement-header>.toolbar{margin:0;gap:4px}
+ #budget-view .budget-filters{gap:6px;align-items:end;margin:0 0 6px}
+ #budget-view .budget-filters label{font-size:11px;line-height:1.2}
+ #budget-view .budget-filters input,#budget-view .budget-filters select{font-size:12px;min-height:34px;height:34px}
+ #budget-view .budget-month-summary{padding:8px 10px;margin:6px 0;font-size:11px;line-height:1.3}
+ #budget-view .budget-month-summary h2,#budget-view .budget-month-summary h3{font-size:12px;margin:4px 0 6px;line-height:1.3}
+ #budget-view .budget-month-summary dl{margin:4px 0;gap:4px 8px}
+ #budget-view .budget-month-summary dt,#budget-view .budget-month-summary dd{font-size:11px;line-height:1.3;margin:0}
+ #budget-view #budget-message{font-size:12px;line-height:1.3;margin:6px 0}
+}
+@media(max-width:600px){
+ #cards-view #leve-card-cards{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 6px}
+ #cards-view #leve-card-cards .leve-card-item{flex:0 0 180px;min-width:0;max-width:calc(100vw - 48px);height:auto;min-height:58px}
+ #cards-view #leve-card-cards .leve-card-item>button:first-child{width:100%;min-width:0;min-height:58px;height:auto;padding:8px 30px 8px 8px}
+ #cards-view #leve-card-cards .account-bank-identity{min-width:0;width:100%;gap:6px}
+ #cards-view #leve-card-cards .account-bank-identity>span{min-width:0;flex:1;display:block}
+ #cards-view #leve-card-cards .leve-account-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.3}
+ #cards-view #leve-card-cards .leve-account-balance{display:block;white-space:nowrap;font-size:11px;line-height:1.3;margin-top:3px}
+ #cards-view #invoice-compact-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #cards-view #selected-invoice-payments{font-size:11px;line-height:1.3}
+ #cards-view #selected-invoice-payments p{font-size:11px;margin:4px 0}
+ #cards-view #selected-invoice-payments button{font-size:11px;min-height:34px;padding:5px 6px}
+ #cards-view #invoice-options #card-first-invoice{font-size:11px;line-height:1.3;margin:6px 0}
+ #cards-view #invoice-options #card-rule{font-size:11px;line-height:1.3;margin:6px 0}
+}
+
+@media(max-width:600px){
+ #cards-view{gap:8px!important}
+ #cards-view .leve-cards-hello{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
+ #cards-view .leve-cards-hello p{font-size:10px;line-height:1.3}
+ #cards-view #leve-cards-holder{margin:0}
+ #cards-view #selected-invoice-payments>section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px}
+ #cards-view #selected-invoice-payments>section>.panel-note{margin:0;white-space:nowrap}
+ #cards-view #selected-invoice-payments>section>.toolbar{display:flex;flex-wrap:nowrap;gap:4px;margin:0}
+ #cards-view #card-consultations{display:flex!important;flex-wrap:nowrap!important;gap:3px!important;overflow-x:auto;scrollbar-width:thin}
+ #cards-view #card-consultations>button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:10.5px!important;padding:5px!important;min-height:34px!important}
+}
+
+@media(max-width:600px){
+ body:not(:has(#workspace:not([hidden])))>.app-header{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between!important;gap:4px 8px;padding:6px 12px!important;min-height:48px}
+ body:not(:has(#workspace:not([hidden])))>.app-header .brand{order:0;flex:0 1 auto;margin:0;min-width:0}
+ body:not(:has(#workspace:not([hidden])))>.app-header .brand :is(img,svg.appearance-logo){width:96px!important;height:auto!important}
+ body:not(:has(#workspace:not([hidden])))>.app-header .brand-tagline{font-size:9px;line-height:1.2}
+ body:not(:has(#workspace:not([hidden])))>.app-header .header-start{order:1;margin:0;min-width:0}
+ body:not(:has(#workspace:not([hidden])))>.app-header .tag{font-size:9px;line-height:1.2;max-width:155px;white-space:normal;padding:3px 5px}
+ body:not(:has(#workspace:not([hidden])))>main{padding:8px 12px!important}
+ #access{margin:8px auto!important;padding:14px!important;width:100%;max-width:420px}
+ #access>.access-logo,#access>.brand-slogan{display:none}
+ #access-title{font-size:16px!important;line-height:1.3;margin:0 0 6px!important}
+ #access-help{font-size:12px!important;line-height:1.35;margin:0 0 10px!important}
+ #access-form{display:grid;gap:5px;margin:0}
+ #access label{font-size:12px;line-height:1.3;margin:0}
+ #access input:not([type=checkbox]){font-size:14px;min-height:40px;height:40px;margin:0;padding-block:7px}
+ #access .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;margin:6px 0 0}
+ #access .actions>button{font-size:12px;min-height:34px;margin:0;padding:6px;line-height:1.3}
+ #access-submit,#access-mode,#signup-correct-email,#signup-resend{grid-column:1/-1}
+ #access-operator-recovery{grid-column:1/-1}
+ #access-recovery:not([hidden])~#access-operator-recovery{grid-column:auto}
+ #access>p:last-child{margin:8px 0 0;font-size:11px;line-height:1.3}
+ #access .notice-consent{display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.35;margin:6px 0}
+ #access .notice-consent input{flex:0 0 auto;margin-top:2px}
+ #access #legacy-invite-fields:not([hidden]){padding:6px 0;font-size:11px}
+ #access #invite-hint{font-size:10px;line-height:1.3}
+}
+
+/* r98: resumo do Extrato compacto; indicadores e ações preservados. */
+@media (max-width:600px){
+ :root[data-layout="leve"] #workspace #ledger-view:not([hidden]){gap:10px}
+ :root[data-layout="leve"] #ledger-view>.leve-hello h1{font-size:16px;line-height:1.3;margin:0}
+ :root[data-layout="leve"] #ledger-view>.leve-hello p{font-size:11px;line-height:1.3;margin:2px 0 0}
+ :root[data-layout="leve"] #ledger-view>.leve-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:10px 12px;border-radius:12px;min-width:0}
+ :root[data-layout="leve"] #ledger-view>.leve-summary>div{min-width:0}
+ :root[data-layout="leve"] #ledger-view>.leve-summary span{font-size:11px;line-height:1.25}
+ :root[data-layout="leve"] #ledger-view>.leve-summary strong{display:block;font-size:clamp(14px,4vw,16px);line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+ :root[data-layout="leve"] #ledger-view>.leve-summary>.leve-summary-total{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+ :root[data-layout="leve"] #ledger-view>.leve-summary>.leve-summary-total>span{max-width:45%}
+ :root[data-layout="leve"] #ledger-view>.leve-summary [data-leve-total]{font-size:clamp(17px,4.7vw,20px);white-space:nowrap}
+ :root[data-layout="leve"] #ledger-view>.leve-summary>div:has([data-leve-metric="projected"]){grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+ :root[data-layout="leve"] #ledger-view>.leve-summary>.leve-summary-scope{margin:0;font-size:10px;line-height:1.25}
+ :root[data-layout="leve"] #ledger-view #leve-accounts-holder{min-width:0}
+ :root[data-layout="leve"] #ledger-view #leve-account-cards{grid-auto-columns:132px;gap:6px;padding-bottom:4px}
+ :root[data-layout="leve"] #ledger-view #leve-account-cards>.leve-account-card>button[data-account-id]{min-height:48px;padding:6px 24px 6px 7px;font-size:11px;line-height:1.25;border-radius:10px}
+ :root[data-layout="leve"] #ledger-view #leve-account-cards .leve-account-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :root[data-layout="leve"] #ledger-view #leve-account-cards .leve-account-balance{font-size:12px}
+ :root[data-layout="leve"] #ledger-view #leve-account-cards>.leve-account-add{min-height:48px;border-radius:10px}
+}
+
+/* r99: menu de ações curto e seleção junto das ações, sem remover funções. */
+.mobile-selection-row{display:none}
+@media(max-width:600px){
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions{width:100%}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions[open]>.mobile-row-action-list{width:min(180px,100%);box-sizing:border-box;margin-left:auto;padding:4px;gap:0}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon{min-height:34px;margin:0;padding:5px 7px;gap:7px;line-height:1.25}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-action-label{font-size:12px;white-space:normal;overflow-wrap:normal}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-selection-row{display:flex;align-items:center;gap:7px;margin:0;padding:5px 7px;font-size:11px;line-height:1.3;min-height:34px;box-sizing:border-box;border-bottom:1px solid var(--workspace-line)}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-selection-row input{margin:0;min-width:24px;min-height:24px;flex:0 0 auto}
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr>.bulk-selection-cell:empty{display:none!important}
+}
+
+/* r100: ações compactas em linhas carregadas dinamicamente. */
+@media(max-width:600px){
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon{min-height:32px;margin:0;padding:3px 7px;line-height:1.2}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-selection-row{min-height:32px;padding:3px 7px}
+}
+
+/* 10089-r1: seleção na linha e menu sobreposto compacto, sem alterar o desktop. */
+@media(max-width:600px){
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(>.entry-description){grid-template-columns:minmax(0,1fr) max-content 28px 28px!important;column-gap:3px}
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(>.entry-description)>.bulk-selection-cell,
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(.mobile-row-actions[open])>.bulk-selection-cell,
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(.mobile-row-actions:not([open]))>.bulk-selection-cell{display:flex!important;grid-area:1/3/3/4!important;align-items:center;justify-content:center;align-self:center;justify-self:center;position:static!important;width:28px!important;min-width:28px!important;height:32px;min-height:32px;margin:0!important;padding:0!important;z-index:auto;background:transparent}
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody .bulk-selection-cell input[type=checkbox]{appearance:auto;display:block;flex:0 0 16px;width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:16px;max-height:16px;padding:0;margin:0!important;position:relative;inset:auto!important}
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody .bulk-selection-cell input[type=checkbox]::before{inset:-6px}
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(>.entry-description)>td.table-actions,
+ :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(.mobile-row-actions[open])>td.table-actions{grid-area:1/4/3/5!important;justify-self:center;align-self:center;display:flex;justify-content:center;width:28px!important;min-width:28px!important;margin:0;padding:0}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions{width:28px;min-width:0}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions>summary{width:28px;min-width:28px;height:32px;min-height:32px;padding:0;margin:0}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions[open]>.mobile-row-action-list{position:fixed!important;display:flex;flex-direction:column;align-items:stretch;z-index:60;width:168px!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 96px);overflow:auto;margin:0!important;padding:3px!important;gap:0!important;background:var(--workspace-panel,#fff);border:1px solid var(--workspace-line,#d5e0e6);box-shadow:0 3px 10px #18342e26;box-sizing:border-box}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:28px;height:auto;gap:7px;margin:0!important;padding:2px 6px!important;line-height:1.15}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon>.mobile-action-label{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;min-width:0}
+ :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions>summary:focus-visible,
+ :root[data-layout="leve"] #workspace #ledger-view #entries .bulk-selection-cell input:focus-visible{outline:2px solid var(--workspace-accent,#286889);outline-offset:2px}
+}

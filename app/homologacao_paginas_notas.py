@@ -316,6 +316,7 @@ def apply_pages(home, assets):
          investmentAssetPage({body,toolbar:filters,catalogue:[...catalogue.values()],initial:id,tab,cutoff:end,
            account:account.value,base,element,action,money,noteDay,back:()=>refresh(),
            initialPositions:records.positions,assetRecord:id=>records.assets.find(a=>a.id===id),
+           allAccounts:portfolioAccounts,
            accounts:portfolioAccounts.filter(a=>a.active&&['checking','investment','brokerage'].includes(a.account_type||a.type)),
            async reloadPosition(asset, section){
              const updated=await api(base+'investments');
@@ -484,7 +485,7 @@ def apply_pages(home, assets):
     mime, css = assets['/beta.css']
     assets['/beta.css'] = mime, css + b'\n' + (PARTS/'paginas.css').read_bytes() + b'\n' + (PARTS/'resultado-lote.css').read_bytes() + b'\n' + (PARTS/'editar-nota.css').read_bytes()
     for name in ('beta.js','beta.css'):
-        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=139"')
+        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=143"')
     if '/tutorial' in assets:
         tutorial_mime, tutorial = assets['/tutorial']
         opening = b'<article id="entrada-carteira">'
@@ -497,9 +498,9 @@ def apply_pages(home, assets):
                         'No histórico de notas, o clipe identifica PDF anexado ou aguardando liquidação. '
                         'Quando faltar informação de custo ou cotação, a tela informa a limitação.</p>').encode('utf8')
             assets['/tutorial'] = tutorial_mime, tutorial.replace(opening, opening + addition, 1)
-    guide = PARTS / 'tutorial-importacao-1.0087.pdf'
-    if '/tutorial-importacao-1.0087.pdf' in assets and guide.exists():
-        assets['/tutorial-importacao-1.0087.pdf'] = 'application/pdf', guide.read_bytes()
+    guide = PARTS / 'tutorial-importacao-1.0089.pdf'
+    if '/tutorial-importacao-1.0089.pdf' in assets and guide.exists():
+        assets['/tutorial-importacao-1.0089.pdf'] = 'application/pdf', guide.read_bytes()
     return html.encode('utf8')
 
 

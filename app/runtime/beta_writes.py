@@ -296,6 +296,8 @@ class BetaWrites:
         elif action=='investment-private-estimate-preview':optional_fields={'nominal','amortization'}
         elif action=='investment-fund-position':optional_fields={'target_asset','average_price','invested_amount','reference_quote','settlement_day','cash_choice','cash_candidate','settlement_revision','fixed_terms','asset_terms','attachment'}
         elif action=='investment-fund-settlement-preview':optional_fields={'fixed_terms','asset_terms','target_asset'}
+        elif action=='investment-disposal-preview':optional_fields={'gross','irrf','iof','other_costs'}
+        elif action=='investment-disposal':optional_fields={'cash_candidate','gross','irrf','iof','other_costs'}
         elif action in ('investment-disposal','investment-payout','investment-private-payment'):optional_fields={'cash_candidate'}
         elif action in ('investment-operation-change-preview','investment-operation-change'):optional_fields={'values'}
         elif action in ('category-removal','category-removal-preview'):optional_fields={'child_targets'}
