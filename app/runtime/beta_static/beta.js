@@ -10132,6 +10132,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        label.append(input);fields.append(label);
      }
      box.append(identifiers);
+     addAssetNickname(box);
    }
    if(mode==='asset-add')addInitialPosition(box,accounts.filter(eligible));
    submit.textContent=mode==='positions-import'?'Registrar posições marcadas':mode==='cash'?'Consultar':mode.startsWith('account-')?'Abrir cadastro':mode==='asset-archive'?'Inativar ativo':'Salvar';
@@ -10143,6 +10144,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        for(const field of ['name',...identifierFields.map(([name])=>name)]){
          form.elements[field].value=asset?.[field]||'';
        }
+       form.elements.nickname?.terakronNickname?.(asset);
      }
      if(mode==='portfolio-link'){
        const id=form.elements.account.value,bank=form.elements.bank;
@@ -10153,6 +10155,27 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
    }
    box.querySelector('select')?.addEventListener('change',prefill);prefill();
+ }
+ // 1.0089 r5: apelido do ativo — nome prático de duas ou três palavras, sugerido a partir do nome e editável.
+ const nicknameNoise=new Set('FUNDO FUNDOS DE DO DA DOS DAS E EM INVESTIMENTO INVESTIMENTOS COTAS COTA FI FIC FICFI FIF FIM FIA FIRF FII CLASSE SUBCLASSE UNICA ÚNICA RESPONSABILIDADE LIMITADA LTDA S.A. SA S/A LP CP IE RL MULTIMERCADO RENDA FIXA VARIAVEL VARIÁVEL CREDITO CRÉDITO PRIVADO LONGO PRAZO REFERENCIADO DI ACOES AÇÕES IMOBILIARIO IMOBILIÁRIO NO NA EXTERIOR INVESTIDOR QUALIFICADO PROFISSIONAL MASTER PREVIDENCIARIO PREVIDENCIÁRIO ABERTO FECHADO - – /'.split(' '));
+ function suggestAssetNickname(name){
+   name=String(name||'').trim();if(name.length<=24)return '';
+   const kept=name.split(/\s+/).filter(w=>w&&!nicknameNoise.has(w.toUpperCase().replace(/[.,]+$/,''))&&!/^[\d.,\/-]+$/.test(w));
+   const picked=kept.slice(0,3).map(w=>w===w.toUpperCase()&&w.length>3?w[0]+w.slice(1).toLowerCase():w).join(' ').slice(0,40);
+   return picked&&picked.toLowerCase()!==name.toLowerCase()?picked:'';
+ }
+ function addAssetNickname(box){
+   const nameLabel=form.elements.name?.closest('label');if(!nameLabel)return;
+   const label=document.createElement('label'),input=document.createElement('input'),hint=document.createElement('small');
+   label.textContent='Apelido (opcional)';input.name='nickname';input.maxLength=40;input.autocomplete='off';
+   input.placeholder='Duas ou três palavras';hint.className='investment-event-hint investment-nickname-hint';
+   label.append(input,hint);nameLabel.after(label);
+   let typed=false;
+   const offer=()=>{if(typed)return;const s=suggestAssetNickname(form.elements.name.value);input.value=s;hint.textContent=s?'Sugestão a partir do nome; pode editar ou apagar.':'';};
+   input.addEventListener('input',()=>{typed=true;hint.textContent='';});
+   form.elements.name.addEventListener('input',offer);
+   input.terakronNickname=asset=>{typed=Boolean(asset?.nickname);input.value=asset?.nickname||asset?.nickname_suggestion||'';
+     hint.textContent=!asset?.nickname&&asset?.nickname_suggestion?'Sugestão a partir do nome; salve para usar ou apague.':'';};
  }
  // 1.0088 r41: Novo ativo já registra a posição inicial (quantidade 0 por padrão) na conta escolhida.
  function addInitialPosition(box,options){

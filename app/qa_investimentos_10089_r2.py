@@ -151,6 +151,22 @@ with TemporaryDirectory() as folder:
         assert held(fii, other) == 30 and held(target, other) == 0, 'a outra conta não muda'
     print('APROVADO: conversão por conta troca 40 cotas por 20 do novo ativo e preserva a outra conta.')
 
+    # 6) P_INV_APELIDO_CAMPO_01 / SUGESTAO_01: apelido opcional, sugerido e editável.
+    long_name = 'ALFA PRIVATE CREDITO FIC FIM CREDITO PRIVADO RESPONSABILIDADE LIMITADA'
+    nick_asset = req(own + '/asset-add', 201, dict(request_key='qa-10089-r2-apelido-novo', name=long_name, asset_class='Fundo', nickname='Alfa Crédito'), cookie)['asset_id']
+    with db_bound() as (db, _):
+        from investment_records import snapshot
+        found = {a['id']: a for a in snapshot(db)['assets']}
+        revision = found[nick_asset]['revision']
+        assert found[nick_asset]['nickname'] == 'Alfa Crédito', found[nick_asset]
+        assert found[fii]['nickname'] == '' and found[fii]['nickname_suggestion'] == '', 'nome curto não recebe sugestão'
+    req(own + '/asset-edit', 400, dict(request_key='qa-10089-r2-apelido-longo', asset=str(nick_asset), name=long_name, revision=str(revision), nickname='x' * 41), cookie)
+    req(own + '/asset-edit', 200, dict(request_key='qa-10089-r2-apelido-limpa', asset=str(nick_asset), name=long_name, revision=str(revision), nickname=''), cookie)
+    with db_bound() as (db, _):
+        found = {a['id']: a for a in snapshot(db)['assets']}
+        assert found[nick_asset]['nickname'] == '' and found[nick_asset]['nickname_suggestion'] == 'Alfa Private', found[nick_asset]
+    print('APROVADO: apelido do ativo salvo, limitado a 40 caracteres, apagado e sugerido a partir do nome.')
+
 source = (candidate / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange",
                "field('gross','Valor bruto (R$)')", "investment-fund-quote/'+chosen.id+'?ate='", "if(next.warnings?.length)"):

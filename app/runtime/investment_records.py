@@ -293,6 +293,9 @@ def save(db,action,v,actor=None,*,asset_name_limit=100):
         return save_corporate_event(db,v)
     elif action=='event-add':
         db.execute('INSERT INTO investment_events(account,asset,day,description) VALUES(?,?,?,?)',(v['account'],v['asset'],v['day'],text(v['description'],'Evento')))
+    if action in ('asset-add','asset-edit') and 'nickname' in v:
+        from investment_nicknames import store as store_nickname
+        store_nickname(db,asset_id,v.get('nickname'))
     if action in ('asset-add','asset-edit') and identifiers:
         db.execute('''CREATE TABLE IF NOT EXISTS investment_asset_identifiers(
             asset INTEGER REFERENCES investment_assets(id), field TEXT NOT NULL, value TEXT NOT NULL,
@@ -328,6 +331,8 @@ def snapshot(db):
     for asset in assets:
         asset['name'] = asset_display_name(asset['kind'],asset['name'])
         asset['kind'] = asset_class_label(asset['kind'])
+    from investment_nicknames import attach as attach_nicknames
+    attach_nicknames(db,assets)
     result['portfolio_count']=len(portfolios) if len(portfolios)<1000 else db.execute(
         'SELECT count(*) FROM investment_portfolios').fetchone()[0]
     result['active_asset_count']=sum(bool(a['active']) for a in assets) if len(assets)<1000 else db.execute(

@@ -544,7 +544,7 @@ class BetaAccessApp:
                                       ({'payment_mode'} if closing else set()) |
                                       ({'scope','expected_monthly','expected_default','months','expected_schedule','kind','term_end','expected_term'} if write and write[1]=='budget' else set()) |
                                       ({'institution_code'} if write and write[1] in ('account','account-edit') else set()) |
-                                      (ASSET_IDENTIFIERS if write and write[1] in ('asset-add','asset-edit') else set()) | ({'asset_class'} if write and write[1]=='asset-edit' else set()) |
+                                      (ASSET_IDENTIFIERS|{'nickname'} if write and write[1] in ('asset-add','asset-edit') else set()) | ({'asset_class'} if write and write[1]=='asset-edit' else set()) |
                                       ({'return_to_plan'} if write and write[1]=='edit-entry' else set()) |
                                       ({'apply_next'} if write and write[1] in ('edit-occurrence','realize-occurrence') else set()) |
                                       ({'remember_template'} if write and write[1] in EntryTemplates.ACTIONS|EntryTemplates.PREVIEWS else set()) |

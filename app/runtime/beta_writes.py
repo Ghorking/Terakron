@@ -289,7 +289,7 @@ class BetaWrites:
         if action in ('account','account-edit'):optional_fields={'institution_code'}
         elif action == 'edit-entry':optional_fields={'return_to_plan'}
         elif action == 'category-edit':optional_fields={'kind'}
-        elif action in ('asset-add','asset-edit'):optional_fields=investment_records.IDENTIFIERS|({'asset_class'} if action=='asset-edit' else set())
+        elif action in ('asset-add','asset-edit'):optional_fields=investment_records.IDENTIFIERS|{'nickname'}|({'asset_class'} if action=='asset-edit' else set())
         elif action=='position-add':optional_fields={'average_price'}
         elif action=='position-edit':optional_fields={'average_price','remove','new_account'}
         elif action=='event-add':optional_fields=investment_corporate_events.OPTIONAL_FIELDS

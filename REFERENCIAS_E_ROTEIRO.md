@@ -6113,3 +6113,8 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 ### 1.0089 r4 — 12/12/2026 (homologação local 50941, ATIVA)
 - P_INV_EVENTOS_MENU_ATIVO_01: página do ativo, menu Novo lançamento ganhou Evento corporativo (abre o cadastro de eventos com ativo e conta preenchidos; oculto em título privado). Conferência na tela não concluída na 50990 (a página do ativo não abriu pelo script); aceite do titular pendente.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 133a14bb0d9f9fc59991d6ef0ebb9bd65e0b3da00b11df5d9b321e63b4bc96ce; backup backups/homologacao-local-antes-10089-r4-20261212-124441673; retorno para r3.
+
+### 1.0089 r5 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_APELIDO_CAMPO_01 e P_INV_APELIDO_SUGESTAO_01: campo Apelido (opcional, até 40 caracteres) em Cadastrar/Editar ativo; para nomes com mais de 24 caracteres sugere 2–3 palavras significativas (remove FUNDO, FIC, FIM, RESPONSABILIDADE LIMITADA etc.); editável; apagar remove. Tabela investment_asset_nicknames; módulo runtime/investment_nicknames.py. Ajuda: apelido-ativo.
+- Pendente: P_INV_APELIDO_EXIBICAO_01 (mostrar o apelido no lugar do nome longo em listas e lançamentos).
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 f026e1d3101cc1e9f2a6bc0e09de7d1c3dc4ff4a662bcada56099d992320197b; backup backups/homologacao-local-antes-10089-r5-20261212-125513391; retorno para r4.
