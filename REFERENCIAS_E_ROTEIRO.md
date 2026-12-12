@@ -2,7 +2,7 @@
 
 Pesquisa em 13/10/2026. Este documento registra decisões de projeto; não significa que as funções abaixo já estejam implementadas.
 
-**Prioridade vigente:** consultar documentacao/Pendências/Pendências Controle Financeiro.txt, consolidado com todos os pedidos anteriores em 19/10/2026, e as conclusões ao final deste roteiro. As seções antigas são histórico e podem conter estados superados.
+**Controles vigentes:** consultar `outputs/gestao-pendencias/Gestao_Controle_Financeiro.xlsx` e os registros mais recentes ao final deste roteiro. O antigo TXT foi aposentado em 11/11/2026. As seções antigas abaixo são histórico e podem conter estados superados.
 
 ## O que aproveitar dos manuais
 
@@ -6061,3 +6061,17 @@ Execução nativa: testes visuais do resumo r100 aprovados e ativação local co
 
 12/12/2026: r100 ativada e confirmada no Xiaomi. Config stage SHA f5bb504102d35343812db5ecf4b5b63d52739bb7b7bed21721983b8702b92c91; backup/restauração identidade e duas bases aprovados em backups/homologacao-local-antes-10088-r100-20261212-104236718/evidencia.json. Inicialização, menu estático/dinâmico320/375/418 e retorno1280 aprovados; teste negativo reproduziu falha da r99. Captura outputs/inspecao-xiaomi-usb/tela-r100-carregada-xiaomi.png comprova cabeçalho1.0088r100, textos Editar/Copiar/Excluir curtos e mesmo checkbox dentro do menu. Contudo, rótulo Selecionar lançamento está recortado à direita: acabamento ainda pendente, não marcar seleção concluída. Rascunho CSS tmp/selecao-mobile-10089-r1.css fixa largura/flex24px do input para evitar ocupar toda a linha, não aplicado/testado. Próxima entrega será1.0089r1: regra expressa do titular ao atingirr99, exceção manter10088r100 instalado. AGENTS.md atualizado; não renomear/reempacotar a versão ativa. Web/produção/Kaspersky sem alterações.
 - P_INV_RESGATE_COTAS_AUTO_01 (P3): no resgate de fundo, calcular Quantidade = valor bruto ÷ cota da data (consulta CVM já existente), editável, com a cota usada à vista; sem cota, aviso sem bloquear. Depende de P_INV_RESGATE_CUSTOS_01 (valor bruto). Relato de 12/12/2026 durante resgate real.
+
+
+### Lote mobile 1.0089 r1 — pedido de 12/12/2026
+12/12/2026: refinamento solicitado após teste físico r100. Antes: seleção dentro do menu; depois: checkbox pequeno sempre visível ao lado dos três pontos na linha. Lote único 1.0089 r1: seleção alinhada, menu mais compacto, Clonar lançamento, abertura sem deslocar a linha e fechamento ao tocar fora/Escape. Ampliar lotes relacionados e entregar checklist ao titular; sem cargas por correção individual. Candidato ainda não validado nem ativado. Somente QA50941; web/produção/Kaspersky preservados.
+- P_EXTRATO_MENU_MOBILE_COMPACTO_01: Opções com espaçamento reduzido, sem nomes repetidos; ícones/ações/nomes acessíveis preservados; sem cortes em320/375/418px e desktop preservado.
+- P_EXTRATO_SELECAO_MOBILE_ALINHAR_01: Mesmo checkbox original, pequeno e sempre visível ao lado de ⋮ na tabela, com menu aberto ou fechado; seleção em lote/estado/listeners preservados; não mover para dentro do menu.
+- P_EXTRATO_CLONAR_MOBILE_01: Ação Clonar abre novo lançamento preenchido para revisão; não grava ao abrir, não altera origem; preservar fluxo existente de Copiar e permissões.
+- P_EXTRATO_MENU_SOBREPOSTO_MOBILE_01: Menu sobreposto dentro da área visível, sem aumentar a linha, cobrir barra do Android ou gerar rolagem horizontal; acompanhar rolagem e redimensionamento.
+- P_EXTRATO_MENU_FECHAR_FORA_01: Tocar fora, escolher ação ou pressionar Escape fecha menu; checkbox e linha não perdem seleção; só um menu compacto aberto por vez.
+Uso semanal observado:8% usados; referência inicial0%; teto deste ciclo20 pontos.
+
+
+12/12/2026 — Lote único 1.0089 r1 preparado com cinco resultados: checkbox pequeno sempre ao lado de ⋮; menu mais compacto; Clonar lançamento; menu sobreposto sem mover a linha; fechamento por toque externo/Escape. ZIP SHA256150726c14074cc91741be1f729b590f33b79b5e9725e2082c17959ccbb146656. Aprovados no executor: sintaxe JS/Python, clonagem de despesa/receita/transferência/recorrência sem escrita, limites do posicionamento e preservação de Cartões desktop, inicialização real SQLCipher fictícia/HTTP/CSS identidade-gzip/guia. Guia1.0089 com30páginas e âncoras herdadas preservadas, páginas alteradas renderizadas e inspecionadas. Navegador e teste integrado preparados, NÃO executados; execução nativa obrigatória antes da ativação em outputs/validar-e-ativar-mobile-10089-r1.txt. Lote confere hashes de dez auxiliares/ZIP, roda dois testes independentes em paralelo, deixa testes de navegador em sequência, só troca após todos aprovados e guarda backup/restauração/retorno para1.0088r100. Config ativa permaneceu na r100 nesta preparação; nenhum reinício ou alteração na base permanente. Aceite físico Xiaomi pendente. Checklist na entrega; nenhum teste grava dados na base permanente. Sem web/produção/Kaspersky/GitHub. Uso semanal8% usados, referência inicial0%, teto20 pontos e reset1797676903.
+- P_INV_EDICAO_PROVENTO_DUPLICIDADE_01 (P3): ao editar um provento, o erro 201 (mesma conta, data e valor) bloqueia a correção; o lançamento editado não pode contar como duplicado e possível duplicata real vira aviso confirmável. Relato de 12/12/2026 (Rendimento VGIR11).
