@@ -2623,12 +2623,27 @@ class Imports:
             planned=op.get('planned',False);state_value=op.get('lifecycle',{}).get('state')
             public[-1].update(planned=planned,requires_reconciliation=state_value==3,state_label=({0:'A definir',1:'Previsto',2:'Confirmado'}[state_value]+' · não realizado') if planned else 'Conciliado · exige conferência' if state_value==3 else 'Confirmado · realizado')
             public[-1]['notices']=item['notices']
+            # P_CONCILIACAO_EXTRATO_AUTO_01 (11/12/2026): linha do extrato igual a um lançamento já realizado
+            # pode conciliar o existente em vez de importar de novo.
+            if purpose!='card' and not item['errors']:
+                matched=[int(m.group(1)) for note in item['duplicates'] for m in [re.fullmatch(r'lançamento (\d+)',note)] if m]
+                if len(matched)==1:public[-1]['_reconcile_movement']=matched[0]
             if 'payment' in item:
                 payment=item['payment']
                 public[-1].update(kind='card_payment',payment=payment,day=payment['day'],cents=payment['cents'],
                                   account=card_map[payment['card_id']]['name'],description=display['descricao'],
                                   state_label='Pagamento de fatura')
             if 'error_field' in item:public[-1]['error_field']=item['error_field']
+        wanted={row['_reconcile_movement'] for row in public if '_reconcile_movement' in row}
+        found={}
+        if wanted:
+            with self.accounts.connect() as db:
+                found={movement:(entry,revision) for entry,movement,revision in db.execute(
+                    "SELECT e.id,e.movement_id,e.revision FROM lifecycle_entries e JOIN movements m ON m.id=e.movement_id "
+                    f"WHERE m.deleted=0 AND e.deleted=0 AND e.state<>3 AND e.movement_id IN ({','.join('?'*len(wanted))})",tuple(wanted))}
+        for row in public:
+            movement=row.pop('_reconcile_movement',None)
+            if movement in found:row['reconcile_existing']=dict(id=found[movement][0],revision=found[movement][1],movement_id=movement)
         return dict(preview_id=token,rows=public,source=source,expires_seconds=self.TTL,mapped_invoice=mapped_invoice)
 
     def result(self,token,session):

@@ -1,6 +1,6 @@
 {
   "version": "1.0088",
-  "revision": "r92",
+  "revision": "r93",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
@@ -14,9 +14,9 @@
     "exportar_diagnostico.py": "564e403565fb4b9ee71ff61373346aa6f89f1dbb2e6b14c490c0fb75a2093592",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "899ea0b0ecf6012d3667123a0ad1be32432ce57a1b13375e8b08cc99091c4b18",
+    "homologacao_paginas_notas.py": "ac5a53e910941fef6f0034d8165983f41ef9bf2af0f99785dc3984c3db292e97",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
-    "LEIA-ME.txt": "afa1b247716d39eedf488104fc8d34ef3d28538615ef6b51035e0368f0031a66",
+    "LEIA-ME.txt": "f81c789b1f14ccf79e72653dbce7dc0d80adc8ba1ea6ac3d2ed1cb8c64ad2b55",
     "linux-deps/aarch64/PIL/__init__.py": "7361b6ad3878589affe5956e4a4da24d71398b0891fd3a8c15e9362217b4ca01",
     "linux-deps/aarch64/PIL/__main__.py": "2e98f8bde7fc988ee3035b1109402855869e78f0ff51cf3df3117973b5cbc750",
     "linux-deps/aarch64/PIL/_avif.cpython-312-aarch64-linux-gnu.so": "1f134afa7020c4256d1474cc70f14b4a383d6fa85037657aece28cb7e5461d00",
@@ -526,7 +526,7 @@
     "runtime/beta_static/icone-192.png": "418220f7a943eab831e7d07470940929594a08ee3864b3765f52bf0faa695aae",
     "runtime/beta_static/icone-512.png": "3b93e0dd6b40b09ef031435eb45430f72e750bc1248029cd21cb150bd8083fad",
     "runtime/beta_static/import-classifications.js": "ac6a9491e14292f27dd9b561bf49915f4990ec6ecd405459aaebc3bea8be6b93",
-    "runtime/beta_static/import-ui.js": "1013c71abc7eced231ad392ce3157dfaebb35d5168478850eb3d757eb6ef3d2a",
+    "runtime/beta_static/import-ui.js": "c229a863af13a92377d9f059b420cad02e9631ac63087fa30435dcec5af9a75e",
     "runtime/beta_static/index.html": "27f17073020dd9b1df1d0dcdd7cc6063a2e61a183067f8378c3ba5d77f492d62",
     "runtime/beta_static/inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
     "runtime/beta_static/inter-variable.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
@@ -648,7 +648,7 @@
     "runtime/et_xmlfile-2.0.0.dist-info/RECORD": "137ac111666ed02cab262e88dc303e67a2f09f7b45b7a993dcf857a94b9285c6",
     "runtime/et_xmlfile-2.0.0.dist-info/top_level.txt": "df8fbbe1de4d3404604ec3f108cb5ae68dbc5e904d992374882661b66c76164f",
     "runtime/et_xmlfile-2.0.0.dist-info/WHEEL": "1e20998f3bb2e83c3485d5f94772c214f0e6152e015a5f07fbc5b7f577e6817e",
-    "runtime/file_imports.py": "facf8483222958ddbe86fd9ce187d2f0e62a4deee67a4b2a38fae5ccbdf383b9",
+    "runtime/file_imports.py": "5ce94ad40d8a9dee1a29e2b093d8bc47335aa58914046328844e0d6cae1a96ce",
     "runtime/finance_validation.py": "b1b5906c3af6c5a6a42095fe96d00d9f1ef93ec49cf331f78b7745dbef454e3a",
     "runtime/financial_institutions.py": "020995df38e3977bfb3a0f6225695919ba65ae14d30f63741daaf21e88cd1195",
     "runtime/fixed_income_application.py": "c876e066733469f3a94f84f21c29c6d5ed03b7aa1ad5b86aac64d1b352683ad4",
@@ -658,7 +658,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "c9f3628dd99ca1b2213919e3645e2abec3d8f0ef6a884122bedb6328b58db0bb",
+    "runtime/help_tutorials.py": "4d75b53ad8c159706007441a52e7bc0c612db9f02569c3503fe345cbeb900c99",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
     "runtime/ia_perguntas_jobs.py": "cdca61d6d6df012aa76f7aac63a30f40bcb75784f401bd3ee4c24997891d10ed",
@@ -1050,15 +1050,15 @@
     "IA ajuda com um ticker confirmado; outros campos continuam sujeitos à conferência manual"
   ],
   "previous_revision": {
-    "revision": "r91",
-    "sha256": "461e6fed35b7c82db4e867009b46b8f369eb2ae444d1cd8d22052ebbf5e3c4af"
+    "revision": "r92",
+    "sha256": "6bc9e8203b8bfe69928d126b9e34d34a36e82601eda36b90ccc2d33e0d8eec23"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r92 (após ativação)",
+    "homologacao_local_50941": "r93 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1170,7 +1170,8 @@
     "r89: ação atômica ledger-reversal-edit (cancela e recria a contrapartida numa transação, limite do original preservado); botão Editar estorno; tópico na Ajuda.",
     "r90: lista sem categoria, a conciliar e previstos vencidos do mês com atalho (filtro/chips); tópico na Ajuda.",
     "r91: Novo lançamento aplica a regra de preenchimento cuja frase está na descrição, só em campos vazios; tópico na Ajuda.",
-    "r92: tabela Contas, Investimentos, Faturas em aberto e Patrimônio (consolidado); tópico na Ajuda."
+    "r92: tabela Contas, Investimentos, Faturas em aberto e Patrimônio (consolidado); tópico na Ajuda.",
+    "r93: na prévia da importação, linhas iguais a lançamentos já realizados oferecem Conciliar N lançamentos já registrados; tópico na Ajuda."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

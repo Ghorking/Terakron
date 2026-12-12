@@ -174,7 +174,27 @@
     byId('import-select-valid').disabled=!selectable.length;
     byId('import-clear-selection').disabled=!chosen.size&&!selectionToReview.size;
     byId('import-selection-count').textContent=`${chosen.size} selecionada(s) · ${selectable.length} pronta(s) visíveis · ${errors} com erro · ${duplicates} duplicata(s)/possível(is) repetição(ões)${blockedDuplicates?` (${blockedDuplicates} bloqueada(s) por ID externo)`:''} · ${comparison} a conferir`;
-    updateImportSummarySelection(chosen.size);
+    // P_CONCILIACAO_EXTRATO_AUTO_01 (11/12/2026): linhas do extrato iguais a lançamentos já realizados conciliam o existente.
+    const reconcilable=preview.rows.filter(row=>row.reconcile_existing&&!row.reconcile_done);
+    let reconcileButton=byId('import-reconcile-existing');
+    if(!reconcileButton){
+      reconcileButton=document.createElement('button');reconcileButton.type='button';reconcileButton.id='import-reconcile-existing';reconcileButton.className='secondary';
+      byId('import-selection-count').after(reconcileButton);
+      reconcileButton.addEventListener('click',async()=>{
+        const rows=preview.rows.filter(row=>row.reconcile_existing&&!row.reconcile_done),owner=workspace;if(!rows.length)return;
+        const items=[...new Map(rows.map(row=>[row.reconcile_existing.id,{id:row.reconcile_existing.id,revision:row.reconcile_existing.revision}])).values()];
+        reconcileButton.disabled=true;
+        try{
+          const result=await request(`/api/workspaces/${owner}/ledger-bulk-conference`,{items,reconciled:true,day:'',request_key:crypto.randomUUID()});
+          for(const row of rows)row.reconcile_done=true;updateCommitButton();
+          showMessage((result.count??items.length)+' lançamento(s) já registrado(s) conciliado(s) pelo extrato. As linhas repetidas continuam fora da importação.');
+        }catch(error){showMessage(error.message);}
+        finally{reconcileButton.disabled=false;}
+      });
+    }
+    reconcileButton.hidden=!reconcilable.length;
+    reconcileButton.textContent='Conciliar '+reconcilable.length+(reconcilable.length===1?' lançamento já registrado':' lançamentos já registrados');
+    reconcileButton.title='Marca como conciliados os lançamentos realizados que já existem e correspondem a linhas do extrato.';    updateImportSummarySelection(chosen.size);
     const reasons=[];if(draftDirty||validationBusy)reasons.push('Conferindo alterações da linha.');if(!chosen.size)reasons.push('Selecione ao menos uma linha válida.');if(needsDuplicateConsent&&!byId('import-allow-duplicates').checked)reasons.push('Confira as possíveis duplicatas selecionadas nas linhas '+selectedDuplicates.map(row=>row.line).join(', ')+'.');if(missingConference)reasons.push('Conclua a comparação assistida das linhas selecionadas.');if(cardLimitConsent&&!byId('import-confirm-card-limit').checked)reasons.push('Confira o aceite do limite do cartão.');
     if(selectionToReview.size){
       const lines=[...selectionToReview].join(', ');

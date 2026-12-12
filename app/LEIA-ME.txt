@@ -1,5 +1,6 @@
 TeraKron - Organize. Proteja. Cresça.
-Candidato 1.0088 r92 - 09/12/2026 (homologação local; não ativado na web)
+Candidato 1.0088 r93 - 09/12/2026 (homologação local; não ativado na web)
+r93: conciliar pelo extrato do banco.
 r92: patrimônio por natureza mês a mês na Evolução patrimonial.
 r91: regras de preenchimento também no lançamento manual.
 r90: quadro Precisa de atenção acionável no Extrato.

@@ -5969,3 +5969,6 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 
 ### 1.0088 r92 — 11/12/2026 (homologação local 50941)
 - P_RELATORIO_PATRIMONIO_01: wealth_history.composition() (contas sem cartão, contas de cartão, valuation_points das posições) anexada a wealth-history quando consolidado; tabela Patrimônio por natureza no diálogo Evolução patrimonial. Conferido na 50990 (contas + cartões batem com o saldo consolidado). Suíte 135/0. ZIP 6bc9e8203b8bfe69928d126b9e34d34a36e82601eda36b90ccc2d33e0d8eec23; backup backups\homologacao-local-antes-10088-r92-20261211-211117781.
+
+### 1.0088 r93 — 11/12/2026 (homologação local 50941)
+- P_CONCILIACAO_EXTRATO_AUTO_01: file_imports preview anexa reconcile_existing {id,revision,movement_id} às linhas de conta que duplicam um único lançamento realizado não conciliado; import-ui mostra Conciliar N lançamentos já registrados (ledger-bulk-conference). Conferido na 50990: linha igual conciliou o lançamento 11; linha nova continuou para importar. Suíte 135/0. ZIP a29e2c318f52d2fd62840a981e664a9a23cb720643658e2aea37f957266abe4e; backup backups\homologacao-local-antes-10088-r93-20261211-212106660. Primeira ativação falhou por acesso negado do OneDrive ao renomear; a segunda passou.
