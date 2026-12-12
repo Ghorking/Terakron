@@ -2280,3 +2280,8 @@ tr.position-account-row{background:#fafbfc}
 /* 1.0089 r13 */
 .investment-nickname-batch input.negative{border-color:#c0392b;color:#c0392b}
 .investment-costs-warning.negative,.investment-unit-note.negative{color:#c0392b}
+
+/* 1.0089 r14 */
+.investment-available-click{cursor:pointer;text-decoration:underline dotted}
+.investment-event-check.negative{color:#c0392b}
+.investment-costs-clear{font-size:.76rem;align-self:flex-start;padding:0;margin-top:2px}

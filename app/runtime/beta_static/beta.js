@@ -9722,8 +9722,23 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
     receiptFile.addEventListener('change',()=>{const file=receiptFile.files[0];fileNote.textContent='';fileNote.classList.remove('negative');if(!file)return;
       const okType=/\.(pdf|jpe?g)$/i.test(file.name)||['application/pdf','image/jpeg'].includes(file.type);
       const problem=!okType?'Use um arquivo PDF ou JPG.':file.size>2*1024*1024?'O comprovante deve ter até 2 MB.':'';
-      if(problem){receiptFile.value='';fileNote.textContent=problem;fileNote.classList.add('negative');}else fileNote.textContent='Será anexado: '+file.name;});}
+      if(problem){receiptFile.value='';fileNote.textContent=problem;fileNote.classList.add('negative');}else fileNote.textContent='Será anexado: '+file.name+' ('+(file.size<1024*1024?Math.max(1,Math.round(file.size/1024))+' KB':(file.size/1024/1024).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB')+')';});}
    proceeds.inputMode='decimal';
+   // 1.0089 r14 (P_LOTE18_14): o título do pop-up inclui o ativo escolhido.
+   {const title=byId('invest-title');
+    asset.addEventListener('change',()=>{const base=title.textContent.split(' · ')[0],name=asset.selectedOptions[0]?.value?asset.selectedOptions[0].text:'';title.textContent=name?base+' · '+name:base;});}
+   // 1.0089 r14 (P_LOTE18_04/05/24): avisos do provento (não bloqueiam) e dica do JCP.
+   if(payout){
+     const payoutNote=make('small','');payoutNote.className='investment-unit-note';payoutNote.setAttribute('aria-live','polite');proceeds.closest('label').append(payoutNote);
+     const readMoney=text=>{const c=String(text).trim();if(!c)return NaN;return Number((/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(c)?c.replaceAll('.',''):c).replace(',','.'));};
+     const checkPayout=()=>{const v=readMoney(proceeds.value);
+       payoutNote.textContent=proceeds.value.trim()&&v===0?'O valor líquido está zerado; confira o provento.':v>100000?'Valor acima de R$ 100.000: confira se não há zeros a mais.':'';
+       payoutNote.classList.toggle('negative',Boolean(payoutNote.textContent));};
+     for(const type of ['input','change'])proceeds.addEventListener(type,()=>setTimeout(checkPayout,0));
+     const jcpNote=make('small','');jcpNote.className='investment-unit-note';operation.closest('label').append(jcpNote);
+     const checkJcp=()=>{const label=operation.selectedOptions[0]?.text||'';jcpNote.textContent=/juros sobre capital|jcp/i.test(label+' '+operation.value)?'JCP costuma ter IR retido na fonte: informe o valor líquido creditado.':'';};
+     operation.addEventListener('change',checkJcp);checkJcp();
+   }
    const quoteNote=make('small','');quoteNote.className='investment-quote-note';quoteNote.setAttribute('aria-live','polite');
    if(quantity)quantity.closest('label').append(quoteNote);
    if(costs){
@@ -9866,6 +9881,35 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const futureNote=make('small','');futureNote.className='investment-unit-note';futureNote.setAttribute('aria-live','polite');day.closest('label').append(futureNote);
      const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
      day.addEventListener('change',()=>{futureNote.textContent=day.value&&day.value>todayIso()?'A data da operação deve ser até hoje.':'';futureNote.classList.toggle('negative',Boolean(futureNote.textContent));});
+     // 1.0089 r14 (P_LOTE18_01/02): Limpar custos e Recalcular o líquido.
+     if(costs){
+       const clear=make('button','Limpar custos');clear.type='button';clear.className='investment-review-link investment-costs-clear';
+       clear.title='Zerar IRRF, IOF e outras despesas';costs.other_costs.closest('label').append(clear);
+       clear.onclick=()=>{for(const k of ['irrf','iof','other_costs']){costs[k].value='';costs[k].dispatchEvent(new Event('input',{bubbles:true}));costs[k].dispatchEvent(new Event('change',{bubbles:true}));}};
+       const recalc=make('button','Recalcular');recalc.type='button';recalc.className='investment-review-link';recalc.hidden=true;proceeds.closest('label').append(recalc);
+       recalc.onclick=()=>{const gross=parseNum(costs.gross.value),spent=['irrf','iof','other_costs'].map(k=>parseNum(costs[k].value)).filter(n=>n>0).reduce((a,b)=>a+b,0);
+         if(gross>0){proceeds.value=(gross-spent).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});proceeds.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(checkCosts,0);}};
+       for(const node of [proceeds,...Object.values(costs)])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(()=>{recalc.hidden=!costsNote.textContent.startsWith('O líquido difere');},5));
+     }
+     // P_LOTE18_03: Resgate escolhido para ação/FII avisa (não bloqueia).
+     const operationNote=make('small','');operationNote.className='investment-unit-note';operationNote.setAttribute('aria-live','polite');operation.closest('label').append(operationNote);
+     const checkOperation=()=>{const chosen=data.assets.find(a=>String(a.id)===asset.value);const text=chosen?[chosen.kind,chosen.asset_class,chosen.category].filter(Boolean).join(' '):'';
+       operationNote.textContent=operation.value==='redeem'&&/a[çc][ãa]o|\bfii\b|fiagro|bdr|\betf\b/i.test(text)?'Ações e FII normalmente são vendidos; confira a operação.':'';};
+     for(const node of [operation,asset])node.addEventListener('change',checkOperation);
+     // P_LOTE18_06: valor muito alto (possível erro de digitação).
+     const bigNote=make('small','');bigNote.className='investment-unit-note';proceeds.closest('label').append(bigNote);
+     const checkBig=()=>{const v=parseNum(proceeds.value);bigNote.textContent=v>1000000?'Valor acima de R$ 1.000.000: confira se não há zeros a mais.':'';};
+     for(const node of [proceeds,...(costs?Object.values(costs):[])])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(checkBig,20));
+     // P_LOTE18_15/16: casas decimais e quantidade acima do disponível, na hora.
+     const qtyNote=make('small','');qtyNote.className='investment-unit-note';qtyNote.setAttribute('aria-live','polite');qLabel.append(qtyNote);
+     const checkQty=()=>{const raw=quantity.value.trim(),decimals=(raw.split(',')[1]||'').length,q=parseNum(raw),free=Number(availableValue);
+       qtyNote.textContent=decimals>8?'Use no máximo 8 casas decimais.':availableValue!==''&&q>free?'A quantidade passa do disponível na data ('+shownQty(availableValue)+').':'';
+       qtyNote.classList.toggle('negative',Boolean(qtyNote.textContent));};
+     for(const type of ['input','change'])quantity.addEventListener(type,()=>setTimeout(checkQty,0));
+     for(const node of [account,asset,day])node.addEventListener('change',()=>setTimeout(checkQty,1500));
+     // P_LOTE18_17: clicar em Disponível na data preenche a quantidade.
+     availableNote.classList.add('investment-available-click');availableNote.title='Clique para usar toda a posição disponível';
+     availableNote.addEventListener('click',()=>{if(!allButton.disabled)allButton.click();});
    }
    const hint=make('small','Informe o principal que está saindo da posição. Inclua rendimentos no valor líquido recebido.');
    if(quantity)quantity.closest('label').append(hint);hint.hidden=true;
@@ -9994,6 +10038,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        if(quantity)quantity.value='';
        proceeds.value='';inputs.receipt.value='';receiptFile.value='';lastCommand='';reset();
        if(costs){for(const node of Object.values(costs))node.value='';quoteNote.textContent='';quoteNote.reset?.();}
+       // 1.0089 r14 (P_LOTE18_30): avisos e dicas limpos depois de salvar.
+       for(const note of fields.querySelectorAll('.investment-unit-note')){note.textContent='';note.classList.remove('negative');}
        status.textContent=(payout?'Provento registrado. ':operation.value==='redeem'?'Resgate registrado. ':'Venda registrada. ')+
          (saved.cash_choice==='link'?'Crédito existente vinculado.':
            saved.cash_state==='planned'?'Crédito previsto no Extrato.':'Crédito lançado no Extrato.');
@@ -10298,6 +10344,12 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    label.className='investment-event-attachment';label.textContent='📎 Comprovante (PDF ou JPG, opcional)';
    input.type='file';input.name='event_file';input.accept='application/pdf,image/jpeg,.pdf,.jpg,.jpeg';
    label.append(input);(form.elements.description?.closest('label')||box.lastElementChild)?.after(label);
+   // 1.0089 r14 (P_LOTE18_19): tipo e tamanho conferidos ao escolher.
+   const note=document.createElement('small');note.className='investment-unit-note';note.setAttribute('aria-live','polite');label.append(note);
+   input.addEventListener('change',()=>{const file=input.files[0];note.textContent='';note.classList.remove('negative');if(!file)return;
+     const okType=/\.(pdf|jpe?g)$/i.test(file.name)||['application/pdf','image/jpeg'].includes(file.type);
+     const problem=!okType?'Use um arquivo PDF ou JPG.':file.size>2*1024*1024?'O comprovante deve ter até 2 MB.':'';
+     if(problem){input.value='';note.textContent=problem;note.classList.add('negative');}else note.textContent='Será anexado: '+file.name;});
  }
  // 1.0089 r5: apelido do ativo — nome prático de duas ou três palavras, sugerido a partir do nome e editável.
  const nicknameNoise=new Set('FUNDO FUNDOS DE DO DA DOS DAS E EM INVESTIMENTO INVESTIMENTOS COTAS COTA FI FIC FICFI FIF FIM FIA FIRF FII CLASSE SUBCLASSE UNICA ÚNICA RESPONSABILIDADE LIMITADA LTDA S.A. SA S/A LP CP IE RL MULTIMERCADO RENDA FIXA VARIAVEL VARIÁVEL CREDITO CRÉDITO PRIVADO LONGO PRAZO REFERENCIADO DI ACOES AÇÕES IMOBILIARIO IMOBILIÁRIO NO NA EXTERIOR INVESTIDOR QUALIFICADO PROFISSIONAL MASTER PREVIDENCIARIO PREVIDENCIÁRIO ABERTO FECHADO - – /'.split(' '));
@@ -10320,6 +10372,16 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    // 1.0089 r13 (P_LOTE17_10): contador de caracteres do apelido.
    const counter=document.createElement('small');counter.className='investment-unit-note investment-nickname-counter';label.append(counter);
    const count=()=>{counter.textContent=input.value.length?input.value.length+'/40':'';};
+   // 1.0089 r14 (P_LOTE18_11/12/29): apelido igual ao nome, espaços extras e apelido já usado por outro ativo.
+   const nickNote=document.createElement('small');nickNote.className='investment-unit-note';nickNote.setAttribute('aria-live','polite');label.append(nickNote);
+   const checkNick=()=>{
+     const value=input.value.trim().toLowerCase(),full=String(form.elements.name.value||'').trim().toLowerCase();
+     const assets=(typeof data!=='undefined'&&data&&Array.isArray(data.assets))?data.assets:[];
+     const other=value?assets.find(a=>a.nickname&&a.nickname.trim().toLowerCase()===value&&String(a.name||'').trim().toLowerCase()!==full):null;
+     nickNote.textContent=!value?'':value===full?'O apelido é igual ao nome completo; ele não encurta a exibição.':other?'Apelido já usado por '+other.name+'.':'';
+   };
+   input.addEventListener('input',()=>setTimeout(checkNick,0));form.elements.name.addEventListener('input',()=>setTimeout(checkNick,0));
+   input.addEventListener('blur',()=>{const clean=input.value.replace(/\s+/g,' ').trim();if(clean!==input.value){input.value=clean;count();checkNick();}});
    input.addEventListener('input',count);form.elements.name.addEventListener('input',()=>setTimeout(count,0));
    use.onclick=()=>{const s=suggestAssetNickname(form.elements.name.value);if(s){input.value=s;typed=false;use.hidden=true;input.focus();}};
    input.addEventListener('input',()=>{typed=true;hint.textContent='';const s=suggestAssetNickname(form.elements.name.value);use.hidden=!s||s===input.value;});
@@ -10420,7 +10482,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const originSelect=form.querySelector('select[name=asset]'),originOption=originSelect?.selectedOptions[0];
      const origin=originOption?.value?originOption.text:'ativo de origem';
      const target=targetNew.value.trim()?targetNew.value.trim().toUpperCase()+' (novo)':targetAsset.selectedOptions[0]?.value?targetAsset.selectedOptions[0].text:'ativo recebido';
-     conversionPreview.textContent=from>0&&to>0?'Prévia: sai '+shownNumber(from)+' de '+origin+' e entra '+shownNumber(to)+' de '+target+
+     const previewAccount=form.querySelector('select[name=account]')?.selectedOptions[0];
+     conversionPreview.textContent=from>0&&to>0?'Prévia'+(previewAccount?.value?' em '+previewAccount.text:'')+': sai '+shownNumber(from)+' de '+origin+' e entra '+shownNumber(to)+' de '+target+
        ' (1 para '+shownNumber(to/from)+'). O custo é levado na mesma proporção.':'Informe a quantidade convertida e a recebida para ver a prévia.';
      // P_LOTE16_15: avisa quando a quantidade convertida passa da posição disponível na conta e na data.
      const accountSelect=form.querySelector('select[name=account]'),daySelect=form.querySelector('input[name=day]'),run=++conversionRun;
@@ -10432,6 +10495,28 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    for(const node of [quantity,ratioTo,targetNew,targetAsset,type,...form.querySelectorAll('select[name=asset],select[name=account],input[name=day]')])for(const kind of ['change'])node.addEventListener(kind,()=>setTimeout(previewConversion,0));
    for(const node of [quantity,ratioTo,targetNew])node.addEventListener('input',()=>setTimeout(previewConversion,250));
    // P_LOTE16_06: o evento lembra a última conta usada (neste navegador e espaço).
+   // 1.0089 r14 (P_LOTE18_07-10/22/23/25/26): avisos e dicas do evento, na hora (não bloqueiam).
+   {const eventNote=make('p');eventNote.className='investment-event-hint investment-event-check';eventNote.setAttribute('aria-live','polite');hint.after(eventNote);
+    const num=value=>{const c=String(value||'').trim();if(!c)return NaN;return Number(c.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));};
+    const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    const check=()=>{
+      const kind=type.value,from=num(ratioFrom.value),to=num(ratioTo.value),warn=[],tips=[];
+      const origin=form.querySelector('select[name=asset]'),acc=form.querySelector('select[name=account]'),when=form.querySelector('input[name=day]');
+      if(['split','reverse-split','bonus','merger'].includes(kind)&&from>0&&to>0&&from===to)warn.push('Proporção 1 para 1 não muda a quantidade.');
+      if(kind==='split'&&from>0&&to>0&&to<from)warn.push('No desdobramento a quantidade aumenta: confira a ordem de "de" e "para".');
+      if(kind==='reverse-split'&&from>0&&to>0&&to>from)warn.push('No grupamento a quantidade diminui: confira a ordem de "de" e "para".');
+      if(when?.value&&when.value>todayIso())warn.push('A data do evento está no futuro.');
+      if(kind==='conversion'&&ratioTo.value.trim()&&!(to>0))warn.push('A quantidade recebida está zerada.');
+      if(['conversion','merger','subscription'].includes(kind)&&targetAsset.value&&origin?.value===targetAsset.value)warn.push('O ativo recebido é o próprio ativo de origem.');
+      if(kind==='transfer'&&targetAccount.value&&acc?.value===targetAccount.value)warn.push('A conta de destino é a mesma de origem.');
+      if(kind==='bonus'&&!unitCost.value.trim())tips.push('Sem custo atribuído, o custo total não muda e o preço médio cai.');
+      if(kind==='subscription'){const q=num(quantity.value),price=num(unitCost.value),ratio=from>0&&to>0?to/from:1;
+        if(q>0&&price>0)tips.push('Total a pagar: '+(q*ratio*price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' ('+(q*ratio).toLocaleString('pt-BR',{maximumFractionDigits:8})+' ações recebidas).');}
+      eventNote.textContent=[...warn,...tips].join(' ');eventNote.classList.toggle('negative',warn.length>0);
+    };
+    for(const node of [type,ratioFrom,ratioTo,targetAsset,targetAccount,quantity,unitCost,...form.querySelectorAll('select[name=asset],select[name=account],input[name=day]')])
+      for(const kind of ['input','change'])node.addEventListener(kind,()=>setTimeout(check,0));
+    check();}
    // 1.0089 r13 (P_LOTE17_07): observação sugerida pelo tipo e pela proporção, enquanto não for editada.
    {const note=form.querySelector('[name=description]');let auto=true;
     note?.addEventListener('input',event=>{if(event.isTrusted)auto=!note.value.trim();});
@@ -10446,7 +10531,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    {const all=document.createElement('button');all.type='button';all.className='investment-quantity-all';all.textContent='Tudo';
     all.title='Preencher com toda a posição disponível na data';all.setAttribute('aria-label','Converter toda a posição disponível');
     quantity.closest('label').append(all);
-    const syncAll=()=>{all.hidden=type.value!=='conversion';};type.addEventListener('change',syncAll);syncAll();
+    // 1.0089 r14 (P_LOTE18_27): Tudo também na transferência de custódia.
+    const syncAll=()=>{all.hidden=!['conversion','transfer'].includes(type.value);};type.addEventListener('change',syncAll);syncAll();
     all.onclick=async()=>{
       const acc=form.querySelector('select[name=account]'),origin=form.querySelector('select[name=asset]'),when=form.querySelector('input[name=day]');
       if(!acc?.value||!origin?.value||!when?.value){conversionPreview.textContent='Escolha a conta, o ativo de origem e a data para usar Tudo.';return;}
@@ -10508,7 +10594,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const owner=workspace,request=managementRequest;button.disabled=true;
      try{
        await api('/api/workspaces/'+owner+'/event-attachment',{event_kind:kind,event_id:String(id),attachment:await encodeReceipt(file),request_key:crypto.randomUUID()});
-       if(current(request)&&owner===workspace){byId('invest-result').textContent='Comprovante anexado.';await load(request,()=>false);}
+       if(current(request)&&owner===workspace){byId('invest-result').textContent='Comprovante '+file.name+' anexado.';await load(request,()=>false);}
      }catch(error){if(current(request))byId('invest-result').textContent=error.message;button.disabled=false;}
      pick.value='';
    };
@@ -10549,7 +10635,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      box.append(section);
    }
    // 1.0089 r11 (P_LOTE15_11): sugerir apelidos em lote para nomes longos sem apelido; a pessoa revisa antes de salvar.
-   const suggestible=records.assets.filter(r=>r.active&&!r.nickname&&r.nickname_suggestion);
+   // 1.0089 r14 (P_LOTE18_13): sugestões em ordem alfabética.
+   const suggestible=records.assets.filter(r=>r.active&&!r.nickname&&r.nickname_suggestion).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
    if(suggestible.length){
      const section=document.createElement('details'),header=document.createElement('summary');
      header.textContent='Sugestões de apelido · '+suggestible.length;section.className='investment-nickname-batch';section.append(header);

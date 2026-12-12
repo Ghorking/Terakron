@@ -274,7 +274,9 @@ for marker in ("investment-quantity-all", "investment-disposal-available", "tera
                "terakron.event-account.", "Substituir o comprovante já anexado", "Usar sugestão", "Desmarcar todos",
                "Sem posição deste ativo nesta conta na data.", "originSelect=form.querySelector('select[name=asset]')",
                "terakron.exit-operation.", "investment-costs-warning", "O pagamento está antes da data do evento", "Já cadastrado: selecionei",
-               "Converter toda a posição disponível", "investment-nickname-counter", "Apelido repetido", "O comprovante deve ter até 2 MB."):
+               "Converter toda a posição disponível", "investment-nickname-counter", "Apelido repetido", "O comprovante deve ter até 2 MB.",
+               "Limpar custos", "Recalcular", "Ações e FII normalmente são vendidos", "investment-event-check", "Total a pagar: ",
+               "A conta de destino é a mesma de origem.", "Apelido já usado por ", "JCP costuma ter IR retido", "Use no máximo 8 casas decimais."):
     assert marker in source, marker  # 1.0089 r11/r12
 popup = (candidate / 'outputs' / 'layouts-notas' / 'paginas.js').read_text('utf-8')
 for marker in ("invest-popup-shortcut", "investPopupOpener", "Fechar e descartar o que foi digitado", "Ctrl+Enter ou Ctrl+S salva", "investmentManagementPage.scrollTop=0"):

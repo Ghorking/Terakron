@@ -6218,3 +6218,41 @@ Escolhidas pelo agente (investimentos, pop-up, apelidos), registradas antes de i
 - Entregues P_LOTE17_01 a 20 (interface: beta.js, paginas.js/css, beta.css): operação sugerida pelo tipo do ativo e lembrada; dicas de IRRF/IOF/despesas; Ctrl+S salva; pop-up abre no topo com foco no primeiro campo vazio; observação do evento sugerida; Tudo e validação/reconhecimento do código na Conversão; contador do apelido; aviso de apelido repetido e contador de marcados; quantidade do Tudo limpa ao mudar conta/ativo/data; avisos (não bloqueiam) de custos acima do bruto, líquido divergente, data futura, pagamento antes do evento; salvar fixo no rodapé no celular; arquivo do comprovante conferido ao escolher.
 - Conferido na 50990 (fictícia) em 1280 e 412 px. Não visto na tela: aviso de líquido divergente com digitação real (o recálculo automático sobrescreve o valor em teste por script), contador e repetidos das sugestões (sem nomes longos).
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 dc236c20d32029f95ac9e3273d112412a5fa90bd8b593c0ba3c31d1d7860e384; backup backups/homologacao-local-antes-10089-r13-20261212-170510659; retorno para r12.
+
+### Lote de 30 melhorias — pedido do titular em 12/12/2026 (1.0089 r14)
+Escolhidas pelo agente (investimentos, eventos, pop-up, apelidos), registradas antes de implementar:
+- P_LOTE18_01 (P4): Venda/resgate: botão Limpar custos (IRRF, IOF e outras despesas).
+- P_LOTE18_02 (P4): Venda/resgate: link Recalcular quando o líquido diverge de bruto menos custos.
+- P_LOTE18_03 (P4): Venda/resgate: aviso ao escolher Resgate para ação ou FII (normalmente é Venda).
+- P_LOTE18_04 (P3): Provento: aviso quando o valor líquido é zero.
+- P_LOTE18_05 (P3): Provento: aviso de valor muito alto (acima de R$ 100.000), possível erro de digitação.
+- P_LOTE18_06 (P3): Venda/resgate: aviso de valor muito alto (acima de R$ 1.000.000), possível erro de digitação.
+- P_LOTE18_07 (P4): Evento: aviso quando a proporção é 1 para 1 (não muda a quantidade).
+- P_LOTE18_08 (P3): Evento: aviso quando a proporção contraria o tipo (grupamento aumentando ou desdobramento diminuindo).
+- P_LOTE18_09 (P4): Evento: aviso de data no futuro.
+- P_LOTE18_10 (P3): Conversão: aviso de quantidade recebida zero.
+- P_LOTE18_11 (P4): Apelido: aviso quando o apelido é igual ao nome completo.
+- P_LOTE18_12 (P4): Apelido: espaços extras removidos ao sair do campo.
+- P_LOTE18_13 (P6): Sugestões de apelido em ordem alfabética.
+- P_LOTE18_14 (P6): Pop-up: título inclui o ativo escolhido.
+- P_LOTE18_15 (P4): Venda/resgate: aviso de quantidade com mais de 8 casas decimais.
+- P_LOTE18_16 (P3): Venda/resgate: aviso imediato quando a quantidade passa do disponível.
+- P_LOTE18_17 (P6): Venda/resgate: clicar em Disponível na data preenche a quantidade.
+- P_LOTE18_18 (P6): Comprovante: mostrar o tamanho do arquivo escolhido.
+- P_LOTE18_19 (P4): Evento: comprovante conferido (tipo e tamanho) ao escolher o arquivo.
+- P_LOTE18_20 (P4): Anexo posterior do evento: mensagem com o nome do arquivo anexado.
+- P_LOTE18_21 (P6): Conversão: prévia informa a conta.
+- P_LOTE18_22 (P3): Conversão: aviso quando o ativo recebido é o próprio ativo de origem.
+- P_LOTE18_23 (P3): Transferência de custódia: aviso quando a conta de destino é a de origem.
+- P_LOTE18_24 (P5): Provento JCP: dica de que costuma ter IR retido e o valor é o líquido.
+- P_LOTE18_25 (P5): Bonificação: dica sobre o efeito no preço médio quando não há custo atribuído.
+- P_LOTE18_26 (P5): Subscrição: prévia do total a pagar (quantidade × preço de emissão).
+- P_LOTE18_27 (P4): Transferência de custódia: botão Tudo na quantidade.
+- P_LOTE18_28 (P4): Celular: toque no fundo não fecha o pop-up (evita perda acidental).
+- P_LOTE18_29 (P4): Cadastro de ativo: aviso de apelido já usado por outro ativo.
+- P_LOTE18_30 (P6): Venda/resgate: avisos limpos depois de salvar.
+
+### 1.0089 r14 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 30 melhorias
+- Entregues P_LOTE18_01 a 30 (interface: beta.js, paginas.js, beta.css): Limpar custos; Recalcular o líquido; avisos (não bloqueiam) de Resgate em ação/FII, valor muito alto na venda e no provento, provento zerado, casas decimais, quantidade acima do disponível, proporção 1:1 ou invertida, data futura do evento, quantidade recebida zerada, ativo recebido igual ao de origem, conta de destino igual à de origem; dica de JCP; efeito da bonificação sem custo; total da subscrição; Tudo na transferência; Disponível clicável; conta na prévia da Conversão; tamanho do arquivo; arquivo do evento conferido ao escolher; nome do arquivo no anexo posterior; apelido igual ao nome, já usado e espaços extras; sugestões em ordem alfabética; título do pop-up com o ativo; toque no fundo não fecha no celular; avisos limpos depois de salvar.
+- Conferido na 50990 (fictícia). Não visto na tela: avisos de apelido (sem dados correspondentes), limpeza após salvar (não salvei operação), anexo posterior com nome.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 4d51e183f270d09ef363233643451dcad8cc244989b1a7c091ada956278d28cd; backup backups/homologacao-local-antes-10089-r14-20261212-172518758; retorno para r13.

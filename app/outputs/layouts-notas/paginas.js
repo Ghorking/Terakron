@@ -82,7 +82,7 @@ investmentManagementPage.showModal=()=>{
     investPopup=true;investmentManagementPage.hidden=false;investmentManagementPage.classList.add('invest-popup');
     // a página de cadastros é uma seção (não um <dialog>): o pop-up é sobreposto com fundo e Esc para fechar.
     let shade=document.querySelector('.invest-popup-backdrop');
-    if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>closeInvestPopupByUser();document.body.append(shade);}
+    if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>{if(matchMedia('(max-width:600px)').matches)return;closeInvestPopupByUser();};/* 1.0089 r14 (P_LOTE18_28): no celular, toque no fundo não fecha. */document.body.append(shade);}
     investPopupDirty=false;
     shade.hidden=false;document.body.classList.add('invest-popup-open');
     // 1.0089 r12 (P_LOTE16_11): guarda quem abriu, para devolver o foco ao fechar.
