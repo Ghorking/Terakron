@@ -24,9 +24,9 @@ assert Path(json.loads((b / 'permanente.json').read_text('utf-8-sig'))['stage'])
 leia = stage / 'LEIA-ME.txt'
 s = leia.read_text('utf8')
 tag = f'r{n}:'
-if tag not in s:
+if f'Candidato {VER} r{n} ' not in s:
     s = re.sub(r'^Candidato ' + re.escape(VER) + r' r\d+[^\n]*', f'Candidato {VER} r{n} — homologação local 50941.\n{leia_line}', s, count=1)
-assert f'Candidato {VER} r{n}' in s and tag in s
+assert f'Candidato {VER} r{n} ' in s and re.search(r'(?m)^' + re.escape(tag), s)
 leia.write_text(s, 'utf8')
 m = json.loads((stage / 'manifesto.json').read_bytes())
 assert m['revision'] in (p, f'r{n}')

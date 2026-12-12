@@ -292,7 +292,7 @@ class BetaWrites:
         elif action in ('asset-add','asset-edit'):optional_fields=investment_records.IDENTIFIERS|{'nickname'}|({'asset_class'} if action=='asset-edit' else set())
         elif action=='position-add':optional_fields={'average_price'}
         elif action=='position-edit':optional_fields={'average_price','remove','new_account'}
-        elif action=='event-add':optional_fields=investment_corporate_events.OPTIONAL_FIELDS
+        elif action=='event-add':optional_fields=investment_corporate_events.OPTIONAL_FIELDS|{'attachment'}
         elif action=='investment-private-estimate-preview':optional_fields={'nominal','amortization'}
         elif action=='investment-fund-position':optional_fields={'target_asset','average_price','invested_amount','reference_quote','settlement_day','cash_choice','cash_candidate','settlement_revision','fixed_terms','asset_terms','attachment'}
         elif action=='investment-fund-settlement-preview':optional_fields={'fixed_terms','asset_terms','target_asset'}
@@ -526,9 +526,10 @@ class BetaWrites:
 
         prepared_attachments, removed_attachments = (), ()
         investment_receipt = action=='investment-fund-position' and 'attachment' in data
+        event_receipt = action=='event-add' and data.get('attachment') is not None  # 1.0089 r7
         if investment_receipt and (not isinstance(data.get('asset_terms'),dict) or data['asset_terms'].get('kind')!='other'):
             raise FinanceValidationError('O comprovante precisa de uma compra de outros ativos vinculada ao Extrato.')
-        if action in self.ATTACHMENT_UPLOAD_ACTIONS or investment_receipt:
+        if action in self.ATTACHMENT_UPLOAD_ACTIONS or investment_receipt or event_receipt:
             self.finance.require_write_access(token, workspace)
             prepared_attachments, removed_attachments = self.prepare_attachments(action,data)
         backup = {'category_backup':True} if action=='category-removal' or (action in ('payout-backfill','note-consolidate') and data.get('confirm') in ('sim','desfazer')) else {}
@@ -560,6 +561,11 @@ class BetaWrites:
 
             if action in investment_records.FIELDS:
                 result = investment_records.save(db,action,data,context.user_id)
+                if action=='event-add':
+                    event_ref=result.pop('event_ref',None)
+                    if event_receipt and event_ref:
+                        from investment_event_receipts import insert as insert_event_receipt
+                        result['attachment_id']=insert_event_receipt(db,event_ref[0],event_ref[1],prepared_attachments[0])
             elif action == 'recurrence-candidate-ignore':
                 from recurrence_detection import ignore
                 result = ignore(db,data)
@@ -974,7 +980,7 @@ class BetaWrites:
                     or not all(isinstance(value,str) and re.fullmatch(r'[0-9a-f]{32}',value) for value in removed)
                     or len(set(removed))!=len(removed) or not (files or removed)):
                 raise FinanceValidationError('Confira a seleção de comprovantes.')
-        elif action in ('movement-with-attachment','investment-fund-position'):
+        elif action in ('movement-with-attachment','investment-fund-position','event-add'):
             files = [data['attachment']]
         else:
             files = [{name:data[name] for name in ('name','content')}]

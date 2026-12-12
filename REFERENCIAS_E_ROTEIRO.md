@@ -6123,3 +6123,10 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_APELIDO_EXIBICAO_01 (parcial): a Carteira (lista e pendências) usa o apelido; a página do ativo mostra o apelido no título e o nome completo na linha de condições. Extrato, notas e histórico continuam com o nome completo.
 - Correção: o nome de um ativo agrupado por várias contas na Carteira não abria a página do ativo (cópia do link sem clique); agora repassa ao link original. Conferido na 50990: página abre e o menu traz Evento corporativo (r4) com o ativo preenchido.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 b7f3876c893b07792b48abec7a8d91c97f751763094f37f6e9e493cebdc38c71; backup backups/homologacao-local-antes-10089-r6-20261212-131314119; retorno para r5.
+
+### 1.0089 r7 — 12/12/2026 (homologação local 50941, ATIVA; lote)
+- P_INV_APELIDO_EXIBICAO_01: apelido também no Histórico de operações (campo full_name preserva o nome) e no Extrato só na exibição das linhas geradas por investimento (full_description guarda a descrição gravada, que não muda). Notas de corretagem continuam pelo código negociado.
+- P_INV_CONVERSAO_01: campo 'Ou novo código (cadastra na hora)'; cria o ativo na classe do de origem com ticker; erro de validação não deixa ativo criado (rollback testado). Ordem dos campos: Ativo recebido | Novo código, Quantidade convertida | Quantidade recebida.
+- P_INV_EVENTOS_ANEXO_01: 📎 Comprovante (PDF/JPG até 2 MB) em Registrar evento; tabela investment_event_receipts; abre por /attachments/<id>; excluir o evento remove o comprovante. Ajuda: anexo-evento.
+- preparar-revisao-1-0089.py: corrigida a checagem da linha 'rN:' (colidia com históricos r17:/r7:).
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 47b3a562eb621979e64b2d67b906dbbd91d55b82ae85c22539647f69951cafe0; backup backups/homologacao-local-antes-10089-r7-20261212-133130573; retorno para r6.

@@ -304,6 +304,8 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                 index=bisect_right(days,row['day'])
                 row['balance_day']=float(closing[days[index-1]]) if index else 0.0
         operations.sort(key=lambda r:r['day'],reverse=True)
+        from investment_nicknames import rename_rows  # 1.0089 r7: apelido no histórico
+        rename_rows(db,operations)
         return {'operations':operations}
     if section=='ir':
         notes=[]

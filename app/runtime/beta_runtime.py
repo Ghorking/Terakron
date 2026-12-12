@@ -63,6 +63,9 @@ class BetaQueries(AccountQueries):
             except ValueError:
                 from investment_purchase_receipts import download
                 scheduled=download(db,identity)
+                if not scheduled:
+                    from investment_event_receipts import download as event_download  # 1.0089 r7
+                    scheduled=event_download(db,identity)
                 if not scheduled:return None
                 mime,content=scheduled
             extensions = {'application/pdf':'pdf', 'image/jpeg':'jpg'}
@@ -719,8 +722,11 @@ class BetaQueries(AccountQueries):
             if not export:
                 from investment_entry_lock import locks as investment_locks
                 investment = investment_locks(db, {value for row in rows for value in (row[7], row[19], row[24])})
+                from investment_nicknames import by_asset as investment_nicknames  # 1.0089 r7
+                nicknames = investment_nicknames(db, {lock['asset'] for lock in investment.values() if lock.get('asset')})
             else:
                 investment = {}
+                nicknames = {}
         fields = ('id', 'day', 'description', 'cents', 'account', 'state', 'account_id', 'entry_id', 'revision',
                   'category_id', 'contact_id', 'payment_method_id', 'is_transfer', 'source_id', 'destination_id')
         merged = []
@@ -742,6 +748,9 @@ class BetaQueries(AccountQueries):
                          if value in investment), None)
             if lock:
                 item['investment_lock'] = lock
+                if lock.get('asset') in nicknames:
+                    from investment_nicknames import shorten
+                    shorten(item, *nicknames[lock['asset']])
             if series_id is not None and occurrence_number is not None:
                 kind = 'transfer' if item['is_transfer'] else 'expense' if item['cents'] < 0 else 'income'
                 item['occurrence'] = dict(kind=kind, id=series_id, number=occurrence_number)

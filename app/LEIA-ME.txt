@@ -1,4 +1,5 @@
-Candidato 1.0089 r6 — homologação local 50941.
+Candidato 1.0089 r7 — homologação local 50941.
+r7: apelido no Extrato e no histórico; anexo nos eventos; novo código na Conversão.
 r6: apelido na Carteira e nome do ativo em várias contas abre a página do ativo.
 r5: apelido do ativo (campo opcional com sugestão).
 r4: Evento corporativo no menu Novo lançamento da página do ativo.

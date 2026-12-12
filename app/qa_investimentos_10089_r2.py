@@ -151,6 +151,47 @@ with TemporaryDirectory() as folder:
         assert held(fii, other) == 30 and held(target, other) == 0, 'a outra conta não muda'
     print('APROVADO: conversão por conta troca 40 cotas por 20 do novo ativo e preserva a outra conta.')
 
+    # 5b) Conversão com novo código cadastrado na hora (mesma classe do ativo de origem).
+    req(own + '/event-add', 400, dict(request_key='qa-10089-r2-conv-codigo-ruim', event_type='conversion', account=str(other), asset=str(fii),
+        day='2026-03-03', description='', target_asset='', target_new='X!', quantity='10', ratio_to='5'), cookie)
+    req(own + '/event-add', 400, dict(request_key='qa-10089-r2-conv-codigo-excede', event_type='conversion', account=str(other), asset=str(fii),
+        day='2026-03-03', description='', target_asset='', target_new='SOBRA11', quantity='999', ratio_to='5'), cookie)
+    with db_bound() as (db, _):
+        assert not db.execute("SELECT 1 FROM investment_assets WHERE name='SOBRA11'").fetchone(), 'erro não deixa ativo criado'
+    req(own + '/event-add', 201, dict(request_key='qa-10089-r2-conv-codigo-novo', event_type='conversion', account=str(other), asset=str(fii),
+        day='2026-03-03', description='', target_asset='', target_new='nqco11', quantity='10', ratio_to='5'), cookie)
+    with db_bound() as (db, _):
+        created = db.execute("SELECT id,kind FROM investment_assets WHERE name='NQCO11'").fetchall()
+        assert len(created) == 1 and created[0][1] == db.execute('SELECT kind FROM investment_assets WHERE id=?', (fii,)).fetchone()[0], created
+        assert held(created[0][0], other) == 5 and held(fii, other) == 20, (held(created[0][0], other), held(fii, other))
+        assert db.execute("SELECT value FROM investment_asset_identifiers WHERE asset=? AND field='ticker'", (created[0][0],)).fetchone()[0] == 'NQCO11'
+    print('APROVADO: conversão cadastra o novo código na hora, na classe do ativo de origem.')
+
+    # 5c) P_INV_EVENTOS_ANEXO_01: comprovante anexado ao evento, aberto pelo clipe e removido com o evento.
+    import base64
+    objects = [b'<</Type/Catalog/Pages 2 0 R>>', b'<</Type/Pages/Kids[3 0 R]/Count 1>>', b'<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>']
+    pdf, offsets = bytearray(b'%PDF-1.4\n'), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(pdf)); pdf += b'%d 0 obj\n' % number + body + b'\nendobj\n'
+    xref = len(pdf)
+    pdf += b'xref\n0 %d\n0000000000 65535 f \n' % (len(objects) + 1) + b''.join(b'%010d 00000 n \n' % o for o in offsets)
+    pdf += b'trailer\n<</Size %d/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n' % (len(objects) + 1, xref)
+    receipt = dict(name='aviso-desdobramento.pdf', content=base64.b64encode(bytes(pdf)).decode())
+    made = req(own + '/event-add', 201, dict(request_key='qa-10089-r2-evento-anexo', event_type='split', account='', asset=str(stock),
+               day='2026-03-04', description='', ratio_from='1', ratio_to='2', attachment=receipt), cookie)
+    assert made.get('attachment_id'), made
+    with db_bound() as (db, _):
+        from investment_records import snapshot
+        events = snapshot(db)['corporate_events']
+        mine = next(e for e in events if e['asset'] == stock and e['event_type'] == 'split')
+        assert mine['attachment'] == (made['attachment_id'], 'aviso-desdobramento.pdf'), mine
+    body = req(own + '/attachments/' + made['attachment_id'], 200, cookie=cookie)
+    assert isinstance(body, bytes) and body.startswith(b'%PDF'), body[:20]
+    req(own + '/corporate-event-remove', 201, dict(request_key='qa-10089-r2-evento-anexo-fora', event=str(mine['id'])), cookie)
+    with db_bound() as (db, _):
+        assert not db.execute('SELECT 1 FROM investment_event_receipts WHERE id=?', (made['attachment_id'],)).fetchone()
+    print('APROVADO: comprovante anexado ao evento, listado com o clipe e removido junto com o evento.')
+
     # 6) P_INV_APELIDO_CAMPO_01 / SUGESTAO_01: apelido opcional, sugerido e editável.
     long_name = 'ALFA PRIVATE CREDITO FIC FIM CREDITO PRIVADO RESPONSABILIDADE LIMITADA'
     nick_asset = req(own + '/asset-add', 201, dict(request_key='qa-10089-r2-apelido-novo', name=long_name, asset_class='Fundo', nickname='Alfa Crédito'), cookie)['asset_id']
@@ -166,6 +207,23 @@ with TemporaryDirectory() as folder:
         found = {a['id']: a for a in snapshot(db)['assets']}
         assert found[nick_asset]['nickname'] == '' and found[nick_asset]['nickname_suggestion'] == 'Alfa Private', found[nick_asset]
     print('APROVADO: apelido do ativo salvo, limitado a 40 caracteres, apagado e sugerido a partir do nome.')
+
+    # 7) P_INV_APELIDO_EXIBICAO_01: apelido no Histórico e no Extrato, sem alterar a descrição gravada.
+    with db_bound() as (db, _):
+        fund_revision = db.execute('SELECT revision FROM investment_assets WHERE id=?', (fund,)).fetchone()[0]
+        stored = db.execute('SELECT description FROM lifecycle_entries WHERE id=?', (saved['entry_id'],)).fetchone()[0]
+    req(own + '/asset-edit', 200, dict(request_key='qa-10089-r2-apelido-fundo', asset=str(fund), name='FUNDO QA RENDA FIXA', revision=str(fund_revision), nickname='Fundo QA'), cookie)
+    history = req(own + '/investment-review/historico/2026-02', cookie=cookie, query=f'asset={fund}')['operations']
+    redeem = next(r for r in history if r.get('entry_id') == str(saved['entry_id']))
+    assert redeem['name'] == 'Fundo QA' and 'FUNDO QA RENDA FIXA' in redeem['full_name'], redeem
+    statement = req(own + '/statement/2026-02', cookie=cookie)
+    row = next(e for value in statement.values() if isinstance(value, list) for e in value
+               if isinstance(e, dict) and e.get('entry_id') == saved['entry_id'])
+    if 'FUNDO QA RENDA FIXA'.lower() in stored.lower():
+        assert 'Fundo QA' in row['description'] and row['full_description'] == stored, (row, stored)
+    with db_bound() as (db, _):
+        assert db.execute('SELECT description FROM lifecycle_entries WHERE id=?', (saved['entry_id'],)).fetchone()[0] == stored
+    print('APROVADO: apelido no Histórico e no Extrato só na exibição; a descrição gravada não muda.', repr(stored), '->', repr(row['description']))
 
 source = (candidate / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange",

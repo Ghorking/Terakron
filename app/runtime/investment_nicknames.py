@@ -44,3 +44,42 @@ def attach(db, assets):
     for asset in assets:
         asset['nickname'] = saved.get(asset['id'], '')
         asset['nickname_suggestion'] = '' if asset['nickname'] else suggest(asset['name'])
+
+def display_map(db):
+    """Nome exibido (com a classe) -> apelido, para trocar o nome nas listas sem alterar os dados gravados."""
+    if not _exists(db):
+        return {}
+    from investment_records import asset_display_name
+    return {asset_display_name(kind, name): nickname for name, kind, nickname in db.execute(
+        f'SELECT a.name,a.kind,n.nickname FROM {TABLE} n JOIN investment_assets a ON a.id=n.asset')}
+
+
+def rename_rows(db, rows, field='name'):
+    names = display_map(db)
+    if not names:
+        return rows
+    for row in rows:
+        nickname = names.get(row.get(field))
+        if nickname:
+            row['full_name'] = row[field]
+            row[field] = nickname
+    return rows
+
+def by_asset(db, assets):
+    """Ativo -> (nome gravado, apelido), só para os ativos com apelido."""
+    assets = sorted(a for a in assets if type(a) is int)
+    if not assets or not _exists(db):
+        return {}
+    marks = ','.join('?' * len(assets))
+    return {asset: (name, nickname) for asset, name, nickname in db.execute(
+        f'SELECT n.asset,a.name,n.nickname FROM {TABLE} n JOIN investment_assets a ON a.id=n.asset WHERE n.asset IN ({marks})', assets)}
+
+
+def shorten(item, name, nickname):
+    """No Extrato, troca o nome longo do ativo pelo apelido só na exibição; a descrição gravada não muda."""
+    text = item.get('description') or ''
+    position = text.lower().find((name or '').lower())
+    if not name or position < 0:
+        return
+    item['full_description'] = text
+    item['description'] = text[:position] + nickname + text[position + len(name):]

@@ -292,7 +292,8 @@ def save(db,action,v,actor=None,*,asset_name_limit=100):
         from investment_corporate_events import save as save_corporate_event
         return save_corporate_event(db,v)
     elif action=='event-add':
-        db.execute('INSERT INTO investment_events(account,asset,day,description) VALUES(?,?,?,?)',(v['account'],v['asset'],v['day'],text(v['description'],'Evento')))
+        event_id=db.execute('INSERT INTO investment_events(account,asset,day,description) VALUES(?,?,?,?)',(v['account'],v['asset'],v['day'],text(v['description'],'Evento'))).lastrowid
+        return {'saved':True,'event_ref':['note',event_id]}
     if action in ('asset-add','asset-edit') and 'nickname' in v:
         from investment_nicknames import store as store_nickname
         store_nickname(db,asset_id,v.get('nickname'))
@@ -315,7 +316,7 @@ def snapshot(db):
         ('portfolios','investment_portfolios','account,bank,name,revision','account'),
         ('positions','investment_positions','account,asset,day,quantity','day DESC,account,asset'),
         ('quotes','investment_quotes','asset,day,price,source','day DESC,asset'),
-        ('events','investment_events','account,asset,day,description','day DESC,id DESC')):
+        ('events','investment_events','id,account,asset,day,description','day DESC,id DESC')):
         found=db.execute('SELECT 1 FROM sqlite_master WHERE type=? AND name=?',('table',table)).fetchone()
         if not found:
             result[key]=[]
@@ -326,6 +327,10 @@ def snapshot(db):
     attach_values(db,result)
     from investment_corporate_events import rows as corporate_rows
     result['corporate_events']=corporate_rows(db)
+    from investment_event_receipts import attached
+    note_files=attached(db,'note')
+    for event in result['events']:
+        event['attachment']=note_files.get(event.get('id'))
     portfolios=result['portfolios']
     assets=result['assets']
     for asset in assets:

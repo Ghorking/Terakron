@@ -10119,7 +10119,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      label.append(input);box.append(label);
    }
    if(mode==='quote-add')addFundLookup(box);
-   if(mode==='event-add')addCorporateEventFields(box,eligible);
+   if(mode==='event-add'){addCorporateEventFields(box,eligible);addEventAttachment(box);}
    positionExtra=mode==='position-add'?enhancePositionAdd(box,classes):null;
    if(mode==='positions-import')positionsImport=renderPositionsImport(box);
    if(mode==='asset-add'||mode==='asset-edit'){
@@ -10155,6 +10155,13 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
    }
    box.querySelector('select')?.addEventListener('change',prefill);prefill();
+ }
+ // 1.0089 r7: clipe para anexar o comprovante do evento corporativo.
+ function addEventAttachment(box){
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.className='investment-event-attachment';label.textContent='📎 Comprovante (PDF ou JPG, opcional)';
+   input.type='file';input.name='event_file';input.accept='application/pdf,image/jpeg,.pdf,.jpg,.jpeg';
+   label.append(input);(form.elements.description?.closest('label')||box.lastElementChild)?.after(label);
  }
  // 1.0089 r5: apelido do ativo — nome prático de duas ou três palavras, sugerido a partir do nome e editável.
  const nicknameNoise=new Set('FUNDO FUNDOS DE DO DA DOS DAS E EM INVESTIMENTO INVESTIMENTOS COTAS COTA FI FIC FICFI FIF FIM FIA FIRF FII CLASSE SUBCLASSE UNICA ÚNICA RESPONSABILIDADE LIMITADA LTDA S.A. SA S/A LP CP IE RL MULTIMERCADO RENDA FIXA VARIAVEL VARIÁVEL CREDITO CRÉDITO PRIVADO LONGO PRAZO REFERENCIADO DI ACOES AÇÕES IMOBILIARIO IMOBILIÁRIO NO NA EXTERIOR INVESTIDOR QUALIFICADO PROFISSIONAL MASTER PREVIDENCIARIO PREVIDENCIÁRIO ABERTO FECHADO - – /'.split(' '));
@@ -10223,18 +10230,23 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const targetAsset=input('target_asset','Ativo recebido',data.assets.filter(a=>a.active).map(a=>[a.id,a.name]));
    const targetAccount=input('target_account','Conta de destino',accounts.filter(eligible).map(a=>[a.id,a.name]));
    const quantity=input('quantity','Quantidade'),unitCost=input('unit_cost','Custo por unidade recebida (R$)');
+   // 1.0089 r7: na Conversão, o novo código pode ser cadastrado na hora.
+   const targetNew=input('target_new','Ou novo código (cadastra na hora)');targetNew.inputMode='text';targetNew.removeAttribute('data-investment-decimal');targetNew.maxLength=12;targetNew.placeholder='Ex.: XPTO11';targetNew.style.textTransform='uppercase';
+   targetAsset.closest('label').after(targetNew.closest('label'));
    fields.description.closest('label').before(extra);
    const groups={split:[ratioFrom,ratioTo],'reverse-split':[ratioFrom,ratioTo],bonus:[ratioFrom,ratioTo,unitCost],
      subscription:[targetAsset,quantity,ratioFrom,ratioTo,unitCost],merger:[targetAsset,ratioFrom,ratioTo],
-     transfer:[targetAccount,quantity],conversion:[targetAsset,quantity,ratioTo]};
+     transfer:[targetAccount,quantity],conversion:[targetAsset,targetNew,quantity,ratioTo]};
    const allAccounts=new Set(['split','reverse-split','bonus','merger']);
    const accountLabel=fields.account.closest('label'),descriptionLabel=fields.description.closest('label');
+   targetNew.addEventListener('input',()=>{if(targetNew.value.trim())targetAsset.value='';targetAsset.required=type.value!=='conversion'||!targetNew.value.trim();});
+   targetAsset.addEventListener('change',()=>{if(targetAsset.value)targetNew.value='';});
    function sync(){
      const kind=type.value,shown=new Set(groups[kind]||[]);
      hint.textContent=corporateEventTypes.find(([value])=>value===kind)[2];
-     for(const node of [ratioFrom,ratioTo,targetAsset,targetAccount,quantity,unitCost]){
+     for(const node of [ratioFrom,ratioTo,targetAsset,targetNew,targetAccount,quantity,unitCost]){
        const visible=shown.has(node);node.closest('label').hidden=!visible;node.disabled=!visible;
-       node.required=visible&&(node===targetAsset||node===targetAccount||(kind!=='subscription'&&(node===ratioFrom||node===ratioTo))||
+       node.required=visible&&((node===targetAsset&&!(kind==='conversion'&&targetNew.value.trim()))||node===targetAccount||(kind!=='subscription'&&(node===ratioFrom||node===ratioTo))||
          (kind==='subscription'&&(node===quantity||node===unitCost))||(kind==='conversion'&&(node===quantity||node===ratioTo)));
      }
      const every=allAccounts.has(kind);
@@ -10243,6 +10255,9 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      fields.asset.closest('label').firstChild.textContent=kind==='subscription'?'Direito de subscrição exercido':
        kind==='merger'||kind==='conversion'?'Ativo de origem':labels.asset;
      ratioTo.closest('label').firstChild.textContent=kind==='conversion'?'Quantidade recebida':'para';
+     // 1.0089 r7: na Conversão, a ordem fica Ativo recebido | Novo código, Quantidade convertida | Quantidade recebida.
+     if(kind==='conversion')targetNew.closest('label').after(quantity.closest('label'));else targetAccount.closest('label').after(quantity.closest('label'));
+     if(kind==='conversion')quantity.closest('label').after(ratioTo.closest('label'));else ratioFrom.closest('label').after(ratioTo.closest('label'));
      quantity.closest('label').firstChild.textContent=kind==='subscription'?'Quantidade de direitos exercidos':kind==='conversion'?'Quantidade convertida':'Quantidade (opcional)';
      unitCost.closest('label').firstChild.textContent=kind==='subscription'?'Preço de emissão por ação recebida (R$)':'Custo atribuído por ação recebida (R$, opcional)';
      descriptionLabel.firstChild.textContent=kind==='note'?labels.description:'Observação (opcional)';
@@ -10286,12 +10301,14 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      return found?accountBankIdentity(found,found.name):id;
    };
    const day=s=>s.split('-').reverse().join('/'),num=s=>String(s).replace('.',',');
+   // 1.0089 r7: clipe que abre o comprovante anexado ao evento.
+   const clip=file=>{if(!file)return '';const link=document.createElement('a');link.textContent='📎';link.className='investment-event-clip';link.href='/api/workspaces/'+workspace+'/attachments/'+file[0];link.target='_blank';link.rel='noopener noreferrer';link.title='Abrir comprovante '+file[1];link.setAttribute('aria-label','Abrir comprovante '+file[1]);return link;};
    for(const [title,rows] of [
      ['Carteiras',records.portfolios.map(r=>[r.name,account(r.account),r.bank?account(r.bank):'Sem conta corrente'])],
      ['Ativos',records.assets.map(r=>[r.name,r.kind,r.active?'Ativo':'Inativo'])],
      ['Posições por data',records.positions.map(r=>[day(r.day),account(r.account),asset(r.asset),num(r.quantity)])],
      ['Cotações manuais',records.quotes.map(r=>[day(r.day),asset(r.asset),'R$ '+num(r.price),r.source])],
-     ['Eventos',records.events.map(r=>[day(r.day),account(r.account),asset(r.asset),r.description])]]){
+     ['Eventos',records.events.map(r=>[day(r.day),account(r.account),asset(r.asset),r.description,...(r.attachment?[clip(r.attachment)]:[])])]]){
      if(!rows.length&&title!=='Posições por data')continue;
      const section=document.createElement('details'),header=document.createElement('summary');
      header.textContent=title;
@@ -10317,7 +10334,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        p.append(day(row.day),' · ');
        if(row.account==null)p.append('Todas as contas');
        else{p.append(account(row.account));if(row.target_account)p.append(' → ',account(row.target_account));}
-       p.append(' · ',asset(row.asset),' · ',row.description,' ');
+       p.append(' · ',asset(row.asset),' · ',row.description,' ');if(row.attachment)p.append(clip(row.attachment),' ');
        remove.type='button';remove.className='investment-review-link';remove.textContent='Excluir';
        remove.title='Excluir este evento';remove.setAttribute('aria-label','Excluir o evento de '+day(row.day)+' · '+asset(row.asset));
        remove.onclick=()=>removeCorporateEvent(row,remove);
@@ -13953,6 +13970,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
      if(mode==='portfolio-link')v.revision=String(data.portfolios.find(p=>String(p.account)===v.account)?.revision||0);
      if(['asset-edit','asset-archive'].includes(mode))v.revision=String(data.assets.find(a=>String(a.id)===v.asset).revision);
+     // 1.0089 r7: comprovante do evento (PDF ou imagem), enviado junto com o registro.
+     if(mode==='event-add'){const file=form.elements.event_file?.files?.[0];delete v.event_file;if(file){if(file.size>2*1024*1024)throw Object.assign(new Error('Selecione um comprovante de até 2 MB.'),{field:'event_file'});v.attachment=await encodeReceipt(file);}}
      const next=JSON.stringify([owner,mode,v]);if(next!==signature){signature=next;key=crypto.randomUUID();}
      if(mode==='position-add'&&positionExtra){
        const path='/api/workspaces/'+owner+'/',title=positionExtra.title(),fresh=title?null:positionExtra.newAsset(),byValue=positionExtra.byValue();

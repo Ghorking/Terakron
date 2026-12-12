@@ -27,7 +27,7 @@ RANK = 3  # depois das operações, posições de fechamento e vendas do mesmo d
 # Classes negociadas em unidades inteiras: frações de grupamento e bonificação vão a leilão.
 WHOLE_UNIT_CLASSES = {'Ação', 'BDR', 'FII', 'FIAGRO', 'FI-Infra', 'ETF', 'ETF de renda fixa', 'Direito de subscrição'}
 TABLE = 'investment_corporate_events'
-OPTIONAL_FIELDS = {'event_type', 'ratio_from', 'ratio_to', 'target_asset', 'target_account', 'quantity', 'unit_cost'}
+OPTIONAL_FIELDS = {'event_type', 'ratio_from', 'ratio_to', 'target_asset', 'target_account', 'quantity', 'unit_cost', 'target_new'}
 MAX_DEPTH = 12
 
 
@@ -140,6 +140,19 @@ def save(db, v):
                                          field='ratio_to')
     if kind == 'conversion':
         ratio_to = _number(v.get('ratio_to'), 'Quantidade recebida', 'ratio_to')
+    if kind == 'conversion' and not v.get('target_asset') and (v.get('target_new') or '').strip():
+        # 1.0089 r7: o novo código é cadastrado na hora, na mesma classe do ativo de origem.
+        code = v['target_new'].strip().upper()
+        if not re.fullmatch(r'[A-Z0-9]{4,12}', code):
+            raise FinanceValidationError('Novo código: use de 4 a 12 letras ou números, como XPTO11.', field='target_new')
+        found = db.execute('SELECT id FROM investment_assets WHERE name=? COLLATE NOCASE AND active=1', (code,)).fetchone()
+        if found:
+            v = dict(v, target_asset=str(found[0]))
+        else:
+            from investment_records import save as save_record, asset_class_label
+            origin = db.execute('SELECT kind FROM investment_assets WHERE id=?', (asset,)).fetchone()
+            created = save_record(db, 'asset-add', dict(name=code, asset_class=asset_class_label(origin[0]) if origin else 'Outros ativos', ticker=code))
+            v = dict(v, target_asset=str(created['asset_id']))
     if kind in ('subscription', 'merger', 'conversion'):
         target_asset = _id(v.get('target_asset'), 'o ativo recebido', 'target_asset')
         if target_asset == asset:
@@ -185,21 +198,25 @@ def save(db, v):
                    quantity,unit_cost,description) VALUES(?,?,?,?,?,?,?,?,?,?,?)''',
                (kind, account, asset, day, ratio_from, ratio_to, target_asset, target_account, quantity, unit_cost,
                 description))
-    return {'saved': True}
+    return {'saved': True, 'event_ref': ['corporate', db.execute('SELECT last_insert_rowid()').fetchone()[0]]}
 
 
 def remove(db, v):
     event = _id(v.get('event'), 'o evento', 'event')
     if not exists(db) or not db.execute(f'DELETE FROM {TABLE} WHERE id=?', (event,)).rowcount:
         raise FinanceValidationError('O evento não existe mais. Reabra o cadastro.')
+    from investment_event_receipts import remove_for
+    remove_for(db, 'corporate', event)
     return {'saved': True}
 
 
 def rows(db):
     if not exists(db):
         return []
+    from investment_event_receipts import attached
+    files = attached(db, 'corporate')
     return [dict(id=i, account=acc, asset=asset, day=day, description=description, event_type=kind,
-                 target_account=target_account)
+                 target_account=target_account, attachment=files.get(i))
             for i, kind, acc, asset, day, description, target_account in db.execute(
                 f'SELECT id,event_type,account,asset,day,description,target_account FROM {TABLE} ORDER BY day DESC,id DESC LIMIT 1000')]
 
