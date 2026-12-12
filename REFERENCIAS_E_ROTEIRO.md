@@ -6256,3 +6256,63 @@ Escolhidas pelo agente (investimentos, eventos, pop-up, apelidos), registradas a
 - Entregues P_LOTE18_01 a 30 (interface: beta.js, paginas.js, beta.css): Limpar custos; Recalcular o líquido; avisos (não bloqueiam) de Resgate em ação/FII, valor muito alto na venda e no provento, provento zerado, casas decimais, quantidade acima do disponível, proporção 1:1 ou invertida, data futura do evento, quantidade recebida zerada, ativo recebido igual ao de origem, conta de destino igual à de origem; dica de JCP; efeito da bonificação sem custo; total da subscrição; Tudo na transferência; Disponível clicável; conta na prévia da Conversão; tamanho do arquivo; arquivo do evento conferido ao escolher; nome do arquivo no anexo posterior; apelido igual ao nome, já usado e espaços extras; sugestões em ordem alfabética; título do pop-up com o ativo; toque no fundo não fecha no celular; avisos limpos depois de salvar.
 - Conferido na 50990 (fictícia). Não visto na tela: avisos de apelido (sem dados correspondentes), limpeza após salvar (não salvei operação), anexo posterior com nome.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 4d51e183f270d09ef363233643451dcad8cc244989b1a7c091ada956278d28cd; backup backups/homologacao-local-antes-10089-r14-20261212-172518758; retorno para r13.
+
+### Lote de 50 melhorias — pedido do titular em 12/12/2026 (1.0089 r15 em diante)
+Prioridade a funcionalidades e relatórios com valor real (orientação após o lote de 30). Escolhidas pelo agente, registradas antes de implementar; entregues em revisões sucessivas conforme o limite de uso:
+- P_LOTE19_01 (P5): Venda/resgate: resultado estimado (líquido menos custo médio × quantidade) antes de salvar.
+- P_LOTE19_02 (P5): Venda/resgate: preço médio da posição na data junto do disponível.
+- P_LOTE19_03 (P5): Carteira: exportar a carteira exibida em CSV.
+- P_LOTE19_04 (P5): Histórico do ativo: exportar em CSV.
+- P_LOTE19_05 (P5): Página do ativo: total de proventos no ano corrente e nos últimos 12 meses.
+- P_LOTE19_06 (P5): Página do ativo: rendimento sobre o custo (proventos 12 meses ÷ custo).
+- P_LOTE19_07 (P4): Página do ativo: atalho Registrar provento com o ativo preenchido.
+- P_LOTE19_08 (P4): Página do ativo: atalho Vender ou resgatar com o ativo preenchido.
+- P_LOTE19_09 (P4): Carteira: busca de ativo também pelo apelido.
+- P_LOTE19_10 (P5): Proventos: resumo do mês por tipo (dividendo, JCP, rendimento).
+- P_LOTE19_11 (P5): Proventos: exportar a lista em CSV.
+- P_LOTE19_12 (P4): Venda/resgate: botão Duplicar a última operação do ativo.
+- P_LOTE19_13 (P4): Provento: botão Repetir o último provento do ativo (mesmo tipo, conta e valor).
+- P_LOTE19_14 (P5): Eventos: lista de eventos com filtro por ativo.
+- P_LOTE19_15 (P5): Eventos: exportar em CSV.
+- P_LOTE19_16 (P4): Apelido: editar o apelido direto na página do ativo.
+- P_LOTE19_17 (P5): Carteira: coluna de apelido e nome completo na exportação.
+- P_LOTE19_18 (P4): Pop-up: rascunho guardado ao fechar e oferecido ao reabrir a mesma operação.
+- P_LOTE19_19 (P5): Venda/resgate: resumo após salvar com link para o lançamento no Extrato.
+- P_LOTE19_20 (P5): Provento: resumo após salvar com link para o lançamento no Extrato.
+- P_LOTE19_21 (P4): Comprovantes: lista dos comprovantes do ativo na página do ativo.
+- P_LOTE19_22 (P5): Página do ativo: quantidade por conta na data escolhida.
+- P_LOTE19_23 (P5): Página do ativo: gráfico simples da quantidade ao longo do tempo.
+- P_LOTE19_24 (P4): Histórico do ativo: filtro por tipo de operação.
+- P_LOTE19_25 (P4): Histórico do ativo: filtro por conta.
+- P_LOTE19_26 (P5): Histórico do ativo: totais de entradas, saídas e valores do período.
+- P_LOTE19_27 (P4): Conversão: atalho na página do ativo com o ativo de origem preenchido.
+- P_LOTE19_28 (P5): Eventos: desfazer o último evento corporativo com confirmação.
+- P_LOTE19_29 (P5): Apelidos: exportar e importar lista de apelidos (CSV).
+- P_LOTE19_30 (P4): Apelidos: limpar apelido pela lista de ativos.
+- P_LOTE19_31 (P5): Venda/resgate: calcular IRRF estimado de renda fixa pela tabela regressiva (sugestão editável).
+- P_LOTE19_32 (P5): Resgate de fundo: mostrar a cota usada e a data junto do resultado.
+- P_LOTE19_33 (P4): Provento: buscar valor por cota informado e calcular o total pela posição.
+- P_LOTE19_34 (P5): Carteira: total de proventos recebidos no ano no resumo.
+- P_LOTE19_35 (P5): Carteira: ativos sem cotação recente destacados com data da última cotação.
+- P_LOTE19_36 (P4): Cotações: registrar cotação manual a partir da página do ativo.
+- P_LOTE19_37 (P5): Página do ativo: valor de mercado pela última cotação.
+- P_LOTE19_38 (P5): Página do ativo: resultado não realizado (mercado menos custo).
+- P_LOTE19_39 (P4): Carteira: ordenar por nome, valor ou resultado.
+- P_LOTE19_40 (P4): Carteira: lembrar a ordenação e os filtros escolhidos.
+- P_LOTE19_41 (P5): Relatório anual de vendas e resgates por ativo (bruto, custos, líquido).
+- P_LOTE19_42 (P5): Relatório anual de proventos por ativo e tipo.
+- P_LOTE19_43 (P5): Relatório: exportar os relatórios anuais em CSV.
+- P_LOTE19_44 (P4): Ajuda: tópico do relatório anual.
+- P_LOTE19_45 (P4): Pop-up: atalhos de teclado listados com ?.
+- P_LOTE19_46 (P4): Venda/resgate: lembrar a referência do comprovante digitada por último (padrão de numeração).
+- P_LOTE19_47 (P5): Eventos: prévia do efeito na quantidade e no custo antes de salvar (desdobramento, grupamento, bonificação).
+- P_LOTE19_48 (P4): Transferência de custódia: prévia de quantidade e custo transferidos.
+- P_LOTE19_49 (P5): Página do ativo: linha do tempo com operações, proventos e eventos.
+- P_LOTE19_50 (P4): Página do ativo: link Copiar resumo do ativo (texto para compartilhar).
+
+### 1.0089 r15 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 50, parte 1
+- Entregues P_LOTE19_01, 02 (preço médio da posição na data e resultado estimado antes de salvar; available_position devolve cost_cents), 03, 04, 11, 15, 17 (exportação CSV de qualquer tabela de Investimentos, separador ; com BOM para Excel), 05, 06 (proventos do ano e de 12 meses e rendimento sobre o custo na página do ativo; proventos-historico aceita ?asset= e usa o mês pedido como base), 41–44 (Relatório anual de vendas/resgates por ativo com bruto, IRRF, IOF, despesas e líquido, e proventos por ativo e tipo; seção relatorio-anual; tópico na Ajuda), 45 (? lista os atalhos), 46 (última referência do comprovante como modelo), 50 (Copiar resumo do ativo).
+- Já existentes, conferidos na 50990: 07, 08, 27 (atalhos da página do ativo abrem com o ativo preenchido), 22 (posição por conta), 37, 38 (valor atual e resultado).
+- Novo teste qa_relatorio_anual_10089_r15.py. Suíte: aprovado=137, nenhuma falha. ZIP SHA256 1acf2ea7c298ad09805033bd26030ae54bb3e010c9b9fa1066addfd1ccdf4882; backup backups/homologacao-local-antes-10089-r15-20261212-174557327; retorno para r14.
+- Limitações: base fictícia sem vendas no ano (vendas do relatório conferidas pelo teste em memória) e sem proventos para o rendimento sobre o custo.
+- Pendentes do lote para as próximas revisões: 09, 10, 12–14, 16, 18–21, 23–26, 28–36, 39, 40, 47–49.

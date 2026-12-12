@@ -152,15 +152,50 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
     if section=='proventos-b3':
         from b3_corporate_events import events
         return events(db,today,only_asset=asset)
+    if section=='relatorio-anual':
+        # 1.0089 r15 (P_LOTE19_41/42): vendas e resgates por ativo (bruto, custos, líquido) e proventos por ativo e tipo, no ano.
+        year=date.fromisoformat(month+'-01').year
+        start,end=f'{year}-01-01',f'{year}-12-31'
+        sales={}
+        if exists(db,'investment_disposals'):
+            has_costs=exists(db,'investment_disposal_costs')
+            has_rev=exists(db,'investment_operation_reversals')
+            cost_cols='c.gross_cents,c.irrf_cents,c.iof_cents,c.other_costs_cents' if has_costs else 'NULL,0,0,0'
+            cost_join='LEFT JOIN investment_disposal_costs c ON c.entry_id=d.entry_id' if has_costs else ''
+            rev=' AND NOT EXISTS (SELECT 1 FROM investment_operation_reversals r WHERE r.entry_id=d.entry_id)' if has_rev else ''
+            for asset_id,name,operation,quantity,cents,gross,irrf,iof,other in db.execute(f'''
+                SELECT d.asset,a.name,d.operation,d.quantity,d.cents,{cost_cols}
+                FROM investment_disposals d JOIN investment_assets a ON a.id=d.asset JOIN lifecycle_entries e ON e.id=d.entry_id
+                {cost_join}
+                WHERE e.deleted=0 AND d.day BETWEEN ? AND ? AND (? IS NULL OR d.account=?){rev}
+                ORDER BY a.name COLLATE NOCASE''',(start,end,account,account)):
+                row=sales.setdefault((asset_id,operation),dict(asset=asset_id,name=name,operation=operation,count=0,quantity='0',
+                                                               gross_cents=0,irrf_cents=0,iof_cents=0,other_costs_cents=0,net_cents=0))
+                row['count']+=1
+                import decimal as _decimal
+                row['quantity']=format((_decimal.Decimal(row['quantity'])+_decimal.Decimal(quantity)).normalize(),'f')
+                row['gross_cents']+=gross if gross is not None else cents
+                row['irrf_cents']+=irrf or 0;row['iof_cents']+=iof or 0;row['other_costs_cents']+=other or 0
+                row['net_cents']+=cents
+        from investment_payouts import list_rows
+        payouts={}
+        for row in list_rows(db,start,min(end,today.isoformat()),account,by_payment=True):
+            if row['status']!='recebido':
+                continue
+            item=payouts.setdefault((row['asset'],row['payout_type']),dict(asset=row['asset'],name=row['name'],payout_type=row['payout_type'],count=0,cents=0))
+            item['count']+=1;item['cents']+=row['cents']
+        return {'year':year,'disposals':list(sales.values()),'payouts':sorted(payouts.values(),key=lambda r:(r['name'].lower(),r['payout_type']))}
     if section=='proventos-historico':
         from investment_payouts import KINDS, list_rows
-        absolute_month=first.year*12+first.month-1
+        start=date.fromisoformat(month+'-01')  # 1.0089 r15: com filtro de ativo, first vai a 1900
+        absolute_month=start.year*12+start.month-1
         months={}
         for offset in range(-11,1):
             year,index=divmod(absolute_month+offset,12)
             months[f'{year:04d}-{index+1:02d}']=dict.fromkeys(KINDS,0)
         for row in list_rows(db,next(iter(months))+'-01',last.isoformat(),account,by_payment=True):
-            if row['status']=='recebido':
+            # 1.0089 r15 (P_LOTE19_05): filtro opcional por ativo para a página do ativo.
+            if row['status']=='recebido' and (asset is None or str(row.get('asset'))==str(asset)):
                 months[row['settlement'][:7]][row['payout_type']]+=row['cents']
         return {'points':[dict(month=k,values=v) for k,v in months.items()]}
     enabled=preference(db,actor)

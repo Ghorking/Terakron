@@ -123,6 +123,9 @@ function closeInvestPopupByUser(){investmentManagementPage.close();}
 document.addEventListener('keydown',event=>{
   if(!investPopup)return;
   if(event.key==='Escape'){event.preventDefault();closeInvestPopupByUser();}
+  // 1.0089 r15 (P_LOTE19_45): ? fora de um campo de texto lista os atalhos do pop-up.
+  if(event.key==='?'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){event.preventDefault();
+    alert('Atalhos do lançamento:\n\nCtrl+Enter ou Ctrl+S — conferir e salvar\nEsc — fechar (pergunta antes se houver algo digitado)\nTab / Shift+Tab — próximo / campo anterior\n? — esta lista');return;}
   // P_LOTE15_15: Ctrl+Enter confere e salva o lançamento aberto no pop-up.
   // P_LOTE17_04: Ctrl+S também confere e salva (sem abrir o salvar do navegador).
   if((event.key==='s'||event.key==='S')&&(event.ctrlKey||event.metaKey)){event.preventDefault();investmentManagementPage.querySelector('form .primary:not([disabled])')?.click();return;}

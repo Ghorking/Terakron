@@ -93,7 +93,17 @@ def available_position(db, data):
         return {'held':'0','available':'0'}
     held,available=balances(db,account,asset,day.isoformat(),today_in_sao_paulo().isoformat())
     plain=lambda d:format(d.normalize(),'f') if d else '0'
-    return {'held':plain(held),'available':plain(available)}
+    result={'held':plain(held),'available':plain(available)}
+    # 1.0089 r15 (P_LOTE19_01/02): custo da posição na data para o preço médio e o resultado estimado.
+    try:
+        from investment_valuation import valuation_points
+        point=valuation_points(db,[day.isoformat()],account_id=account,asset_id=asset,include_holdings=True)[0]
+        row=next((h for h in point.get('holdings',[]) if h['account']==account and h['asset']==asset),None)
+        if row and row.get('cost_cents') is not None and held>0:
+            result['cost_cents']=row['cost_cents']
+    except Exception:
+        pass
+    return result
 
 
 def payout_condition(db, movement, legacy_asset=None):

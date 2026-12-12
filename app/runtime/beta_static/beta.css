@@ -2285,3 +2285,16 @@ tr.position-account-row{background:#fafbfc}
 .investment-available-click{cursor:pointer;text-decoration:underline dotted}
 .investment-event-check.negative{color:#c0392b}
 .investment-costs-clear{font-size:.76rem;align-self:flex-start;padding:0;margin-top:2px}
+
+/* 1.0089 r15 */
+.investment-csv-export{display:block;margin:4px 0 4px auto;font-size:.78rem;padding:2px 8px;color:#555;background:none;border:1px solid #ddd;border-radius:6px;cursor:pointer}
+.investment-csv-export:hover,.investment-csv-export:focus-visible{border-color:#888;color:#222}
+.investment-result-estimate.negative{color:#c0392b}
+.investment-annual-report{width:min(960px,96vw);max-height:88vh;overflow:auto;border:1px solid #ddd;border-radius:10px;padding:14px 18px}
+.investment-annual-report::backdrop{background:rgba(0,0,0,.25)}
+.investment-annual-report header{display:flex;justify-content:space-between;align-items:center}
+.investment-annual-report h3{margin:0;font-size:1.05rem;font-weight:500}
+.investment-annual-report h4{margin:14px 0 4px;font-weight:500;font-size:.95rem}
+.investment-annual-report td.money{text-align:right;white-space:nowrap}
+.investment-annual-report td.negative{color:#c0392b}
+.investment-annual-report tbody tr:last-child td{font-weight:600;border-top:1px solid #ccc}

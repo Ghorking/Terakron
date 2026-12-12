@@ -1,4 +1,5 @@
-Candidato 1.0089 r14 — homologação local 50941.
+Candidato 1.0089 r15 — homologação local 50941.
+r15: lote de 50, parte 1 (preço médio e resultado estimado, CSV, proventos e rendimento no ativo, relatório anual).
 r14: lote de 30 melhorias em venda, provento, eventos, comprovantes, apelidos e pop-up.
 r13: lote de 20 melhorias em venda, provento, eventos, pop-up e apelidos.
 r12: segundo lote de 15 melhorias em venda, provento, eventos e apelidos.

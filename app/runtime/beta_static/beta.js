@@ -9792,18 +9792,29 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      qLabel.append(all,availableNote,unitNote,closingNote);
      if(costs)costs.gross.closest('label').append(quoteHint);
      quantity.addEventListener('input',event=>{if(event.isTrusted)closingNote.textContent='';});
-     let availableValue='',availableRun=0;
+     let availableValue='',availableRun=0,averageCost=null;
+     // 1.0089 r15 (P_LOTE19_01/02): preço médio da posição e resultado estimado antes de salvar.
+     const resultNote=make('small','');resultNote.className='investment-unit-note investment-result-estimate';resultNote.setAttribute('aria-live','polite');
+     proceeds.closest('label').append(resultNote);
+     const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+     const showResult=()=>{const q=parseNum(quantity.value),net=parseNum(proceeds.value);resultNote.classList.remove('negative');
+       if(averageCost===null||!(q>0)||!(net>0)){resultNote.textContent='';return;}
+       const result=net-averageCost*q;resultNote.textContent='Resultado estimado: '+brl(result)+' (custo '+brl(averageCost*q)+').';resultNote.classList.toggle('negative',result<0);};
+     for(const node of [quantity,proceeds,...(costs?Object.values(costs):[])])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(showResult,30));
      const shownQty=value=>String(value).replace('.',',');
      async function refreshAvailable(){
-       const run=++availableRun;availableValue='';all.disabled=true;availableNote.textContent='';
+       const run=++availableRun;availableValue='';averageCost=null;all.disabled=true;availableNote.textContent='';
        if(!account.value||!asset.value||!day.value)return;
        try{
          const r=await api('/api/workspaces/'+workspace+'/investment-disposal-available',{account:account.value,asset:asset.value,day:day.value});
          if(run!==availableRun)return;
          availableValue=r.available||'0';all.disabled=!(Number(availableValue)>0);
+         averageCost=r.cost_cents!==undefined&&Number(r.held)>0?Number(r.cost_cents)/100/Number(r.held):null;
          // 1.0089 r12 (P_LOTE16_07): sem posição, mensagem clara.
          availableNote.textContent=Number(availableValue)>0?'Disponível na data: '+shownQty(availableValue)+(r.held&&r.held!==availableValue?' (em carteira: '+shownQty(r.held)+')':''):
            Number(r.held)>0?'Sem quantidade livre na data: operações posteriores usam a posição (em carteira: '+shownQty(r.held)+').':'Sem posição deste ativo nesta conta na data.';
+         if(averageCost!==null&&availableNote.textContent)availableNote.textContent+=' · preço médio '+averageCost.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:4});
+         showResult();
        }catch(error){if(run===availableRun)availableNote.textContent='';}
      }
      all.onclick=()=>{if(!availableValue)return;quantity.value=shownQty(availableValue);closingNote.textContent='Toda a posição disponível: a posição nesta conta fica zerada após a operação.';quantity.dispatchEvent(new Event('input',{bubbles:true}));quantity.dispatchEvent(new Event('change',{bubbles:true}));quantity.focus();};
@@ -9936,6 +9947,9 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        asset.disabled=true;
      }
      inputs.receipt.value=disposalForm?.receipt||'';
+   // 1.0089 r15 (P_LOTE19_46): mostra a última referência usada como modelo de numeração.
+   {const key='terakron.last-receipt.'+workspace+(payout?'.payout':'.exit');try{const last=localStorage.getItem(key);if(last)inputs.receipt.placeholder='Última: '+last;}catch(e){}
+    inputs.receipt.addEventListener('change',()=>{const v=inputs.receipt.value.trim();if(v)try{localStorage.setItem(key,v.slice(0,80));}catch(e){}});}
    }
    if(account)account.value=disposalForm?.account||'';
    cash.value=disposalForm?.account||'';
@@ -15513,3 +15527,82 @@ byId('legacy-invite-open').addEventListener('click',()=>{
  byId('legacy-invite-fields').hidden=false;byId('legacy-invite-fields').open=true;
  byId('alias').focus();
 });
+// 1.0089 r15 (P_LOTE19_03/04/11/15/17): exportar em CSV qualquer tabela de Investimentos (carteira, histórico, proventos, eventos).
+(()=>{
+  const cellText=cell=>{let text=cell.innerText;for(const n of cell.querySelectorAll('button,select'))if(n.innerText)text=text.replace(n.innerText,'');return text.replace(/\s+/g,' ').trim();};
+  const quote=v=>/[;"\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
+  const titleFor=table=>{let n=table.closest('.table-wrap')||table;for(let i=0;i<8&&n;i++){let s=n.previousElementSibling;while(s){if(/^H[2-4]$/.test(s.tagName))return s.textContent.trim();s=s.previousElementSibling;}n=n.parentElement;}return 'investimentos';};
+  const exportTable=table=>{
+    const width=table.rows[0].cells.length;const rows=[...table.rows].filter(r=>r.getClientRects().length&&r.cells.length===width).map(r=>[...r.cells].map(c=>quote(cellText(c))).join(';'));
+    const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a'),d=new Date();
+    a.href=URL.createObjectURL(blob);
+    a.download=(titleFor(table).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'investimentos')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.csv';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  const decorate=root=>{
+    for(const table of root.querySelectorAll('table')){
+      if(table.dataset.csvReady||table.rows.length<2||table.classList.contains('investment-merge-compare'))continue;
+      table.dataset.csvReady='1';
+      const button=document.createElement('button');button.type='button';button.className='icon-button investment-csv-export';
+      button.textContent='⬇ CSV';button.title='Exportar esta tabela em CSV (abre no Excel)';button.setAttribute('aria-label','Exportar tabela em CSV');
+      button.onclick=()=>exportTable(table);
+      const host=table.closest('.table-wrap')||table;host.before(button);
+    }
+  };
+  const start=()=>{const view=document.getElementById('investments-view');if(!view)return;decorate(view);
+    new MutationObserver(()=>{clearTimeout(view._csvTimer);view._csvTimer=setTimeout(()=>decorate(view),120);}).observe(view,{childList:true,subtree:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+// 1.0089 r15 (P_LOTE19_41/42/43): Relatório anual de vendas, resgates e proventos por ativo, exportável em CSV.
+(()=>{
+  const kinds={dividend:'Dividendo',jcp:'JCP',yield:'Rendimento',coupon:'Cupom de juros',amortization:'Amortização',btc:'Aluguel (BTC) crédito',restitution:'Restituição de capital',btc_debit:'Aluguel (BTC) débito'};
+  const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const cell=(row,text,cls)=>{const td=document.createElement(row.parentElement?.tagName==='THEAD'?'th':'td');td.textContent=text;if(cls)td.className=cls;row.append(td);return td;};
+  function table(head,rows,total){
+    const wrap=document.createElement('div');wrap.className='table-wrap';const tb=document.createElement('table');wrap.append(tb);
+    const h=tb.createTHead().insertRow();for(const x of head)cell(h,x);
+    const body=tb.createTBody();
+    for(const r of rows){const tr=body.insertRow();r.forEach((v,i)=>{const td=cell(tr,v);if(i>=head.length-total)td.className='money';if(/^-/.test(v))td.classList.add('negative');});}
+    return wrap;
+  }
+  let dialog=null;
+  async function open(){
+    const view=document.getElementById('investments-view');if(!view)return;
+    const ws=(location.pathname.match(/[0-9a-f-]{36}/)||[])[0]||(typeof workspace!=='undefined'?workspace:'');
+    if(!dialog){
+      dialog=document.createElement('dialog');dialog.className='investment-annual-report';dialog.setAttribute('aria-labelledby','annual-report-title');
+      dialog.innerHTML='<header><h3 id="annual-report-title">Relatório anual de investimentos</h3><button type="button" class="icon-button" aria-label="Fechar">✕</button></header><label>Ano <select></select></label><div class="annual-body"></div>';
+      dialog.querySelector('header button').onclick=()=>dialog.close();
+      const sel=dialog.querySelector('select'),now=new Date().getFullYear();for(let y=now;y>=now-10;y--)sel.add(new Option(String(y),String(y)));
+      sel.onchange=()=>load();
+      view.append(dialog);
+    }
+    if(!dialog.isConnected)view.append(dialog);
+    dialog.showModal();load();
+    async function load(){
+      const out=dialog.querySelector('.annual-body'),year=dialog.querySelector('select').value;out.textContent='Carregando…';
+      try{
+        const r=await api('/api/workspaces/'+ws+'/investment-review/relatorio-anual/'+year+'-01');
+        out.replaceChildren();
+        const h1=document.createElement('h4');h1.textContent='Vendas e resgates em '+r.year;out.append(h1);
+        if(!r.disposals.length){const p=document.createElement('p');p.textContent='Nenhuma venda ou resgate no ano.';out.append(p);}
+        else{const s=k=>r.disposals.reduce((a,x)=>a+x[k],0);
+          const rows=r.disposals.map(x=>[x.name,x.operation==='sale'?'Venda':'Resgate',String(x.count),x.quantity.replace('.',','),brl(x.gross_cents),brl(x.irrf_cents),brl(x.iof_cents),brl(x.other_costs_cents),brl(x.net_cents)]);
+          rows.push(['Total','','','',brl(s('gross_cents')),brl(s('irrf_cents')),brl(s('iof_cents')),brl(s('other_costs_cents')),brl(s('net_cents'))]);
+          out.append(table(['Ativo','Operação','Qtde. operações','Quantidade','Bruto','IRRF','IOF','Outras despesas','Líquido'],rows,5));}
+        const h2=document.createElement('h4');h2.textContent='Proventos recebidos em '+r.year;out.append(h2);
+        if(!r.payouts.length){const p=document.createElement('p');p.textContent='Nenhum provento recebido no ano.';out.append(p);}
+        else{const rows=r.payouts.map(x=>[x.name,kinds[x.payout_type]||x.payout_type,String(x.count),brl(x.cents)]);
+          rows.push(['Total','','',brl(r.payouts.reduce((a,x)=>a+x.cents,0))]);
+          out.append(table(['Ativo','Tipo','Pagamentos','Valor líquido'],rows,1));}
+      }catch(error){out.textContent=error.message||'Não foi possível carregar o relatório.';}
+    }
+  }
+  const place=()=>{const view=document.getElementById('investments-view');if(!view||view.querySelector('.investment-annual-open'))return;
+    const anchor=[...view.querySelectorAll('button')].find(b=>/^Impostos/.test(b.textContent.trim()));if(!anchor)return;
+    const b=document.createElement('button');b.type='button';b.className='investment-annual-open';b.textContent='Relatório anual';b.title='Vendas, resgates e proventos do ano, por ativo';b.onclick=open;
+    anchor.after(b);};
+  const start=()=>{const view=document.getElementById('investments-view');if(!view)return;place();new MutationObserver(()=>{clearTimeout(view._annualTimer);view._annualTimer=setTimeout(place,150);}).observe(view,{childList:true,subtree:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();

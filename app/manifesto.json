@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r14",
+  "revision": "r15",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "f0a98e9b94ba22732a0a46243f215d2906927fd52a0e3b4faee6901f76d5c5a8",
+    "LEIA-ME.txt": "b709ce7792fe5a4bbcd118ef6e3536e19a3b9cfeb7d4b6b76e8ac731c6795c28",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "c84bcaa284f06d41bbfe4d57f59a360cfb3c963b4c773dc9f91ece0cfc26e7ad",
+    "outputs/layouts-notas/ativo.js": "435889e9548ff2323a7f5740136eedb63cea9077191a09fa32ffe8eb04230142",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -322,7 +322,7 @@
     "outputs/layouts-notas/lote.css": "82c0227c2bebc02227d69ae338e9861010029926da424be71a98ab6171460379",
     "outputs/layouts-notas/lote.html": "6ad973baa1743d31af52af580db5d23cdae01894a03e984e7619abf06651a35d",
     "outputs/layouts-notas/paginas.css": "9ee94e88c789171e061a1f9c5b9a2c235c066508d5e4f408937f91491f0a4171",
-    "outputs/layouts-notas/paginas.js": "9f0a307dbb79406a65ae4ff9915bf62888b35096c0e4a15f711a48c48469311f",
+    "outputs/layouts-notas/paginas.js": "bfa388153b9fc46ebaba9fdbae7e98ce32da14eb89a52dd4be7a66ed71497249",
     "outputs/layouts-notas/propostas-revisadas.css": "afc9e2387092c6b8a96db0c6a1feae2e5a60cdb0be69f87bb9144a88792b562a",
     "outputs/layouts-notas/resultado-lote.css": "6bdadce5da382f2300a9ca4ff5bef3462ca71f889f4facd0cd6de94e2dac7985",
     "outputs/layouts-notas/resultado-lote.js": "0a7f9e41c0a925f34d7893075b5911007820d8908572ddca9a9037ab118a8068",
@@ -495,7 +495,7 @@
     "runtime/access_policy.py": "8a58fc0644ad41a0d3c5da570f81607b1fe7a4bb0b93abae3d686ea474b06bb7",
     "runtime/account_closure_confirmation.py": "4f55e14ee7afabe4475b2f72653d9256c685e3615ddc01f098a6482662dd4e08",
     "runtime/account_dates.py": "0d6d9fc3d5e8100a3b9188fbd1f4babcc03c7aed675d5dc56e57863132a19a8d",
-    "runtime/account_http.py": "a8b15c3e43017325dc50c483af6f4c7ea4c2db09dc98fc8d0add7cf8e8726544",
+    "runtime/account_http.py": "5c416216e61fee87198e1dd2a653f4cf8c65517eab8e34286af7f7c55a7e0324",
     "runtime/account_queries.py": "e05a33f64a8dd79821a4423452683cba8014deb5f82f3a71c1b96877967b18c9",
     "runtime/account_retirement.py": "63dba42a4457d331d034cc1756a98b3db0c6c35d47f4a29efb4599fec1a13e16",
     "runtime/account_types.py": "acb3c9cc1174a4b6a92e5dc41ae0b70454210c04600a43ebc3fc9c15f48ecb93",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "329d78eb9e0665da9170227cc7f836fa224b67921352458d49a8f8f728503a3e",
-    "runtime/beta_static/beta.js": "3e16f10c48f30ec00bed9d5cfcff8250021d1689235bfd1124136cbe0252057f",
+    "runtime/beta_static/beta.css": "f7a4cfd900c34dd7644debd12729ff6b96fb706e977c5c192d278d20c3c836ea",
+    "runtime/beta_static/beta.js": "0a27ab07dd2418f771357bab9c76aa9438ee43c469e2aa1ac85ce64654927203",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "6997f6f3d67275cb60920a6f37e445f2ed776d0771feb0dc1d95a76604f04a06",
+    "runtime/help_tutorials.py": "f986bc2fff2cb27afeaf8962246935d3d5a8867303bf6a00dcb1b340f6707c99",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -719,7 +719,7 @@
     "runtime/investment_asset_return.py": "4f6e3b5c9c1d57af0f0ad74c51693bce17740d9c1ef395a7dcc7af3cb4778c3b",
     "runtime/investment_cdb_valuation.py": "80d9d3c30a6e9a1f8505274b1d02a015b094e25e78b3e4471ceb6ae36f99182f",
     "runtime/investment_corporate_events.py": "f35c580ca555b294d433897f23f4bdc54ab6d7f078600e2f43509971303e23a0",
-    "runtime/investment_disposals.py": "fd447c01c4311768156a23fc34320e555d1365c51320979d8d3126fc114a8f14",
+    "runtime/investment_disposals.py": "c4c04f6ea29aac4a3db92018a6f489c2c6191acc7f2d776b0dcd3297d7b5b4e7",
     "runtime/investment_entry_lock.py": "1d775525f5d6d435674183f3171988fec60c0680742bfe1a85e5b1fcde688feb",
     "runtime/investment_gcap.py": "64fd46fb1bd8164bf5b40aaf3fce967606aed71bacc1dec07e0d3f8706bc148b",
     "runtime/investment_income_calendar.py": "19f9da75628c1f570af72cd91421cb7376d1cbf0fe16e803423c5e79198c0aae",
@@ -744,7 +744,7 @@
     "runtime/investment_private_estimate.py": "e378b5cedeec5215e8d9b8b774509bd94ecf969b5202b17f8ab75f8e64b19ea9",
     "runtime/investment_purchase_receipts.py": "d4ef1e4f992bc7705f0ebb7ca818ee813d2a1a7c0c0588b67c26295bab0f74f1",
     "runtime/investment_records.py": "5b905c2318e6a79fb086d7e94954a38ea29aa074d3a35f83d48cecf617ef8e55",
-    "runtime/investment_review.py": "0a706c3a6837b3088b6a5d6aa485389c7b8e657de12c2df622281743b19837df",
+    "runtime/investment_review.py": "a618fb60c05afb14c735dc4aca65775839aa686be97d7d2083c6f6fe3cd9d748",
     "runtime/investment_settlement.py": "0003a352ed85f483cdf9689ae0a6cec544ce6e4e21649514b63a77e353c0ccef",
     "runtime/investment_tax.py": "38dae8d131794be81ec6e7056df3d9ff81a3d8aa06d9d77b201111485529499f",
     "runtime/investment_valuation.py": "4f731239e1c9a9b84c4bfee314056beb838f29a552c0c5494f00571776e45a39",
@@ -1042,7 +1042,7 @@
     "tests/fixtures/xp-ficticio.xls": "945aec47ec12179c62333be7263335e5794d85d8ed1577158cbf46945a0261bc",
     "tests/qa_card_diagnostics_retention.py": "c4bcf9a7beffbc907d6b29888c6aba9a30bd982ec3c10c4694f8c9f9bbc85718",
     "tests/qa_extrato_desempenho.py": "418979c82a8eadf6bfedc582cdc347fd2c2ba1d35bc0cb5822cb52e716ed52f8",
-    "qa_investimentos_10089_r2.py": "ffb166fd7dff2c76f74e2a8d9d613655b45911baedf2d92b7b12952ff502bb14",
+    "qa_investimentos_10089_r2.py": "c720c13ea33afbcf310b3be000229912de983bfbdcfac010c998da66d8349aa7",
     "runtime/investment_nicknames.py": "34d6459eec733eae741d979aa55db9f376fd1cf4059a41b901b059e735150322",
     "runtime/investment_event_receipts.py": "dc0a8137524f0d11c0a51255974398df6381e86e00439018b2c5dcc31b65ed39"
   },
@@ -1054,15 +1054,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r13",
-    "sha256": "dc236c20d32029f95ac9e3273d112412a5fa90bd8b593c0ba3c31d1d7860e384"
+    "revision": "r14",
+    "sha256": "4d51e183f270d09ef363233643451dcad8cc244989b1a7c091ada956278d28cd"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r14 (após ativação)",
+    "homologacao_local_50941": "r15 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1198,7 +1198,8 @@
     "1.0089 r11: lote de 15 melhorias (Tudo e disponível na venda, líquido por unidade, rascunho protegido no pop-up, Ctrl+Enter, conta do provento lembrada, apelidos em lote e na busca, anexo posterior em eventos, clipe no histórico, prévia da Conversão).",
     "1.0089 r12: segundo lote de 15 melhorias (liquidação acompanha a data, contas e tipo lembrados, sem posição, aviso do Tudo, bruto pela cotação, atalho e foco no pop-up, Usar sugestão e marcar todos nos apelidos, confirmar troca do comprovante, prévia da Conversão com nome e posição).",
     "1.0089 r13: lote de 20 melhorias (operação sugerida e lembrada, avisos de custos, líquido, datas e arquivo, Tudo seguro e na Conversão, código reconhecido, observação sugerida, Ctrl+S, foco e topo no pop-up, salvar fixo no celular, contador e repetidos nos apelidos).",
-    "1.0089 r14: lote de 30 melhorias (Limpar custos e Recalcular, avisos de operação, valor, casas, disponível, datas e proporções, total da subscrição, Tudo na transferência, conferência do arquivo do evento, apelido repetido ou igual ao nome, título com o ativo, toque no fundo no celular)."
+    "1.0089 r14: lote de 30 melhorias (Limpar custos e Recalcular, avisos de operação, valor, casas, disponível, datas e proporções, total da subscrição, Tudo na transferência, conferência do arquivo do evento, apelido repetido ou igual ao nome, título com o ativo, toque no fundo no celular).",
+    "1.0089 r15: lote de 50, parte 1 (preço médio e resultado estimado na venda, exportação CSV das tabelas de Investimentos, proventos do ano e 12 meses e rendimento sobre o custo na página do ativo, Copiar resumo, Relatório anual de vendas, resgates e proventos, atalhos com ?, última referência do comprovante)."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

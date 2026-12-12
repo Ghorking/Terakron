@@ -182,6 +182,28 @@ function investmentAssetPage(options) {
     }
     positions.append(element('h3','Posição por conta'));
     content.append(metrics,registration,positions);
+    // 1.0089 r15 (P_LOTE19_50): copiar um resumo em texto do ativo (para anotar ou compartilhar).
+    {const copy=action('⧉ Copiar resumo',async()=>{
+       const lines=[title.textContent.trim()];
+       for(const dl of [info,metrics])for(const dt of dl.querySelectorAll('dt'))lines.push(dt.textContent+': '+(dt.nextElementSibling?.textContent||''));
+       if(positions.innerText.trim())lines.push('',positions.innerText.trim().replace(/\n{2,}/g,'\n'));
+       try{await navigator.clipboard.writeText(lines.join('\n'));copy.textContent='✓ Copiado';}catch(error){copy.textContent='Não foi possível copiar';}
+       setTimeout(()=>{copy.textContent='⧉ Copiar resumo';},2000);});
+     copy.className='investment-review-link investment-copy-summary';copy.title='Copiar o resumo do ativo como texto';metrics.after(copy);}
+    // 1.0089 r15 (P_LOTE19_05/06): proventos recebidos no ano e em 12 meses, e rendimento sobre o custo.
+    (async()=>{
+      try{
+        const now=new Date().toLocaleDateString('sv-SE').slice(0,7);
+        const result=await api(base+'investment-review/proventos-historico/'+now+'?asset='+encodeURIComponent(item.id));
+        if(!metrics.isConnected)return;
+        const sum=points=>points.reduce((s,p)=>s+Object.values(p.values).reduce((a,b)=>a+b,0),0);
+        const year=now.slice(0,4),last12=sum(result.points),ytd=sum(result.points.filter(p=>p.month.startsWith(year)));
+        field(metrics,'Proventos em '+year,money.format(ytd/100));
+        field(metrics,'Proventos em 12 meses',money.format(last12/100));
+        const costRows=item.positions.filter(row=>row.cost_cents!=null),cost=costRows.reduce((s,r)=>s+r.cost_cents,0);
+        if(cost>0&&last12>0)field(metrics,'Rendimento sobre o custo (12 meses)',(last12/cost*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%');
+      }catch(error){}
+    })();
     for(const position of item.positions){
       const values=element('dl');
       values.className='investment-asset-fields';
