@@ -71,8 +71,38 @@ function openNotePage(id) {
 }
 const investmentManagementPage=byId('invest-dialog');
 Object.defineProperty(investmentManagementPage,'open',{get(){return !this.hidden}});
-investmentManagementPage.showModal=()=>openNotePage('invest-dialog');
-investmentManagementPage.close=()=>{if(noteView==='invest-dialog')leaveNotePage();};
+// 1.0089 r10: lançamentos (aplicação, venda/resgate, provento e evento) abrem em pop-up sobre a página;
+// o cadastro geral continua como página. window.terakronInvestPopup é marcado por manage() em beta.js.
+let investPopup=false;
+investmentManagementPage.showModal=()=>{
+  if(window.terakronInvestPopup){
+    window.terakronInvestPopup=false;
+    if(noteView==='invest-dialog')leaveNotePage();
+    investPopup=true;investmentManagementPage.hidden=false;investmentManagementPage.classList.add('invest-popup');
+    // a página de cadastros é uma seção (não um <dialog>): o pop-up é sobreposto com fundo e Esc para fechar.
+    let shade=document.querySelector('.invest-popup-backdrop');
+    if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>investmentManagementPage.close();document.body.append(shade);}
+    shade.hidden=false;document.body.classList.add('invest-popup-open');
+    investmentManagementPage.setAttribute('role','dialog');investmentManagementPage.setAttribute('aria-modal','true');
+    requestAnimationFrame(()=>investmentManagementPage.querySelector('select:not([disabled]),input:not([disabled]):not([type=hidden])')?.focus());
+    return;
+  }
+  openNotePage('invest-dialog');
+};
+investmentManagementPage.close=()=>{
+  if(investPopup){
+    investPopup=false;investmentManagementPage.classList.remove('invest-popup');
+    investmentManagementPage.hidden=true;investmentManagementPage.removeAttribute('role');investmentManagementPage.removeAttribute('aria-modal');
+    const shade=document.querySelector('.invest-popup-backdrop');if(shade)shade.hidden=true;document.body.classList.remove('invest-popup-open');
+    investmentManagementPage.dispatchEvent(new Event('close'));
+    return;
+  }
+  if(noteView==='invest-dialog')leaveNotePage();
+};
+document.addEventListener('keydown',event=>{if(investPopup&&event.key==='Escape'){event.preventDefault();investmentManagementPage.close();}});
+investmentManagementPage.addEventListener('click',event=>{
+  if(investPopup&&event.target.closest('[data-note-back]')){event.preventDefault();event.stopImmediatePropagation();investmentManagementPage.close();}
+},true);
 document.addEventListener('click',event=>{
   if(noteView && event.target.closest('.note-page-navigation :is(.invest-home-nav, .investment-area-tabs) button'))leaveNotePage();
 },true);

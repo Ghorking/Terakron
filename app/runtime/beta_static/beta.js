@@ -10096,7 +10096,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const mode=choice.value,box=byId('invest-fields');box.replaceChildren();
    dialog.querySelector('.fund-registration-stages')?.remove();
    dialog.classList.toggle('investment-new-page',mode==='fund-new');
-   byId('invest-title').textContent=mode==='fund-new'?'Novo investimento':'Investimentos';
+   // 1.0089 r10: aberto por uma ação (pop-up), o título mantém o nome da operação.
+   byId('invest-title').textContent=mode==='fund-new'?'Novo investimento':choice.closest('label').hidden?(choice.selectedOptions[0]?.text||'Investimentos'):'Investimentos';
    byId('investment-cancel-application').hidden=mode!=='fund-new';
    const submit=form.querySelector('.primary');submit.hidden=false;submit.disabled=false;
    if(!submit.dataset.label)submit.dataset.label=submit.textContent;
@@ -10554,6 +10555,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    let carteiraSearch='',carteiraObserver=null;
    let incomeTab='future';
    async function manage(mode,prefill){
+     // 1.0089 r10: lançamentos abrem em pop-up sobre a página (cadastros seguem como página).
+     window.terakronInvestPopup=['fund-new','investment-exit','payout-new','event-add','custody','event'].includes(mode);
      const opening=byId('portfolio-manage').onclick();
      const request=managementRequest;
      await opening;

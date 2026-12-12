@@ -1175,3 +1175,15 @@ dialog .actions{align-items:center}
  :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions>summary:focus-visible,
  :root[data-layout="leve"] #workspace #ledger-view #entries .bulk-selection-cell input:focus-visible{outline:2px solid var(--workspace-accent,#286889);outline-offset:2px}
 }
+
+/* 1.0089 r10: pop-up dos lançamentos de investimento (P_INV_POPUP_OPERACOES_01). */
+#invest-dialog.invest-popup{position:fixed;inset:0;margin:auto;z-index:91;height:max-content;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;
+  padding:1rem 1.25rem 1.1rem;border:1px solid #d9e2e8;border-radius:14px;box-shadow:0 18px 48px rgba(20,40,60,.22);background:#fff}
+.invest-popup-backdrop{position:fixed;inset:0;background:rgba(20,32,44,.38);z-index:90}
+body.invest-popup-open{overflow:hidden}
+#invest-dialog.invest-popup .statement-header{position:sticky;top:-1rem;background:#fff;z-index:2;padding-top:.25rem;margin-top:-.25rem}
+#invest-dialog.invest-popup #invest-close{order:0;flex-basis:auto;width:auto;margin:0 0 0 auto;font-size:0}
+#invest-dialog.invest-popup #invest-close::before{content:'×';font-size:1.5rem;line-height:1;color:#4b5d6b}
+#invest-dialog.invest-popup .actions [data-note-back]{display:none}
+#invest-dialog.invest-popup .actions{justify-content:flex-end}
+@media (max-width:600px){#invest-dialog.invest-popup{width:100vw;max-height:100vh;height:100vh;border-radius:0;padding:.8rem}}#invest-dialog.invest-popup #invest-history{display:none}

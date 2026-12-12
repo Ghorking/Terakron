@@ -6139,3 +6139,7 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_POPUP_OPERACOES_01 (clipe): venda/resgate e provento ganharam '📎 Anexar comprovante (PDF ou JPG)'; o arquivo vai junto ao registro (campo attachment) e fica no lançamento do Extrato (anexo comum quando realizado; investment_purchase_receipts quando previsto). Testado com venda e dividendo fictícios.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 3d6bb6718ec39219b3b382cfb3d1429cb3f37fda244223d48e5c2492c55c7162; backup backups/homologacao-local-antes-10089-r9-20261212-135211340; retorno para r8.
 - Pendente em P_INV_POPUP_OPERACOES_01: abrir como pop-up sobreposto e aplicar às demais operações (compra, aplicação, eventos).
+
+### 1.0089 r10 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_POPUP_OPERACOES_01: aplicação (Novo investimento), venda/resgate, provento, transferência e evento corporativo abertos por ação agora aparecem em pop-up sobre a página (paginas.js: invest-dialog com classe invest-popup, fundo .invest-popup-backdrop, × e Esc fecham, foco no primeiro campo; no celular ocupa a tela). O título mantém o nome da operação. Cadastros continuam como página. Histórico de cadastros oculto dentro do pop-up. Conferido na 50990 em 1280 e 412 px.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 1bc19ededb49cc634e713abf83063826eb0d1b7657afed163b08fb992e132bd1; backup backups/homologacao-local-antes-10089-r10-20261212-150137261; retorno para r9.
