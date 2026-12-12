@@ -6334,3 +6334,12 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - Conferido na 50990 com provento fictício de R$ 12,34 (FII QA11): modelo guardado e repetido; total do ano R$ 26,34.
 - Suíte: aprovado=137, nenhuma falha. ZIP SHA256 b65fda69d3c538169acbfeb5335a6aa725fea7b144af4e8ab05734ad0a6f0f41; backup backups/homologacao-local-antes-10089-r18-20261212-182535725; retorno para r17.
 - Lote de 50: 29 entregues (r15–r18) + 6 já existentes = 35. Pendentes: 09, 14, 19–21, 23, 28, 29, 31–33, 35, 36, 49 (15). Pausa pelo limite semanal (regra de 70%).
+
+### Exceção de uso — 12/12/2026
+- O titular escreveu "sem limite hoje" (18h30): para hoje fica suspensa a parada antes de 70% do limite semanal. Continuar as 15 pendências do lote de 50 (P_LOTE19_09, 14, 19–21, 23, 28, 29, 31–33, 35, 36, 49). Vale só para 12/12/2026.
+- P_ALINHA_EVENTO_01 (P6, pedido do titular com captura): no pop-up Registrar evento > Transferência de custódia, Conta de destino e Quantidade em alturas diferentes (Tudo abaixo da quantidade) e data centralizada. Correção na r19: rótulos alinhados pelo topo, Tudo no canto do rótulo, data à esquerda em todo o pop-up de investimentos.
+
+### 1.0089 r19 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_ALINHA_EVENTO_01: Tudo posicionado no canto do rótulo (não aumenta a altura), campos do evento seguem alinhados pela base; data à esquerda no pop-up de investimentos. Conferido em transferência, conversão, desdobramento, bonificação, subscrição e incorporação.
+- P_EVOLUCAO_VAZIA_01 (P3, relato do titular com captura: Desempenho > Evolução só mostrava —): quando falta cotação de algum ativo, a evolução mostra o subtotal dos ativos com cotação (marcado com * e 'parcial'), ou o custo das posições quando nenhum ativo tem cotação; a tabela lista o custo do mês. Causa: o total do mês ficava nulo se um único ativo estivesse sem cotação. Conferido na 50990 (base fictícia sem cotações). Não conferido na base real.
+- Suíte: aprovado=137, nenhuma falha. ZIP SHA256 05a735a567c281d02f29dcdfa63b3855dab76479db0992fd8d8728e1989df9ca; backup backups/homologacao-local-antes-10089-r19-20261212-184315827; retorno para r18.

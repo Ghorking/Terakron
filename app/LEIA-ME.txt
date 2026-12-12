@@ -1,4 +1,5 @@
-Candidato 1.0089 r18 — homologação local 50941.
+Candidato 1.0089 r19 — homologação local 50941.
+r19: alinhamento do pop-up de eventos e Evolução com cotação parcial.
 r18: lote de 50, parte 4 (repetir o último lançamento, total de proventos do ano).
 r17: lote de 50, parte 3 (soma das colunas, apelido na página do ativo).
 r16: lote de 50, parte 2 (ordenar e filtrar tabelas, rascunho do lançamento, prévia do efeito dos eventos).

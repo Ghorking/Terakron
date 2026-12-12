@@ -2307,3 +2307,9 @@ tr.position-account-row{background:#fafbfc}
 .investment-table-totals{margin:2px 0 8px;font-size:.8rem;color:#555;text-align:right}
 .investment-table-totals .negative{color:#c0392b}
 .investment-annual-total{margin-left:8px;font-size:.8rem;color:#555;white-space:nowrap}
+
+/* 1.0089 r19 (P_ALINHA_EVENTO_01): campos do evento alinhados pelo topo; Tudo no canto do rótulo; data à esquerda no pop-up. */
+#invest-dialog .investment-event-fields>label:has(.investment-quantity-all){position:relative}
+#invest-dialog .investment-event-fields .investment-quantity-all{position:absolute;right:0;top:-2px;margin:0}
+#invest-dialog .month-br-text{text-align:left}
+#portfolio-valuation-chart meter.portfolio-valuation-partial{opacity:.55}

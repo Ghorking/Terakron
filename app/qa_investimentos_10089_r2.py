@@ -276,7 +276,7 @@ for marker in ("investment-quantity-all", "investment-disposal-available", "tera
                "terakron.exit-operation.", "investment-costs-warning", "O pagamento está antes da data do evento", "Já cadastrado: selecionei",
                "Converter toda a posição disponível", "investment-nickname-counter", "Apelido repetido", "O comprovante deve ter até 2 MB.",
                "Limpar custos", "Recalcular", "Ações e FII normalmente são vendidos", "investment-event-check", "Total a pagar: ",
-               "A conta de destino é a mesma de origem.", "Apelido já usado por ", "JCP costuma ter IR retido", "Use no máximo 8 casas decimais.", "Resultado estimado: ", "investment-csv-export", "investment-annual-open", "terakron.last-receipt.", "investment-sortable", "investment-table-filter", "investment-event-effect", "investment-table-totals", "investment-annual-total"):
+               "A conta de destino é a mesma de origem.", "Apelido já usado por ", "JCP costuma ter IR retido", "Use no máximo 8 casas decimais.", "Resultado estimado: ", "investment-csv-export", "investment-annual-open", "terakron.last-receipt.", "investment-sortable", "investment-table-filter", "investment-event-effect", "investment-table-totals", "investment-annual-total", "portfolio-valuation-partial", "(custo; sem cotação dos ativos)"):
     assert marker in source, marker  # 1.0089 r11/r12
 popup = (candidate / 'outputs' / 'layouts-notas' / 'paginas.js').read_text('utf-8')
 for marker in ("invest-popup-shortcut", "investPopupOpener", "fica guardado como rascunho", "Recuperar rascunho", "Repetir o último lançamento", "Ctrl+Enter ou Ctrl+S salva", "investmentManagementPage.scrollTop=0"):

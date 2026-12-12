@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r18",
+  "revision": "r19",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "effdc6871e264c53058c1ad5594fd345a46b92f5e2ac886a57f7cd69e956ea37",
+    "LEIA-ME.txt": "e02df564d39f29497630fbac5f75053d68ee39f216f6495fe7d3af0c4de67be2",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "45cfbfabf1e5e089991248a7156d35e271c384a70cc8f39c7cd1cdd088cf93ec",
-    "runtime/beta_static/beta.js": "c3aca0a844727f4808b1ae4325b47bb9608c17fbc284d52d0ae087babf3343c4",
+    "runtime/beta_static/beta.css": "fb21f7a843f8ef5e6eb6c74556a43bb4ea13faa2c2a383b82d34922a03b74713",
+    "runtime/beta_static/beta.js": "26772ce4cf5a34c7b01ae81671b92ca3923f08256fb7a62e5d979b152a610628",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -1042,7 +1042,7 @@
     "tests/fixtures/xp-ficticio.xls": "945aec47ec12179c62333be7263335e5794d85d8ed1577158cbf46945a0261bc",
     "tests/qa_card_diagnostics_retention.py": "c4bcf9a7beffbc907d6b29888c6aba9a30bd982ec3c10c4694f8c9f9bbc85718",
     "tests/qa_extrato_desempenho.py": "418979c82a8eadf6bfedc582cdc347fd2c2ba1d35bc0cb5822cb52e716ed52f8",
-    "qa_investimentos_10089_r2.py": "2cb2da94da6e0b463cca576d8a1f471e46d17265bfaae270fea4e83a3060188f",
+    "qa_investimentos_10089_r2.py": "40f342ab9c8f41746114fabbda3289b89840662458723b58541a1ff50c521789",
     "runtime/investment_nicknames.py": "34d6459eec733eae741d979aa55db9f376fd1cf4059a41b901b059e735150322",
     "runtime/investment_event_receipts.py": "dc0a8137524f0d11c0a51255974398df6381e86e00439018b2c5dcc31b65ed39"
   },
@@ -1054,15 +1054,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r17",
-    "sha256": "d5a909dfbb8fd2964a48b39ccd22c8dbed01093f3c9e04f0018d998a71b30d0a"
+    "revision": "r18",
+    "sha256": "b65fda69d3c538169acbfeb5335a6aa725fea7b144af4e8ab05734ad0a6f0f41"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r18 (após ativação)",
+    "homologacao_local_50941": "r19 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1202,7 +1202,8 @@
     "1.0089 r15: lote de 50, parte 1 (preço médio e resultado estimado na venda, exportação CSV das tabelas de Investimentos, proventos do ano e 12 meses e rendimento sobre o custo na página do ativo, Copiar resumo, Relatório anual de vendas, resgates e proventos, atalhos com ?, última referência do comprovante).",
     "1.0089 r16: lote de 50, parte 2 (ordenar tabelas por coluna lembrando a escolha, filtrar tabelas longas, rascunho guardado ao fechar e recuperável ao reabrir, prévia de quantidade e custo em desdobramento, grupamento, bonificação e transferência).",
     "1.0089 r17: lote de 50, parte 3 (soma das colunas em reais das linhas exibidas nas tabelas de Investimentos, apelido visível e editável na página do ativo; em branco remove).",
-    "1.0089 r18: lote de 50, parte 4 (Repetir o último lançamento salvo em provento e venda/resgate, total de proventos recebidos no ano ao lado do Relatório anual)."
+    "1.0089 r18: lote de 50, parte 4 (Repetir o último lançamento salvo em provento e venda/resgate, total de proventos recebidos no ano ao lado do Relatório anual).",
+    "1.0089 r19: Conta de destino alinhada com Quantidade e data à esquerda no pop-up de eventos; Desempenho > Evolução mostra o subtotal parcial (ou o custo) quando falta cotação de algum ativo, em vez de só —."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

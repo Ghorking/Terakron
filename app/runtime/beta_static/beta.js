@@ -12357,7 +12357,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      assetFilter.replaceChildren(new Option('Todos os ativos',''),...result.assets.map(item=>new Option(item.name,item.id)));
      assetFilter.value=asset;
      const names=new Map(result.assets.map(item=>[String(item.id),item.nickname||item.name]));
-     const max=Math.max(1,...result.points.map(point=>point.cents??0));
+     // 1.0089 r19 (P_EVOLUCAO_VAZIA_01): sem cotação de algum ativo, mostra o subtotal com cobertura (parcial) em vez de só —.
+     const max=Math.max(1,...result.points.map(point=>point.cents??(point.covered_cents||point.cost_cents||0)));
      for(const point of result.points){
        const month=monthLabel.format(new Date(point.day+'T12:00:00Z'));
        const row=valuationRows.insertRow();
@@ -12368,7 +12369,15 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        const bar=document.createElement(point.cents===null?'span':'meter');
        const amount=document.createElement('span');
        label.textContent=month.split(' ')[0];
-       if(point.cents===null){
+       const partial=point.cents===null&&point.covered_cents!==null&&(point.covered_cents!==0||point.cost_cents!==null);
+       if(partial){
+         const missingCount=Object.keys(point.missing||{}).length,byCost=point.covered_cents===0&&point.cost_cents!==null;
+         const shown=byCost?point.cost_cents:point.covered_cents;
+         const note=byCost?' (custo; sem cotação dos ativos)':' (parcial: '+missingCount+' ativo'+(missingCount===1?'':'s')+' sem cotação)';
+         signed(shown,value);value.append(note);
+         signed(shown,amount);amount.append(byCost?' custo':' *');amount.title=byCost?'Sem cotação dos ativos: mostra o custo das posições.':'Subtotal dos ativos com cotação; '+missingCount+' sem cotação.';
+         const meter=document.createElement('meter');meter.max=max;meter.value=Math.max(0,shown);meter.className='portfolio-valuation-partial';meter.setAttribute('aria-label',month+' · '+amount.textContent);item.append(label,meter,amount);chart.append(item);
+       }else if(point.cents===null){
          value.textContent='Sem cobertura';
          amount.textContent='—';
        }else{
@@ -12377,12 +12386,13 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          bar.max=max;bar.value=point.cents;
          bar.setAttribute('aria-label',month+' · '+amount.textContent);
        }
-       item.append(label,bar,amount);chart.append(item);
+       if(!partial){item.append(label,bar,amount);chart.append(item);}
        const detail=row.insertCell();
        const lines=Object.entries(point.quotes).map(([id,quote])=>names.get(id)+' · '+quote.day.split('-').reverse().join('/')+' · '+quote.source);
        for(const [id,reason] of Object.entries(point.missing))lines.push(names.get(id)+' · '+reason);
        if(point.cents===null&&point.covered_cents!==null&&lines.length)
          lines.push('Subtotal com cobertura: '+money.format(point.covered_cents/100));
+       if(point.cost_cents!==null&&point.cost_cents!==undefined)lines.push('Custo das posições: '+money.format(point.cost_cents/100));
        if(!lines.length)lines.push(point.covered_cents===null?'Ainda sem posição registrada':'Posição zerada');
        for(const line of lines){const item=document.createElement('div');item.textContent=line;detail.append(item);}
      }
