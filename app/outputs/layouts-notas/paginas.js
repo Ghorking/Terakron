@@ -73,7 +73,8 @@ const investmentManagementPage=byId('invest-dialog');
 Object.defineProperty(investmentManagementPage,'open',{get(){return !this.hidden}});
 // 1.0089 r10: lançamentos (aplicação, venda/resgate, provento e evento) abrem em pop-up sobre a página;
 // o cadastro geral continua como página. window.terakronInvestPopup é marcado por manage() em beta.js.
-let investPopup=false,investPopupDirty=false;
+let investPopup=false,investPopupDirty=false,investPopupOpener=null,investPopupLastButton=null;
+document.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button)investPopupLastButton=button;},true);
 investmentManagementPage.showModal=()=>{
   if(window.terakronInvestPopup){
     window.terakronInvestPopup=false;
@@ -84,6 +85,12 @@ investmentManagementPage.showModal=()=>{
     if(!shade){shade=document.createElement('div');shade.className='invest-popup-backdrop';shade.onclick=()=>closeInvestPopupByUser();document.body.append(shade);}
     investPopupDirty=false;
     shade.hidden=false;document.body.classList.add('invest-popup-open');
+    // 1.0089 r12 (P_LOTE16_11): guarda quem abriu, para devolver o foco ao fechar.
+    investPopupOpener=investPopupLastButton&&!investmentManagementPage.contains(investPopupLastButton)?investPopupLastButton:null;
+    // P_LOTE16_10: dica discreta do atalho de salvar.
+    setTimeout(()=>{for(const button of investmentManagementPage.querySelectorAll('form .primary')){
+      if(button.parentElement.querySelector(':scope > .invest-popup-shortcut'))continue;
+      const tip=document.createElement('small');tip.className='invest-popup-shortcut';tip.textContent='Ctrl+Enter salva';button.before(tip);}},0);
     investmentManagementPage.setAttribute('role','dialog');investmentManagementPage.setAttribute('aria-modal','true');
     requestAnimationFrame(()=>investmentManagementPage.querySelector('select:not([disabled]),input:not([disabled]):not([type=hidden])')?.focus());
     return;
@@ -98,6 +105,11 @@ investmentManagementPage.close=()=>{
     investmentManagementPage.hidden=true;investmentManagementPage.removeAttribute('role');investmentManagementPage.removeAttribute('aria-modal');
     const shade=document.querySelector('.invest-popup-backdrop');if(shade)shade.hidden=true;document.body.classList.remove('invest-popup-open');
     investmentManagementPage.dispatchEvent(new Event('close'));
+    const opener=investPopupOpener;investPopupOpener=null;
+    // a Carteira pode redesenhar e focar o título ao fechar; depois disso, o foco volta ao botão de origem (ou ao equivalente redesenhado).
+    if(opener){const label=opener.textContent.trim();setTimeout(()=>{let target=opener.isConnected&&opener.getClientRects().length?opener:null;
+      if(!target&&label)target=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===label&&b.getClientRects().length&&!investmentManagementPage.contains(b));
+      target?.focus();},400);}
     return;
   }
   if(noteView==='invest-dialog')leaveNotePage();

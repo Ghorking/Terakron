@@ -6167,3 +6167,26 @@ Escolhidas pelo agente a partir do uso real (investimentos, Extrato, proventos),
 - Testes: qa_investimentos_10089_r2.py seção 8; tela conferida na 50990 (fictícia). Ajuda: venda-tudo-disponivel, popup-lancamentos-investimento, apelidos-em-lote, anexo-evento atualizado.
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 5afeb64e954ae99b2478955cd881711822fff3d3243d7423d5cc9e655d1615cf; backup backups/homologacao-local-antes-10089-r11-20261212-153514671; retorno para r10.
 - Limitações: a sugestão em lote não foi vista na tela (a base fictícia não tem nomes longos; coberta pelo teste automático); a prévia da Conversão mostra 'ativo de origem' quando o ativo não está selecionado.
+
+### Segundo lote de 15 melhorias — pedido do titular em 12/12/2026 (1.0089 r12)
+Escolhidas pelo agente a partir do uso de investimentos (venda, provento, eventos, apelidos), registradas antes de implementar:
+- P_LOTE16_01 (P3): Conversão: a prévia mostra o nome do ativo de origem (corrige 'ativo de origem' da r11).
+- P_LOTE16_02 (P4): Venda/resgate: a data da liquidação acompanha a data da operação até ser editada.
+- P_LOTE16_03 (P4): Venda/resgate: a conta do crédito sugere a conta da posição quando estiver vazia.
+- P_LOTE16_04 (P4): Venda/resgate: lembrar a última conta da posição usada para o ativo.
+- P_LOTE16_05 (P4): Provento: lembrar o último tipo de provento usado para o ativo.
+- P_LOTE16_06 (P4): Evento corporativo: lembrar a última conta usada.
+- P_LOTE16_07 (P4): Venda/resgate: sem posição na data, mensagem clara e Tudo desabilitado.
+- P_LOTE16_08 (P6): Venda/resgate: ao usar Tudo, avisar que a posição será encerrada.
+- P_LOTE16_09 (P5): Venda/resgate: dica do valor bruto pela última cotação × quantidade.
+- P_LOTE16_10 (P6): Pop-up: dica discreta de que Ctrl+Enter salva, junto ao botão principal.
+- P_LOTE16_11 (P6): Pop-up: ao fechar, o foco volta ao botão que abriu (acessibilidade).
+- P_LOTE16_12 (P4): Cadastro de ativo: botão Usar sugestão para preencher o apelido.
+- P_LOTE16_13 (P4): Sugestões de apelido: marcar ou desmarcar todos.
+- P_LOTE16_14 (P4): Evento: confirmar antes de trocar um comprovante já anexado.
+- P_LOTE16_15 (P4): Conversão: avisar na prévia quando a quantidade convertida passa da posição disponível.
+
+### 1.0089 r12 — 12/12/2026 (homologação local 50941, ATIVA) — segundo lote de 15 melhorias
+- Entregues P_LOTE16_01 a 15 (todas em interface: beta.js e paginas.js): prévia da Conversão com o nome do ativo de origem e aviso quando passa da posição disponível; liquidação acompanha a data da operação até ser editada; conta do crédito sugere a conta da posição; última conta da posição lembrada por ativo; último tipo de provento lembrado por ativo; última conta do evento lembrada; mensagem de sem posição; aviso de posição zerada ao usar Tudo; estimativa do bruto pela última cotação; dica Ctrl+Enter no pop-up; foco volta ao botão que abriu; Usar sugestão no apelido; Marcar/Desmarcar todos nas sugestões; confirmação antes de trocar 📎.
+- Conferido na 50990 (fictícia): sem posição, Tudo e aviso, conta do crédito, liquidação, dica do atalho, foco de volta (clique e Esc reais), prévia da Conversão com aviso. Não visto na tela: estimativa pela cotação (a base fictícia não tem cotação dos ativos usados), Usar sugestão e Marcar todos (sem nomes longos).
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 c714f197b708f93639e6daa382aaf870eb97437ecab8def23d0bc4c135c689ce; backup backups/homologacao-local-antes-10089-r12-20261212-161527274; retorno para r11.

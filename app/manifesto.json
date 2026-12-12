@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r11",
+  "revision": "r12",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "c1aeb719d84b3fbff360493a3b562cfe386561db6514a576c630630fbaaeeea7",
+    "LEIA-ME.txt": "a2680b4756f8ab898af1c2dcc354e8995095a039d4ce906a726cf20d909f40ff",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -17,7 +17,7 @@
     "gerar_catalogo_exercicios_b3.py": "1bf2ffb7d4865ec7a49711d58ea5ccdeadcc6d3e2a8b62e6ae5537473e5b2d20",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "e8653b548e3ebbe08d49318eec386682963574737747e0403d0275a367be2a80",
+    "homologacao_paginas_notas.py": "17d44ab3155b25d6bbe9f6321028ee50097a0b5e09c574bb9b2bd6b13dc50bdb",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
     "linux-deps/aarch64/PIL/AvifImagePlugin.py": "7d5c9addebc40cdbb6d9d7643e303c388bb9fd302838a750319565f6090dddb9",
     "linux-deps/aarch64/PIL/BdfFontFile.py": "77ca2d9ac0cfd7fe08f70cb82298f743ccc546f478cd28feecbbe55056dc4556",
@@ -321,8 +321,8 @@
     "outputs/layouts-notas/lote-assistido.js": "73a7c2f4841477b74995f5aaa5578b1cc101ac86d49dac50fa2b7b03a164a32b",
     "outputs/layouts-notas/lote.css": "82c0227c2bebc02227d69ae338e9861010029926da424be71a98ab6171460379",
     "outputs/layouts-notas/lote.html": "6ad973baa1743d31af52af580db5d23cdae01894a03e984e7619abf06651a35d",
-    "outputs/layouts-notas/paginas.css": "a596c0ede4a6f1705e230fa1db00fa06de7674f3d1cfcbe217e275be3f58caac",
-    "outputs/layouts-notas/paginas.js": "3e3795fd752567556f247471bac9abc29e84a2100bb48220825b10cde729ca56",
+    "outputs/layouts-notas/paginas.css": "964f1b67439da666b6c39f2b3e4f3cdc8f001636b16d4cd39eea745aaa219924",
+    "outputs/layouts-notas/paginas.js": "19aa99cdd893f64b0fc3b87f64d83be439dd93d5a7bc1a827ad5b45498d743e9",
     "outputs/layouts-notas/propostas-revisadas.css": "afc9e2387092c6b8a96db0c6a1feae2e5a60cdb0be69f87bb9144a88792b562a",
     "outputs/layouts-notas/resultado-lote.css": "6bdadce5da382f2300a9ca4ff5bef3462ca71f889f4facd0cd6de94e2dac7985",
     "outputs/layouts-notas/resultado-lote.js": "0a7f9e41c0a925f34d7893075b5911007820d8908572ddca9a9037ab118a8068",
@@ -550,7 +550,7 @@
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
     "runtime/beta_static/beta.css": "135086fecbf3dfd6feeceaf190901df784c4acc1f5aec0614abbf9aaa3026ea0",
-    "runtime/beta_static/beta.js": "2de4bf5b44ede72eadc3308b46115d32dfcb6cfb5a50e2c953955c1c93c04b21",
+    "runtime/beta_static/beta.js": "657fb296a66468b1cfe36324ec2a3dfd6f981a2ae25898f74012bb16475e384b",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "552dbf0af7f9a63ff9d1669b385a69731ca7cea6d5aaeb0594f1816effedeb85",
+    "runtime/help_tutorials.py": "f4165a65a7e7ec49a9e53276ccfc3d77432166211ccaa929545e04797a4949b4",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -1042,7 +1042,7 @@
     "tests/fixtures/xp-ficticio.xls": "945aec47ec12179c62333be7263335e5794d85d8ed1577158cbf46945a0261bc",
     "tests/qa_card_diagnostics_retention.py": "c4bcf9a7beffbc907d6b29888c6aba9a30bd982ec3c10c4694f8c9f9bbc85718",
     "tests/qa_extrato_desempenho.py": "418979c82a8eadf6bfedc582cdc347fd2c2ba1d35bc0cb5822cb52e716ed52f8",
-    "qa_investimentos_10089_r2.py": "cc9133a1f1275e59f5c844921a3db3eac32f2c11ecae40eadfd1a773842b34a2",
+    "qa_investimentos_10089_r2.py": "c1e5843f6d138836fc3c6d014dddde63ffe9434bc0fa1f2ce42765e9dffbd52d",
     "runtime/investment_nicknames.py": "34d6459eec733eae741d979aa55db9f376fd1cf4059a41b901b059e735150322",
     "runtime/investment_event_receipts.py": "dc0a8137524f0d11c0a51255974398df6381e86e00439018b2c5dcc31b65ed39"
   },
@@ -1054,15 +1054,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r10",
-    "sha256": "1bc19ededb49cc634e713abf83063826eb0d1b7657afed163b08fb992e132bd1"
+    "revision": "r11",
+    "sha256": "5afeb64e954ae99b2478955cd881711822fff3d3243d7423d5cc9e655d1615cf"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r11 (após ativação)",
+    "homologacao_local_50941": "r12 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1195,7 +1195,8 @@
     "1.0089 r8: formulário de venda/resgate e de provento em grade compacta: datas, bruto/quantidade e IRRF/IOF lado a lado; faixa do valor líquido; uma coluna no celular.",
     "1.0089 r9: venda/resgate e provento aceitam comprovante PDF/JPG, guardado no lançamento do Extrato.",
     "1.0089 r10: aplicação, venda/resgate, provento e evento abrem em pop-up sobreposto (fundo, × e Esc); título com a operação; cadastros seguem como página.",
-    "1.0089 r11: lote de 15 melhorias (Tudo e disponível na venda, líquido por unidade, rascunho protegido no pop-up, Ctrl+Enter, conta do provento lembrada, apelidos em lote e na busca, anexo posterior em eventos, clipe no histórico, prévia da Conversão)."
+    "1.0089 r11: lote de 15 melhorias (Tudo e disponível na venda, líquido por unidade, rascunho protegido no pop-up, Ctrl+Enter, conta do provento lembrada, apelidos em lote e na busca, anexo posterior em eventos, clipe no histórico, prévia da Conversão).",
+    "1.0089 r12: segundo lote de 15 melhorias (liquidação acompanha a data, contas e tipo lembrados, sem posição, aviso do Tudo, bruto pela cotação, atalho e foco no pop-up, Usar sugestão e marcar todos nos apelidos, confirmar troca do comprovante, prévia da Conversão com nome e posição)."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

@@ -1187,3 +1187,8 @@ body.invest-popup-open{overflow:hidden}
 #invest-dialog.invest-popup .actions [data-note-back]{display:none}
 #invest-dialog.invest-popup .actions{justify-content:flex-end}
 @media (max-width:600px){#invest-dialog.invest-popup{width:100vw;max-height:100vh;height:100vh;border-radius:0;padding:.8rem}}#invest-dialog.invest-popup #invest-history{display:none}
+
+/* 1.0089 r12: dica do atalho no pop-up (P_LOTE16_10). */
+.invest-popup-shortcut{display:none}
+#invest-dialog.invest-popup .invest-popup-shortcut{display:inline-block;margin-right:10px;align-self:center;color:#6b7b88;font-size:.75rem}
+@media (max-width:600px){#invest-dialog.invest-popup .invest-popup-shortcut{display:none}}

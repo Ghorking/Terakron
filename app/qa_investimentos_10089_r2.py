@@ -270,6 +270,13 @@ source = (candidate / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.operation_entry && window.terakronInvestmentChange",
                "field('gross','Valor bruto (R$)')", "investment-fund-quote/'+chosen.id+'?ate='", "if(next.warnings?.length)"):
     assert marker in source, marker
+for marker in ("investment-quantity-all", "investment-disposal-available", "terakron.payout-type.", "terakron.exit-account.",
+               "terakron.event-account.", "Substituir o comprovante já anexado", "Usar sugestão", "Desmarcar todos",
+               "Sem posição deste ativo nesta conta na data.", "originSelect=form.querySelector('select[name=asset]')"):
+    assert marker in source, marker  # 1.0089 r11/r12
+popup = (candidate / 'outputs' / 'layouts-notas' / 'paginas.js').read_text('utf-8')
+for marker in ("invest-popup-shortcut", "investPopupOpener", "Fechar e descartar o que foi digitado"):
+    assert marker in popup, marker
 page = (candidate / 'outputs' / 'layouts-notas' / 'ativo.js').read_text('utf-8')
 for marker in ("'Data','Operação','Conta'", "const drop=action('Excluir'", "investment-history-costs"):
     assert marker in page, marker
