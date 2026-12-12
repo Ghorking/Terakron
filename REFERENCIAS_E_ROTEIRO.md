@@ -6316,3 +6316,9 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - Novo teste qa_relatorio_anual_10089_r15.py. Suíte: aprovado=137, nenhuma falha. ZIP SHA256 1acf2ea7c298ad09805033bd26030ae54bb3e010c9b9fa1066addfd1ccdf4882; backup backups/homologacao-local-antes-10089-r15-20261212-174557327; retorno para r14.
 - Limitações: base fictícia sem vendas no ano (vendas do relatório conferidas pelo teste em memória) e sem proventos para o rendimento sobre o custo.
 - Pendentes do lote para as próximas revisões: 09, 10, 12–14, 16, 18–21, 23–26, 28–36, 39, 40, 47–49.
+
+### 1.0089 r16 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 50, parte 2
+- Entregues P_LOTE19_24, 25 (filtro de texto em tabelas com 8+ linhas: tipo, conta, ativo), 39, 40 (ordenar por coluna com teclado, lembrando a escolha por tabela; linhas de conta ficam junto do ativo), 18 (rascunho guardado ao fechar o pop-up com dados, oferecido ao reabrir a mesma operação; sem arquivo), 47, 48 (prévia de quantidade, fração, custo e preço médio em desdobramento, grupamento, bonificação e transferência).
+- Conferido na 50990. Limitação: com várias contas a prévia da bonificação/grupamento soma as posições; o gravado arredonda frações conta a conta (avisado na Ajuda).
+- Suíte: aprovado=137, nenhuma falha. ZIP SHA256 d69f6c5623474a80a0663f4f0c1c4802c202050d760054e1c3fab69069476665; backup backups/homologacao-local-antes-10089-r16-20261212-180231133; retorno para r15.
+- Pendentes do lote: 09, 10, 12–14, 16, 19–21, 23, 26, 28–36, 49.

@@ -10528,6 +10528,29 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
         if(q>0&&price>0)tips.push('Total a pagar: '+(q*ratio*price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' ('+(q*ratio).toLocaleString('pt-BR',{maximumFractionDigits:8})+' ações recebidas).');}
       eventNote.textContent=[...warn,...tips].join(' ');eventNote.classList.toggle('negative',warn.length>0);
     };
+    // 1.0089 r16 (P_LOTE19_47/48): prévia do efeito na quantidade e no custo da posição da conta (sem gravar).
+    const effect=make('p');effect.className='investment-event-hint investment-event-effect';effect.setAttribute('aria-live','polite');eventNote.after(effect);
+    let effectRun=0;
+    const preview=async()=>{const run=++effectRun;effect.textContent='';
+      const kind=type.value,acc=form.querySelector('select[name=account]'),origin=form.querySelector('select[name=asset]'),when=form.querySelector('input[name=day]');
+      if(!['split','reverse-split','bonus','transfer'].includes(kind)||!origin?.value||!when?.value||(kind==='transfer'&&!acc?.value))return;
+      try{const ids=acc?.value?[acc.value]:[...(acc?.options||[])].map(o=>o.value).filter(Boolean).slice(0,20);const r={held:0,cost_cents:0};
+        for(const id of ids){const one=await api('/api/workspaces/'+workspace+'/investment-disposal-available',{account:id,asset:origin.value,day:when.value});
+          r.held+=Number(one.held)||0;if(Number(one.held)>0)r.cost_cents=one.cost_cents===undefined||r.cost_cents===undefined?undefined:r.cost_cents+Number(one.cost_cents);}
+        const scope=acc?.value?'nesta conta':'em todas as contas';
+        if(run!==effectRun)return;const held=Number(r.held),cost=r.cost_cents!==undefined?Number(r.cost_cents)/100:null;if(!(held>0))return;
+        const q=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:8}),brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+        const from=num(ratioFrom.value),to=num(ratioTo.value);
+        if(kind==='transfer'){const moved=num(quantity.value)>0?Math.min(num(quantity.value),held):held;
+          effect.textContent='Prévia nesta conta: sai '+q(moved)+' de '+q(held)+(cost!==null?' com custo de '+brl(cost*moved/held):'')+'.';return;}
+        if(!(from>0&&to>0))return;
+        if(kind==='bonus'){const extra=Math.floor(held*to/from),price=num(unitCost.value)>0?num(unitCost.value):0;
+          effect.textContent='Prévia '+scope+': '+q(held)+' → '+q(held+extra)+(cost!==null?'; custo '+brl(cost)+' → '+brl(cost+extra*price)+(held+extra>0?' (preço médio '+brl((cost+extra*price)/(held+extra))+')':''):'')+'.';return;}
+        const after=kind==='split'||kind==='reverse-split'?held*to/from:held,whole=Math.floor(after+1e-9);
+        effect.textContent='Prévia '+scope+': '+q(held)+' → '+q(whole)+(after-whole>1e-9?' (fração de '+q(after-whole)+' sai da posição)':'')+(cost!==null?'; custo total '+brl(cost)+(whole>0?' (preço médio '+brl(cost/whole)+')':''):'')+'.';
+      }catch(error){}};
+    for(const node of [type,ratioFrom,ratioTo,quantity,unitCost,...form.querySelectorAll('select[name=asset],select[name=account],input[name=day]')])
+      node.addEventListener('change',()=>setTimeout(preview,50));
     for(const node of [type,ratioFrom,ratioTo,targetAsset,targetAccount,quantity,unitCost,...form.querySelectorAll('select[name=asset],select[name=account],input[name=day]')])
       for(const kind of ['input','change'])node.addEventListener(kind,()=>setTimeout(check,0));
     check();}
@@ -15604,5 +15627,37 @@ byId('legacy-invite-open').addEventListener('click',()=>{
     const b=document.createElement('button');b.type='button';b.className='investment-annual-open';b.textContent='Relatório anual';b.title='Vendas, resgates e proventos do ano, por ativo';b.onclick=open;
     anchor.after(b);};
   const start=()=>{const view=document.getElementById('investments-view');if(!view)return;place();new MutationObserver(()=>{clearTimeout(view._annualTimer);view._annualTimer=setTimeout(place,150);}).observe(view,{childList:true,subtree:true});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+// 1.0089 r16 (P_LOTE19_39/40/24/25): ordenar por coluna (lembrando a escolha) e filtrar as tabelas de Investimentos.
+(()=>{
+  const parse=text=>{const s=text.replace(/\s+/g,' ').trim();
+    let m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(s);if(m)return {k:0,v:Number(m[3]+m[2]+m[1])};
+    m=/^-?\s*(R\$\s*)?-?[\d.]+(,\d+)?\s*%?$/.exec(s);if(m){const n=Number(s.replace(/R\$|\s|%/g,'').replaceAll('.','').replace(',','.'));if(!Number.isNaN(n))return {k:0,v:n};}
+    return {k:1,v:s.toLocaleLowerCase('pt-BR')};};
+  const keyOf=table=>{const head=[...table.rows[0].cells].map(c=>c.textContent.trim()).join('|');return 'terakron.table-sort.'+head.slice(0,120);};
+  function groups(table){const body=table.tBodies[0];if(!body)return [];const width=table.rows[0].cells.length,out=[];
+    for(const row of [...body.rows]){const child=/account-row|detail|child/.test(row.className)||row.cells.length!==width;if(!child||!out.length){out.push([row]);continue;}const text=row.cells[0]?.textContent.trim()||'';const owner=out.slice().reverse().find(g=>{const name=(g[0].cells[0]?.innerText||g[0].cells[0]?.textContent||'').split('\n')[0].trim();return name&&text.startsWith(name);});(owner||out.at(-1)).push(row);}return out;}
+  function sortBy(table,index,dir){const body=table.tBodies[0];if(!body)return;const list=groups(table);
+    const total=list.length&&/^total/i.test(list.at(-1)[0].cells[0]?.textContent.trim()||'')?list.pop():null;
+    list.sort((a,b)=>{const x=parse(a[0].cells[index]?.innerText||''),y=parse(b[0].cells[index]?.innerText||'');
+      return (x.k-y.k||(x.v<y.v?-1:x.v>y.v?1:0))*dir;});
+    for(const g of list)body.append(...g);if(total)body.append(...total);
+    [...table.rows[0].cells].forEach((c,i)=>{c.setAttribute('aria-sort',i===index?(dir>0?'ascending':'descending'):'none');c.dataset.sortMark=i===index?(dir>0?' ▲':' ▼'):'';});}
+  function decorate(root){
+    for(const table of root.querySelectorAll('table')){
+      if(table.dataset.sortReady||table.rows.length<3||!table.tHead||table.classList.contains('investment-merge-compare'))continue;
+      table.dataset.sortReady='1';
+      [...table.tHead.rows[0].cells].forEach((cell,index)=>{if(!cell.textContent.trim())return;cell.classList.add('investment-sortable');cell.tabIndex=0;cell.title='Ordenar por '+cell.textContent.trim();
+        const run=()=>{const dir=cell.getAttribute('aria-sort')==='ascending'?-1:1;sortBy(table,index,dir);try{localStorage.setItem(keyOf(table),JSON.stringify([index,dir]));}catch(e){}};
+        cell.addEventListener('click',run);cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}});});
+      try{const saved=JSON.parse(localStorage.getItem(keyOf(table))||'null');if(saved&&table.rows[0].cells[saved[0]])sortBy(table,saved[0],saved[1]);}catch(e){}
+      if(groups(table).length>=8){const box=document.createElement('input');box.type='search';box.className='investment-table-filter';box.placeholder='Filtrar esta tabela (ativo, tipo, conta…)';box.setAttribute('aria-label','Filtrar linhas da tabela');
+        box.addEventListener('input',()=>{const q=box.value.trim().toLocaleLowerCase('pt-BR');for(const g of groups(table)){const show=!q||g[0].innerText.toLocaleLowerCase('pt-BR').includes(q);for(const r of g)r.style.display=show?'':'none';}});
+        (table.closest('.table-wrap')||table).before(box);}
+    }
+  }
+  const start=()=>{const view=document.getElementById('investments-view');if(!view)return;decorate(view);
+    new MutationObserver(()=>{clearTimeout(view._sortTimer);view._sortTimer=setTimeout(()=>decorate(view),160);}).observe(view,{childList:true,subtree:true});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -2298,3 +2298,9 @@ tr.position-account-row{background:#fafbfc}
 .investment-annual-report td.money{text-align:right;white-space:nowrap}
 .investment-annual-report td.negative{color:#c0392b}
 .investment-annual-report tbody tr:last-child td{font-weight:600;border-top:1px solid #ccc}
+
+/* 1.0089 r16 */
+.investment-sortable{cursor:pointer;user-select:none}
+.investment-sortable::after{content:attr(data-sort-mark);font-size:.7em;color:#777}
+.investment-sortable:focus-visible{outline:2px solid #6b8fd6;outline-offset:-2px}
+.investment-table-filter{display:block;width:min(320px,100%);margin:4px 0;padding:4px 8px;border:none;border-bottom:1px solid #ccc;background:none;font-size:.85rem}

@@ -96,13 +96,32 @@ investmentManagementPage.showModal=()=>{
     investmentManagementPage.scrollTop=0;
     setTimeout(()=>{const fields=[...investmentManagementPage.querySelectorAll('form select:not([disabled]),form input:not([disabled]):not([type=hidden]):not([type=file]):not([type=search])')].filter(e=>e.getClientRects().length);
       (fields.find(e=>!e.value)||fields[0])?.focus();investmentManagementPage.scrollTop=0;},60);
+    setTimeout(()=>{
+      try{const draft=JSON.parse(sessionStorage.getItem('terakron.invest-draft')||'null'),title=(byId('invest-title')?.textContent||'').split(' · ')[0];
+        investmentManagementPage.querySelector('.invest-draft-restore')?.remove();
+        if(draft&&draft.title===title){const bar=document.createElement('p');bar.className='invest-draft-restore';
+          const use=document.createElement('button');use.type='button';use.textContent='Recuperar rascunho';use.className='investment-review-link';
+          const drop=document.createElement('button');drop.type='button';drop.textContent='Descartar';drop.className='investment-review-link';
+          bar.append('Há um rascunho deste lançamento. ',use,' · ',drop);(byId('invest-form')||investmentManagementPage.querySelector('form'))?.prepend(bar);
+          drop.onclick=()=>{sessionStorage.removeItem('terakron.invest-draft');bar.remove();};
+          use.onclick=async()=>{const form=byId('invest-form')||investmentManagementPage.querySelector('form');
+            for(const pass of [0,1])for(const [name,value] of draft.values){const node=form.querySelector('[name="'+CSS.escape(name)+'"]');if(!node||(pass===1&&node.tagName==='SELECT'))continue;
+              if(pass===0&&node.tagName!=='SELECT')continue;
+              if(node.type==='checkbox')node.checked=value==='true';else node.value=value;
+              node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));if(pass===0)await new Promise(r=>setTimeout(r,250));}
+            sessionStorage.removeItem('terakron.invest-draft');bar.remove();investPopupDirty=true;};}}catch(e){}
+    },700);
     return;
   }
   openNotePage('invest-dialog');
 };
 investmentManagementPage.close=()=>{
   if(investPopup){
-    if(investPopupDirty&&!confirm('Fechar e descartar o que foi digitado neste lançamento?'))return;
+    if(investPopupDirty&&!confirm('Fechar este lançamento? O que foi digitado fica guardado como rascunho para recuperar ao reabrir.'))return;
+    // 1.0089 r16 (P_LOTE19_18): guarda o rascunho (sem arquivos) para oferecer ao reabrir a mesma operação.
+    if(investPopupDirty)try{const values=[...investmentManagementPage.querySelectorAll('form [name]')].filter(e=>e.name&&e.type!=='file'&&e.type!=='hidden'&&e.type!=='button'&&e.value)
+      .map(e=>[e.name,e.type==='checkbox'?String(e.checked):e.value]);
+      if(values.length)sessionStorage.setItem('terakron.invest-draft',JSON.stringify({title:(byId('invest-title')?.textContent||'').split(' · ')[0],values}));}catch(e){}
     investPopupDirty=false;
     investPopup=false;investmentManagementPage.classList.remove('invest-popup');
     investmentManagementPage.hidden=true;investmentManagementPage.removeAttribute('role');investmentManagementPage.removeAttribute('aria-modal');
