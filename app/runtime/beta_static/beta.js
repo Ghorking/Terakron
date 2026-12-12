@@ -9801,6 +9801,25 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        if(averageCost===null||!(q>0)||!(net>0)){resultNote.textContent='';return;}
        const result=net-averageCost*q;resultNote.textContent='Resultado estimado: '+brl(result)+' (custo '+brl(averageCost*q)+').';resultNote.classList.toggle('negative',result<0);};
      for(const node of [quantity,proceeds,...(costs?Object.values(costs):[])])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(showResult,30));
+     // 1.0089 r20 (P_LOTE19_31): IRRF estimado de renda fixa pela tabela regressiva (sugestão; LCI/LCA isentas).
+     if(costs){
+       const irHint=make('small','');irHint.className='investment-unit-note investment-ir-hint';costs.irrf.closest('label').append(irHint);
+       const showIr=()=>{irHint.replaceChildren();const chosen=data.assets.find(a=>String(a.id)===asset.value);
+         const kind=String(chosen?.kind||'');if(!/^(CDB|RDB|LC|LF|LIG|CRI|CRA|Debênture|Tesouro|T[ií]tulo p[uú]blico)/i.test(kind)&&!/tesouro/i.test(chosen?.name||''))return;
+         if(/^(LCI|LCA|CRI|CRA)$/i.test(kind)){irHint.textContent='Isento de IR para pessoa física: deixe o IRRF em branco, salvo retenção informada.';return;}
+         const q=parseNum(quantity.value),gross=parseNum(costs.gross.value);
+         if(averageCost===null||!(q>0)||!(gross>0))return;
+         const gain=gross-averageCost*q;if(!(gain>0)){irHint.textContent='Sem ganho estimado: não há IR a reter.';return;}
+         irHint.append('IR sobre o ganho de '+gain.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' pelo prazo: ');
+         for(const [rate,label] of [[22.5,'até 180 dias'],[20,'181–360'],[17.5,'361–720'],[15,'acima de 720']]){
+           const value=Math.round(gain*rate)/100,button=make('button',rate.toLocaleString('pt-BR')+'%');button.type='button';button.className='investment-review-link';
+           button.title=label+': '+value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+           button.onclick=()=>{costs.irrf.value=value.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});costs.irrf.dispatchEvent(new Event('input',{bubbles:true}));costs.irrf.dispatchEvent(new Event('change',{bubbles:true}));};
+           irHint.append(button,' ');}
+         irHint.append('(estimativa; confira o informe do banco).');};
+       for(const node of [quantity,asset,costs.gross])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(showIr,40));
+       for(const node of [account,asset,day])node.addEventListener('change',()=>setTimeout(showIr,1600));
+     }
      const shownQty=value=>String(value).replace('.',',');
      async function refreshAvailable(){
        const run=++availableRun;availableValue='';averageCost=null;all.disabled=true;availableNote.textContent='';
@@ -10049,6 +10068,11 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        if(serialized!==lastCommand){lastCommand=serialized;requestKey=crypto.randomUUID();}
        const saved=await api(address,{...command,request_key:requestKey});
        if(!valid())return;
+       // 1.0089 r20 (P_LOTE19_19/20): resumo do que foi gravado (ativo, valor, conta e data de crédito).
+       const savedSummary=(()=>{const pick=node=>node?.selectedOptions?.[0]?.value?node.selectedOptions[0].text:'';
+         const dayText=v=>v?v.split('-').reverse().join('/'):'';
+         const parts=[pick(asset),proceeds.value?'R$ '+proceeds.value:'',pick(cash)||pick(account),dayText(settlement.value)?'crédito em '+dayText(settlement.value):''].filter(Boolean);
+         return parts.length?' '+parts.join(' · ')+'.':'';})();
        if(quantity)quantity.value='';
        proceeds.value='';inputs.receipt.value='';receiptFile.value='';lastCommand='';reset();
        if(costs){for(const node of Object.values(costs))node.value='';quoteNote.textContent='';quoteNote.reset?.();}
@@ -10056,7 +10080,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        for(const note of fields.querySelectorAll('.investment-unit-note')){note.textContent='';note.classList.remove('negative');}
        status.textContent=(payout?'Provento registrado. ':operation.value==='redeem'?'Resgate registrado. ':'Venda registrada. ')+
          (saved.cash_choice==='link'?'Crédito existente vinculado.':
-           saved.cash_state==='planned'?'Crédito previsto no Extrato.':'Crédito lançado no Extrato.');
+           saved.cash_state==='planned'?'Crédito previsto no Extrato.':'Crédito lançado no Extrato.')+savedSummary;
        if(disposalForm.refresh)await disposalForm.refresh();
        // r72: depois de salvar o provento, pergunta o próximo passo: novo lançamento ou encerrar (volta a Proventos).
        if(payout){

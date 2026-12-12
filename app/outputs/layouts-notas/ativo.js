@@ -50,7 +50,9 @@ function investmentAssetPage(options) {
     ['Vender ou resgatar','investment-exit','Resgate'],['Registrar provento','payout-new','Cupom de juros'],
     ['Transferência de custódia','custody','Transferência de custódia'],
     // 1.0089 r4: eventos corporativos (desdobramento, grupamento, conversão...) direto do ativo, com conta e ativo preenchidos.
-    ['Evento corporativo','event','Evento corporativo']]){
+    ['Evento corporativo','event','Evento corporativo'],
+    // 1.0089 r20 (P_LOTE19_36): cotação manual direto da página do ativo.
+    ['Registrar cotação','quote-add','Registrar cotação']]){
     const button=action(label,()=>{
       operations.open=false;
       register(mode,catalogue[selected]);
@@ -125,7 +127,7 @@ function investmentAssetPage(options) {
     const privateTitle=item.fixed&&!('title' in item.terms);
     for(const {button,label,fixedLabel,mode} of operationButtons){
       button.textContent=privateTitle?fixedLabel:label;
-      button.hidden=privateTitle&&mode==='event'; // r70: transferência de custódia para qualquer ativo (antes só títulos privados)
+      button.hidden=(privateTitle&&mode==='event')||(item.fixed&&mode==='quote-add'); // r70: transferência de custódia para qualquer ativo (antes só títulos privados)
     }
     editPosition.hidden=!privateTitle||!editablePositions(item).length;
     title.textContent=item.terms.issuer?item.kind+' · '+item.terms.issuer:item.name;
