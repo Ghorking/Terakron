@@ -2313,3 +2313,5 @@ tr.position-account-row{background:#fafbfc}
 #invest-dialog .investment-event-fields .investment-quantity-all{position:absolute;right:0;top:-2px;margin:0}
 #invest-dialog .month-br-text{text-align:left}
 #portfolio-valuation-chart meter.portfolio-valuation-partial{opacity:.55}
+.investment-quantity-figure{margin:.4rem 0 .6rem}.investment-quantity-chart{width:100%;max-width:520px;height:90px;display:block}.investment-quantity-chart path{fill:none;stroke:var(--accent,#2f6f5e);stroke-width:1.6}.investment-quantity-chart circle{fill:var(--accent,#2f6f5e)}.investment-quantity-figure figcaption{font-size:.8rem;color:var(--muted,#667)}.investment-asset-timeline-tools{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-start;margin:.3rem 0 .5rem;font-size:.85rem}.investment-asset-receipts ul{margin:.3rem 0 0;padding-left:1.1rem}
+.investment-asset-timeline-tools select{width:auto;min-width:0}

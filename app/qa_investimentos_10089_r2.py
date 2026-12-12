@@ -282,6 +282,6 @@ popup = (candidate / 'outputs' / 'layouts-notas' / 'paginas.js').read_text('utf-
 for marker in ("invest-popup-shortcut", "investPopupOpener", "fica guardado como rascunho", "Recuperar rascunho", "Repetir o último lançamento", "Ctrl+Enter ou Ctrl+S salva", "investmentManagementPage.scrollTop=0"):
     assert marker in popup, marker
 page = (candidate / 'outputs' / 'layouts-notas' / 'ativo.js').read_text('utf-8')
-for marker in ("'Data','Operação','Conta'", "const drop=action('Excluir'", "investment-history-costs"):
+for marker in ("'Data','Operação','Conta'", "const drop=action('Excluir'", "investment-history-costs", "investment-quantity-chart", "investment-asset-receipts", "investment-asset-timeline-tools"):
     assert marker in page, marker
 print('APROVADO: marcadores de interface (Extrato, formulário de resgate, Proventos B3 e Histórico do ativo).')

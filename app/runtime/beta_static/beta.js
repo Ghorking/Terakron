@@ -10168,7 +10168,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const words=positionFold(search.value).split(/\s+/).filter(Boolean);let shown=0,last=null;
      for(const option of select.options){
        if(!option.value||option.value==='__new'){option.hidden=false;continue;}
-       const hit=words.every(w=>positionFold(option.text).includes(w));option.hidden=!hit;
+       const hit=words.every(w=>positionFold(option.text+' '+(option.dataset.nickname||'')).includes(w));option.hidden=!hit;
        if(hit){shown++;last=option;}
      }
      const target=!words.length?null:shown===1?last.value:!shown?'__new':select.selectedOptions[0]?.hidden?'':null;
@@ -11285,7 +11285,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          let shown=0;
          for(const a of rows){
            const code=[a.ticker,a.isin,a.cnpj].filter(Boolean).join(' · ');
-           if(term&&!(a.name+' '+code).toLocaleLowerCase('pt-BR').includes(term))continue;
+           if(term&&!(a.name+' '+(a.nickname||'')+' '+code).toLocaleLowerCase('pt-BR').includes(term))continue; // r21: apelido
            const q=quotes.get(a.id);
            const quote=q?'Cotação '+noteDay(q.day)+' · '+price.format(Number(q.price)):'Sem cotação registrada';
            const detail=[a.kind,code,quote,a.active?'':'Inativo'].filter(Boolean).join(' · ');
@@ -12179,7 +12179,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          const applyFinder=()=>{
            const term=carteiraSearch.trim().toLocaleLowerCase('pt-BR');
            // r68: a busca também encontra pelo ticker, ISIN ou CNPJ do cadastro, mesmo quando o nome do ativo não traz o código.
-           const aliases=term?(records?.assets||[]).filter(a=>[a.ticker,a.isin,a.cnpj,a.code].some(v=>v&&String(v).toLocaleLowerCase('pt-BR').includes(term))).map(a=>a.name.toLocaleLowerCase('pt-BR')):[];
+           const aliases=term?(records?.assets||[]).filter(a=>[a.ticker,a.isin,a.cnpj,a.code,a.nickname,a.name].some(v=>v&&String(v).toLocaleLowerCase('pt-BR').includes(term))).flatMap(a=>[a.name,a.nickname].filter(Boolean).map(v=>String(v).toLocaleLowerCase('pt-BR'))):[]; // r21: apelido
            let shown=0;
            for(const row of body.querySelectorAll('.investment-position-items > *, table tbody tr')){const text=row.textContent.toLocaleLowerCase('pt-BR');row.hidden=Boolean(term)&&!text.includes(term)&&!aliases.some(name=>text.includes(name));if(!row.hidden)shown++;}
            let none=body.querySelector(':scope > .investment-finder-empty');

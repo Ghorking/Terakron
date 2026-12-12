@@ -1,4 +1,5 @@
-Candidato 1.0089 r20 — homologação local 50941.
+Candidato 1.0089 r21 — homologação local 50941.
+r21: linha do tempo, gráfico e comprovantes do ativo; busca pelo apelido.
 r20: resumo após salvar, cotação no ativo, IR regressivo.
 r19: alinhamento do pop-up de eventos e Evolução com cotação parcial.
 r18: lote de 50, parte 4 (repetir o último lançamento, total de proventos do ano).

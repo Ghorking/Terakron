@@ -429,6 +429,49 @@ function investmentAssetPage(options) {
           actions.append(edit,undo);
         }
       }
+      // 1.0089 r21 (P_LOTE19_49): linha do tempo filtrável por tipo (operações, proventos, posições e eventos).
+      const kindOf=row=>row.payout_type?'payout':(row.snapshot||/evento|desdobr|grupament|bonific|incorpor|convers|transfer|subscri|cis[aã]o/i.test(row.label||''))?'event':'operation';
+      [...body.rows].forEach((line,index)=>{line.dataset.kind=kindOf(data.operations[index]);});
+      const kinds=new Set(data.operations.map(kindOf));
+      const tools=element('div');tools.className='investment-asset-timeline-tools';
+      if(kinds.size>1){
+        const label=element('label','Mostrar ');const pick=element('select');
+        for(const [v,text] of [['','Tudo'],['operation','Compras, vendas e resgates'],['payout','Proventos'],['event','Posições e eventos']])if(!v||kinds.has(v))pick.add(new Option(text,v));
+        pick.onchange=()=>{for(const line of body.rows)line.hidden=!!pick.value&&line.dataset.kind!==pick.value;};
+        label.append(pick);tools.append(label);
+      }
+      // 1.0089 r21 (P_LOTE19_23): gráfico simples da quantidade ao longo do tempo.
+      if(!principal){
+        const byDay=new Map();for(const row of [...data.operations].reverse())if(row.balance_day!=null&&row.balance_day!=='')byDay.set(row.day,Number(row.balance_day));
+        const points=[...byDay.entries()].sort((x,y)=>x[0]<y[0]?-1:1);
+        if(points.length>=2){
+          const W=520,H=90,P=6,max=Math.max(...points.map(p=>p[1]),1),min=Math.min(0,...points.map(p=>p[1]));
+          const t0=Date.parse(points[0][0]),t1=Math.max(Date.parse(points[points.length-1][0]),t0+1);
+          const x=d=>P+(Date.parse(d)-t0)/(t1-t0)*(W-2*P),y=v=>H-P-(v-min)/(max-min||1)*(H-2*P);
+          let path='M'+x(points[0][0]).toFixed(1)+' '+y(points[0][1]).toFixed(1);
+          for(let i=1;i<points.length;i++)path+=' H'+x(points[i][0]).toFixed(1)+' V'+y(points[i][1]).toFixed(1);
+          const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+          svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','investment-quantity-chart');svg.setAttribute('role','img');
+          svg.setAttribute('aria-label','Quantidade de '+noteDay(points[0][0])+' ('+units.format(points[0][1])+') a '+noteDay(points[points.length-1][0])+' ('+units.format(points[points.length-1][1])+')');
+          const line=document.createElementNS(ns,'path');line.setAttribute('d',path);svg.append(line);
+          for(const [d,v] of points){const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x(d).toFixed(1));dot.setAttribute('cy',y(v).toFixed(1));dot.setAttribute('r','2.5');
+            const tip=document.createElementNS(ns,'title');tip.textContent=noteDay(d)+' · '+units.format(v);dot.append(tip);svg.append(dot);}
+          const figure=element('figure');figure.className='investment-quantity-figure';
+          figure.append(svg,element('figcaption','Quantidade ao longo do tempo: '+units.format(points[0][1])+' em '+noteDay(points[0][0])+' → '+units.format(points[points.length-1][1])+' em '+noteDay(points[points.length-1][0])+'.'));
+          content.append(figure);
+        }
+      }
+      // 1.0089 r21 (P_LOTE19_21): lista dos comprovantes do ativo.
+      const receipts=data.operations.filter(row=>row.attachment_id);
+      if(receipts.length){
+        const box=element('details');box.className='investment-asset-receipts';
+        box.append(element('summary','Comprovantes deste ativo ('+receipts.length+')'));
+        const list=element('ul');
+        for(const row of receipts){const li=element('li',noteDay(row.day)+' · '+row.label+(row.cents!=null?' · '+money.format(row.cents/100):'')+' · ');
+          const link=element('a','Abrir');link.href=base+'attachments/'+row.attachment_id;link.target='_blank';link.rel='noopener noreferrer';li.append(link);list.append(li);}
+        box.append(list);tools.append(box);
+      }
+      if(tools.childNodes.length)content.append(tools);
       wrap.append(table);
       content.append(wrap,element('small','Saldo após cada operação, considerando posições informadas, aplicações, notas, resgates e eventos corporativos.'));
     } catch(error){

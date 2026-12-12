@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r20",
+  "revision": "r21",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "a96309d88158dcd1c80c20a4408e3b0500d901915c7d836616e5f5754d32624d",
+    "LEIA-ME.txt": "db7cc121f77a5283aa69e06c10cc70518f04a6195c9d2c697260930bb136203a",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "aec670137701156f2ea7d52d9584ef96aef0d7281aae3bf0e7da8b802f0ed41c",
+    "outputs/layouts-notas/ativo.js": "3d7cef8cf6c58e4649b65a13d8b0091ad0abdca2b18af55800f47451299894e4",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "fb21f7a843f8ef5e6eb6c74556a43bb4ea13faa2c2a383b82d34922a03b74713",
-    "runtime/beta_static/beta.js": "58deea03411911119d20972041ecfcf355788b535b7f44142e3d872728834f3e",
+    "runtime/beta_static/beta.css": "80173ef461c1d64dead634d0fc78ae39a54427b9258970901cc295420e29d710",
+    "runtime/beta_static/beta.js": "786880df518a49c1e632f9727ceb7409a6efe92df26f644e4390d8fcf5c4e4db",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "e2c84db78e12305968d00cca60fd2fe32b86fe773519e98d5372613bd349ad22",
+    "runtime/help_tutorials.py": "9bb7a707ab90e70607fbacb30c00ef0dd493211543dde108c9e3a89ac7ce49ac",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -1042,7 +1042,7 @@
     "tests/fixtures/xp-ficticio.xls": "945aec47ec12179c62333be7263335e5794d85d8ed1577158cbf46945a0261bc",
     "tests/qa_card_diagnostics_retention.py": "c4bcf9a7beffbc907d6b29888c6aba9a30bd982ec3c10c4694f8c9f9bbc85718",
     "tests/qa_extrato_desempenho.py": "418979c82a8eadf6bfedc582cdc347fd2c2ba1d35bc0cb5822cb52e716ed52f8",
-    "qa_investimentos_10089_r2.py": "29af60c6d0cb66a36d716c21edf713cb8ea5ddf1b04e294707efba312f881206",
+    "qa_investimentos_10089_r2.py": "31bbb2cdb656440fc454f032e05651710bf76be8b84b6c29ca9dc142da560739",
     "runtime/investment_nicknames.py": "34d6459eec733eae741d979aa55db9f376fd1cf4059a41b901b059e735150322",
     "runtime/investment_event_receipts.py": "dc0a8137524f0d11c0a51255974398df6381e86e00439018b2c5dcc31b65ed39"
   },
@@ -1054,15 +1054,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r19",
-    "sha256": "05a735a567c281d02f29dcdfa63b3855dab76479db0992fd8d8728e1989df9ca"
+    "revision": "r20",
+    "sha256": "1dd187f2498017e87add0ebdf15d7e784c5fc8a71d78b1b53b4a9dd19d3814f5"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r20 (após ativação)",
+    "homologacao_local_50941": "r21 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1204,7 +1204,8 @@
     "1.0089 r17: lote de 50, parte 3 (soma das colunas em reais das linhas exibidas nas tabelas de Investimentos, apelido visível e editável na página do ativo; em branco remove).",
     "1.0089 r18: lote de 50, parte 4 (Repetir o último lançamento salvo em provento e venda/resgate, total de proventos recebidos no ano ao lado do Relatório anual).",
     "1.0089 r19: Conta de destino alinhada com Quantidade e data à esquerda no pop-up de eventos; Desempenho > Evolução mostra o subtotal parcial (ou o custo) quando falta cotação de algum ativo, em vez de só —.",
-    "1.0089 r20: resumo após salvar provento e venda (ativo, valor, conta e data do crédito), Registrar cotação na página do ativo, IR estimado de renda fixa pela tabela regressiva com alíquota clicável."
+    "1.0089 r20: resumo após salvar provento e venda (ativo, valor, conta e data do crédito), Registrar cotação na página do ativo, IR estimado de renda fixa pela tabela regressiva com alíquota clicável.",
+    "1.0089 r21: histórico do ativo com filtro por tipo, gráfico da quantidade ao longo do tempo e lista de comprovantes; busca da Carteira e dos Cadastros pelo apelido."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

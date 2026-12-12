@@ -6349,3 +6349,12 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - P_LOTE19_36: botão Registrar cotação na página do ativo, que abre a cotação manual já com o ativo escolhido (fica oculto para renda fixa).
 - P_LOTE19_31: no resgate de renda fixa, com o bruto e a quantidade informados, aparece o IR estimado sobre o ganho pela tabela regressiva (22,5%, 20%, 17,5% e 15%); clicar na alíquota preenche o IRRF. LCI, LCA, CRI e CRA aparecem como isentos. Conferido na 50990 só que o aviso aparece vazio, porque a base fictícia não tem posição de renda fixa.
 - Ajuda atualizada (pagina-do-ativo-resumo). Suíte: aprovado=137, nenhuma falha. ZIP SHA256 1dd187f2498017e87add0ebdf15d7e784c5fc8a71d78b1b53b4a9dd19d3814f5; backup backups/homologacao-local-antes-10089-r20-20261212-185633395. A 1ª ativação falhou por acesso negado temporário do OneDrive e funcionou na segunda tentativa.
+
+### 1.0089 r21 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_LOTE19_49: o Histórico de operações do ativo ganhou Mostrar (Tudo, Compras/vendas/resgates, Proventos, Posições e eventos).
+- P_LOTE19_23: gráfico em degraus da quantidade ao longo do tempo (aparece com 2+ datas; não aparece para títulos por valor).
+- P_LOTE19_21: Comprovantes deste ativo (N), com data, operação, valor e link Abrir.
+- P_LOTE19_09: a busca da Carteira e dos Cadastros encontra o ativo pelo apelido, e o nome encontra a linha exibida pelo apelido.
+- Conferido na 50990 (a linha do tempo, o gráfico e os comprovantes com dados simulados na resposta, porque a base fictícia tem só posições informadas). Suíte: aprovado=137, nenhuma falha. ZIP SHA256 bc29660d980b2ddb008be42c472e7a990e221001f48562233bb2e74a007bd066; backup backups/homologacao-local-antes-10089-r21-20261212-191116412. A ativação precisou de três tentativas (acesso negado temporário do OneDrive e trava do processo anterior).
+- Pendentes do lote de 50 para a próxima retomada: P_LOTE19_14 (lista de eventos com filtro por ativo), 28 (desfazer o último evento), 29 (exportar e importar apelidos em CSV), 32 (cota e data no resgate de fundo), 33 (provento pelo valor por cota), 35 (destacar ativos sem cotação recente).
+- 12/12 à noite: o titular pediu para desligar o computador ao concluir.
