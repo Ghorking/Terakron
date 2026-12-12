@@ -15652,8 +15652,16 @@ byId('legacy-invite-open').addEventListener('click',()=>{
         const run=()=>{const dir=cell.getAttribute('aria-sort')==='ascending'?-1:1;sortBy(table,index,dir);try{localStorage.setItem(keyOf(table),JSON.stringify([index,dir]));}catch(e){}};
         cell.addEventListener('click',run);cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}});});
       try{const saved=JSON.parse(localStorage.getItem(keyOf(table))||'null');if(saved&&table.rows[0].cells[saved[0]])sortBy(table,saved[0],saved[1]);}catch(e){}
+      // 1.0089 r17 (P_LOTE19_26/10): totais das colunas em R$ das linhas visíveis (atualiza ao filtrar).
+      const totals=document.createElement('p');totals.className='investment-table-totals';totals.setAttribute('aria-live','polite');
+      const sumUp=()=>{const head=[...table.rows[0].cells].map(c=>c.textContent.trim()),sums=head.map(()=>0),hits=head.map(()=>0);
+        for(const g of groups(table)){const row=g[0];if(row.style.display==='none'||/^total/i.test(row.cells[0]?.textContent.trim()||''))continue;
+          [...row.cells].forEach((c,i)=>{const s=c.innerText.replace(/\s+/g,' ').trim();if(/^-?\s*R\$\s*-?[\d.]+,\d{2}$/.test(s)){sums[i]+=Number(s.replace(/R\$|\s/g,'').replaceAll('.','').replace(',','.'));hits[i]++;}});}
+        totals.replaceChildren();head.forEach((h,i)=>{if(hits[i]<2)return;const span=document.createElement('span');span.textContent=(totals.childNodes.length?' · ':'Soma das linhas exibidas — ')+h+': ';
+          const value=document.createElement('span');value.textContent=sums[i].toLocaleString('pt-BR',{style:'currency',currency:'BRL'});if(sums[i]<0)value.className='negative';span.append(value);totals.append(span);});};
+      (table.closest('.table-wrap')||table).after(totals);sumUp();table.addEventListener('terakron-table-change',sumUp);
       if(groups(table).length>=8){const box=document.createElement('input');box.type='search';box.className='investment-table-filter';box.placeholder='Filtrar esta tabela (ativo, tipo, conta…)';box.setAttribute('aria-label','Filtrar linhas da tabela');
-        box.addEventListener('input',()=>{const q=box.value.trim().toLocaleLowerCase('pt-BR');for(const g of groups(table)){const show=!q||g[0].innerText.toLocaleLowerCase('pt-BR').includes(q);for(const r of g)r.style.display=show?'':'none';}});
+        box.addEventListener('input',()=>{const q=box.value.trim().toLocaleLowerCase('pt-BR');for(const g of groups(table)){const show=!q||g[0].innerText.toLocaleLowerCase('pt-BR').includes(q);for(const r of g)r.style.display=show?'':'none';}table.dispatchEvent(new Event('terakron-table-change'));});
         (table.closest('.table-wrap')||table).before(box);}
     }
   }

@@ -153,6 +153,17 @@ function investmentAssetPage(options) {
     info.className='investment-asset-fields';
     field(info,'Classe',item.kind);
     if(item.codes.length)field(info,'Código ou ticker',item.codes.join(' · '));
+    // 1.0089 r17 (P_LOTE19_16/30): apelido visível e editável na página do ativo; em branco remove o apelido.
+    {field(info,'Apelido',item.nickname||'—');const dd=info.lastElementChild?.querySelector('dd');
+     if(dd){const edit=action('✎',()=>{
+        const input=element('input');input.type='text';input.maxLength=40;input.value=item.nickname||'';input.setAttribute('aria-label','Apelido do ativo');
+        const save=action('Salvar',async()=>{save.disabled=true;try{await api(base+'asset-nickname',{asset:String(item.id),nickname:input.value.replace(/\s+/g,' ').trim(),request_key:crypto.randomUUID()});
+            item.nickname=input.value.replace(/\s+/g,' ').trim();dd.replaceChildren(item.nickname||'—',' ',edit);refresh?.();}catch(error){note.textContent=error.message;save.disabled=false;}});
+        const cancel=action('Cancelar',()=>dd.replaceChildren(item.nickname||'—',' ',edit));
+        const note=element('small','Em branco remove o apelido.');
+        input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save.click();}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel.click();}});
+        dd.replaceChildren(input,' ',save,' ',cancel,' ',note);input.focus();});
+      edit.className='investment-review-link investment-nickname-edit';edit.title='Editar apelido';edit.setAttribute('aria-label','Editar apelido');dd.append(' ',edit);}}
     if(item.terms.issuer)field(info,'Emissor',item.terms.issuer);
     if(item.terms.expiry)field(info,'Vencimento',noteDay(item.terms.expiry));
     if(rate(item.terms))field(info,'Taxa contratada',rate(item.terms));

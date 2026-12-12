@@ -305,7 +305,7 @@ def apply_pages(home, assets):
          const asset=accountAssets.get(pos.asset)||{};
          const terms=asset.fixed_terms||{};
          if(!catalogue.has(pos.asset))catalogue.set(pos.asset,{id:pos.asset,kind:asset.kind||kind,terms,fixed:!!asset.fixed_terms,termsHistory:asset.terms_history||[],
-           name:names.get(pos.asset)||asset.name||String(pos.asset),fullName:asset.name||'',
+           name:names.get(pos.asset)||asset.name||String(pos.asset),fullName:asset.name||'',nickname:asset.nickname||'',
            codes:[...new Set([asset.ticker,terms.code,asset.isin,asset.cnpj].filter(Boolean))],positions:[]});
          catalogue.get(pos.asset).positions.push({...pos,accountName:accountNames.get(pos.account)});
        }

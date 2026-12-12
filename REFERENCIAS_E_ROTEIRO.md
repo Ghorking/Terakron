@@ -6322,3 +6322,9 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - Conferido na 50990. Limitação: com várias contas a prévia da bonificação/grupamento soma as posições; o gravado arredonda frações conta a conta (avisado na Ajuda).
 - Suíte: aprovado=137, nenhuma falha. ZIP SHA256 d69f6c5623474a80a0663f4f0c1c4802c202050d760054e1c3fab69069476665; backup backups/homologacao-local-antes-10089-r16-20261212-180231133; retorno para r15.
 - Pendentes do lote: 09, 10, 12–14, 16, 19–21, 23, 26, 28–36, 49.
+
+### 1.0089 r17 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 50, parte 3
+- Entregues P_LOTE19_10, 26 (soma das colunas em R$ das linhas exibidas abaixo das tabelas de Investimentos; atualiza ao filtrar; negativos em vermelho), 16, 30 (apelido visível e editável na página do ativo; em branco remove).
+- Conferido na 50990 (apelido de ativo fictício alterado para GAMA QA). Limitação: depois de salvar o apelido a página volta à visão geral; ao reabrir o ativo o apelido novo aparece.
+- Suíte: aprovado=137, nenhuma falha. ZIP SHA256 d5a909dfbb8fd2964a48b39ccd22c8dbed01093f3c9e04f0018d998a71b30d0a; backup backups/homologacao-local-antes-10089-r17-20261212-181438093; retorno para r16.
+- Pendentes do lote: 09, 12–14, 19–21, 23, 28, 29, 31–36, 49 (49 parcial: o histórico já reúne operações e eventos; faltam proventos).
