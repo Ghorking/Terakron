@@ -5966,3 +5966,6 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 ### 1.0088 r91 — 11/12/2026 (homologação local 50941)
 - Wilson autorizou continuar até zerar o limite (23:54 UTC).
 - P_REGRAS_DESCRICAO_01: attachLedgerSuggestions ganhou applyRule() no change da descrição; lê /imports/rules (cache por diálogo), casa a frase por palavras (sem acento, sem caixa) e usa fillHistory, preservando o que o usuário informou. Conferido na 50990 com regra fictícia GAMA POSTO QA. Suíte 135/0. ZIP 461e6fed35b7c82db4e867009b46b8f369eb2ae444d1cd8d22052ebbf5e3c4af; backup backups\homologacao-local-antes-10088-r91-20261211-210259385.
+
+### 1.0088 r92 — 11/12/2026 (homologação local 50941)
+- P_RELATORIO_PATRIMONIO_01: wealth_history.composition() (contas sem cartão, contas de cartão, valuation_points das posições) anexada a wealth-history quando consolidado; tabela Patrimônio por natureza no diálogo Evolução patrimonial. Conferido na 50990 (contas + cartões batem com o saldo consolidado). Suíte 135/0. ZIP 6bc9e8203b8bfe69928d126b9e34d34a36e82601eda36b90ccc2d33e0d8eec23; backup backups\homologacao-local-antes-10088-r92-20261211-211117781.

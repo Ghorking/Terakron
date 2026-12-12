@@ -120,6 +120,9 @@ class BetaQueries(AccountQueries):
                 result = WealthHistory.report(db,month,account_id,today=today,
                                               start_month=start_month,include_monthly=True)
                 result['comparison'] = self._wealth_comparison(db, context.user_id, today, result)
+                if not account_id:
+                    from wealth_history import composition
+                    result['composition'] = composition(db, month, start_month, today)
                 return result
             finally:
                 db.rollback()

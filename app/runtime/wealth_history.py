@@ -97,3 +97,38 @@ class WealthHistory:
                         warning='Há contas sem data inicial; o patrimônio não pode ser calculado com segurança.' if pending else '')
         finally:
             if own:db.rollback()
+
+
+def composition(db, month, start_month='', today=None):
+    """P_RELATORIO_PATRIMONIO_01 (11/12/2026): patrimônio mensal por natureza.
+    Contas (bancos e caixa das corretoras), faturas em aberto (saldo das contas de cartão) e
+    investimentos (posições registradas, sem cotação de mercado). Mês sem cobertura fica sem total."""
+    today = today if today is not None else today_in_sao_paulo()
+    ids = [row[0] for row in db.execute('SELECT id FROM accounts ORDER BY id')]
+    card_ids = {row[0] for row in db.execute('SELECT DISTINCT account_id FROM cards WHERE account_id IS NOT NULL')} \
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone() else set()
+    def side(selection):
+        if not selection:
+            return None
+        return WealthHistory.report(db, month, ','.join(map(str, selection)), today=today, start_month=start_month)['rows']
+    accounts, cards = side([i for i in ids if i not in card_ids]), side([i for i in ids if i in card_ids])
+    base = accounts or cards or WealthHistory.report(db, month, today=today, start_month=start_month)['rows']
+    points = None
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_assets'").fetchone():
+        from investment_valuation import valuation_points
+        points = valuation_points(db, [row['day'] for row in base], include_sides=True)
+    rows = []
+    for index, row in enumerate(base):
+        bank = accounts[index]['cents'] if accounts else 0
+        # Cartão ainda sem movimento no mês não tem fatura em aberto.
+        card = (cards[index]['cents'] if cards[index]['cents'] is not None or cards[index]['accounts_count'] else 0) if cards else 0
+        if points:
+            point = points[index]
+            invest = None if point.get('missing') else point['positive_cents'] + point['negative_cents']
+        else:
+            invest = 0
+        values = (bank, card, invest)
+        rows.append(dict(month=row['month'], partial=row['partial'], accounts_cents=bank, cards_cents=card,
+                         investments_cents=invest, net_cents=None if None in values else sum(values)))
+    return dict(rows=rows, basis='Contas: bancos e caixa das corretoras. Faturas em aberto: saldo das contas de cartão. '
+                'Investimentos: posições registradas pelo custo e preços cadastrados, sem cotação de mercado do dia.')

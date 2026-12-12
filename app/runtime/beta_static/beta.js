@@ -8481,7 +8481,17 @@ function renderWealthComparison(comparison) {
     }
   }
 }
-function drawWealthHistory(rows){
+// P_RELATORIO_PATRIMONIO_01 (11/12/2026): patrimônio mês a mês por natureza (consolidado).
+function renderWealthComposition(composition){
+  const box=byId('wealth-composition');if(!box)return;
+  const body=byId('wealth-composition-rows');body.replaceChildren();
+  box.hidden=!composition?.rows?.length;if(box.hidden)return;
+  byId('wealth-composition-basis').textContent=composition.basis;
+  for(const row of composition.rows){
+    const tr=body.insertRow();tr.insertCell().textContent=row.month.split('-').reverse().join('/')+(row.partial?' · parcial':'');
+    for(const key of ['accounts_cents','investments_cents','cards_cents','net_cents']){const cell=tr.insertCell();if(row[key]===null)cell.textContent='Sem cobertura';else signed(row[key],cell);}
+  }
+}function drawWealthHistory(rows){
   const host=byId('wealth-history-chart');host.wealthRows=rows;host.replaceChildren();
   const known=rows.filter(r=>r.cents!==null);if(!known.length)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');const width=Math.max(250,Math.round(host.getBoundingClientRect().width));svg.setAttribute('viewBox','0 0 '+width+' 190');svg.setAttribute('role','img');svg.setAttribute('aria-label','Evolução dos saldos realizados; os valores e períodos sem cobertura estão na tabela abaixo.');
@@ -8582,6 +8592,7 @@ async function loadWealthHistory(){
     for(const row of result.rows){const tr=document.createElement('tr');const td=document.createElement('td');td.textContent=row.month.split('-').reverse().join('/');tr.append(td);const amount=document.createElement('td');if(row.cents===null)amount.textContent='Sem cobertura';else signed(row.cents,amount);tr.append(amount);const coverage=document.createElement('td');coverage.textContent=row.cents===null?'Saldo inicial desconhecido ou controle ainda não iniciado':row.partial?'Até '+row.day.split('-').reverse().join('/'):'Fechamento do mês';tr.append(coverage);byId('wealth-history-rows').append(tr);}
     byId('wealth-history-message').textContent=result.warning||(!result.accounts.length?'Nenhuma conta cadastrada.':account?'Evolução da conta selecionada.':'Evolução consolidada das contas registradas.');byId('wealth-history-basis').textContent=result.basis;drawWealthHistory(result.rows);drawMonthlyFlows(result.rows);
     renderWealthComparison(result.comparison);
+    renderWealthComposition(result.composition);
   }catch(error){if(owner===workspace&&generation===wealthHistoryGeneration&&byId('wealth-history-dialog').open){byId('wealth-history-message').textContent=error.message;if(error.status===401)resetSession();}}
   finally{if(wealthHistoryRequest===controller)wealthHistoryRequest=null;}
 }
