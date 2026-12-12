@@ -6190,3 +6190,31 @@ Escolhidas pelo agente a partir do uso de investimentos (venda, provento, evento
 - Entregues P_LOTE16_01 a 15 (todas em interface: beta.js e paginas.js): prévia da Conversão com o nome do ativo de origem e aviso quando passa da posição disponível; liquidação acompanha a data da operação até ser editada; conta do crédito sugere a conta da posição; última conta da posição lembrada por ativo; último tipo de provento lembrado por ativo; última conta do evento lembrada; mensagem de sem posição; aviso de posição zerada ao usar Tudo; estimativa do bruto pela última cotação; dica Ctrl+Enter no pop-up; foco volta ao botão que abriu; Usar sugestão no apelido; Marcar/Desmarcar todos nas sugestões; confirmação antes de trocar 📎.
 - Conferido na 50990 (fictícia): sem posição, Tudo e aviso, conta do crédito, liquidação, dica do atalho, foco de volta (clique e Esc reais), prévia da Conversão com aviso. Não visto na tela: estimativa pela cotação (a base fictícia não tem cotação dos ativos usados), Usar sugestão e Marcar todos (sem nomes longos).
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 c714f197b708f93639e6daa382aaf870eb97437ecab8def23d0bc4c135c689ce; backup backups/homologacao-local-antes-10089-r12-20261212-161527274; retorno para r11.
+
+### Lote de 20 melhorias — pedido do titular em 12/12/2026 (1.0089 r13)
+Escolhidas pelo agente (investimentos, pop-up, apelidos), registradas antes de implementar:
+- P_LOTE17_01 (P4): Venda/resgate: operação sugerida pelo tipo do ativo (Resgate para fundos e títulos, Venda para ações e FII).
+- P_LOTE17_02 (P4): Venda/resgate: lembrar a última operação usada para o ativo.
+- P_LOTE17_03 (P6): Venda/resgate: dicas explicativas em IRRF, IOF e Outras despesas.
+- P_LOTE17_04 (P4): Pop-up: Ctrl+S também confere e salva.
+- P_LOTE17_05 (P6): Pop-up: abrir sempre no topo do formulário.
+- P_LOTE17_06 (P4): Pop-up: foco no primeiro campo vazio ao abrir.
+- P_LOTE17_07 (P5): Evento corporativo: observação sugerida conforme o tipo e a proporção.
+- P_LOTE17_08 (P4): Conversão: botão Tudo na quantidade convertida.
+- P_LOTE17_09 (P4): Conversão: validar o formato do novo código ao digitar.
+- P_LOTE17_10 (P4): Apelido: contador de caracteres (até 40).
+- P_LOTE17_11 (P4): Sugestões de apelido: avisar apelido repetido antes de salvar.
+- P_LOTE17_12 (P3): Venda/resgate: trocar conta, ativo ou data limpa a quantidade preenchida pelo Tudo.
+- P_LOTE17_13 (P2): Venda/resgate: aviso em vermelho quando os custos passam do valor bruto.
+- P_LOTE17_14 (P3): Venda/resgate: aviso antes de salvar quando o líquido digitado difere de bruto menos custos.
+- P_LOTE17_15 (P3): Provento: aviso quando a data do pagamento é anterior à data do evento.
+- P_LOTE17_16 (P4): Venda/resgate: aviso imediato para data da operação no futuro.
+- P_LOTE17_17 (P6): Celular: botão salvar fixo no rodapé do pop-up.
+- P_LOTE17_18 (P4): Sugestões de apelido: contador de marcados.
+- P_LOTE17_19 (P4): Comprovante da venda/provento: validar tipo e tamanho ao escolher o arquivo.
+- P_LOTE17_20 (P4): Conversão: código digitado igual a um ativo existente seleciona esse ativo.
+
+### 1.0089 r13 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 20 melhorias
+- Entregues P_LOTE17_01 a 20 (interface: beta.js, paginas.js/css, beta.css): operação sugerida pelo tipo do ativo e lembrada; dicas de IRRF/IOF/despesas; Ctrl+S salva; pop-up abre no topo com foco no primeiro campo vazio; observação do evento sugerida; Tudo e validação/reconhecimento do código na Conversão; contador do apelido; aviso de apelido repetido e contador de marcados; quantidade do Tudo limpa ao mudar conta/ativo/data; avisos (não bloqueiam) de custos acima do bruto, líquido divergente, data futura, pagamento antes do evento; salvar fixo no rodapé no celular; arquivo do comprovante conferido ao escolher.
+- Conferido na 50990 (fictícia) em 1280 e 412 px. Não visto na tela: aviso de líquido divergente com digitação real (o recálculo automático sobrescreve o valor em teste por script), contador e repetidos das sugestões (sem nomes longos).
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 dc236c20d32029f95ac9e3273d112412a5fa90bd8b593c0ba3c31d1d7860e384; backup backups/homologacao-local-antes-10089-r13-20261212-170510659; retorno para r12.

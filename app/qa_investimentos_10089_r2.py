@@ -272,10 +272,12 @@ for marker in ("window.terakronInvestmentChange=", "ledgerLock && ledgerLock.ope
     assert marker in source, marker
 for marker in ("investment-quantity-all", "investment-disposal-available", "terakron.payout-type.", "terakron.exit-account.",
                "terakron.event-account.", "Substituir o comprovante já anexado", "Usar sugestão", "Desmarcar todos",
-               "Sem posição deste ativo nesta conta na data.", "originSelect=form.querySelector('select[name=asset]')"):
+               "Sem posição deste ativo nesta conta na data.", "originSelect=form.querySelector('select[name=asset]')",
+               "terakron.exit-operation.", "investment-costs-warning", "O pagamento está antes da data do evento", "Já cadastrado: selecionei",
+               "Converter toda a posição disponível", "investment-nickname-counter", "Apelido repetido", "O comprovante deve ter até 2 MB."):
     assert marker in source, marker  # 1.0089 r11/r12
 popup = (candidate / 'outputs' / 'layouts-notas' / 'paginas.js').read_text('utf-8')
-for marker in ("invest-popup-shortcut", "investPopupOpener", "Fechar e descartar o que foi digitado"):
+for marker in ("invest-popup-shortcut", "investPopupOpener", "Fechar e descartar o que foi digitado", "Ctrl+Enter ou Ctrl+S salva", "investmentManagementPage.scrollTop=0"):
     assert marker in popup, marker
 page = (candidate / 'outputs' / 'layouts-notas' / 'ativo.js').read_text('utf-8')
 for marker in ("'Data','Operação','Conta'", "const drop=action('Excluir'", "investment-history-costs"):

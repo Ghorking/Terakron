@@ -1192,3 +1192,6 @@ body.invest-popup-open{overflow:hidden}
 .invest-popup-shortcut{display:none}
 #invest-dialog.invest-popup .invest-popup-shortcut{display:inline-block;margin-right:10px;align-self:center;color:#6b7b88;font-size:.75rem}
 @media (max-width:600px){#invest-dialog.invest-popup .invest-popup-shortcut{display:none}}
+
+/* 1.0089 r13 (P_LOTE17_17): no celular, o botão principal fica fixo no rodapé do pop-up. */
+@media (max-width:600px){#invest-dialog.invest-popup form .primary{position:sticky;bottom:0;z-index:3;width:100%;box-shadow:0 -8px 12px #fff}}

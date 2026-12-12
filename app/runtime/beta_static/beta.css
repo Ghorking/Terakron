@@ -2276,3 +2276,7 @@ tr.position-account-row{background:#fafbfc}
 #invest-dialog .investment-exit-layout .investment-quantity-all{position:absolute;right:0;top:-2px;margin:0}
 #invest-dialog .investment-exit-layout>label:is([data-field=gross],[data-field=quantity]){justify-content:flex-start}
 #invest-dialog .investment-exit-layout>label:is([data-field=gross],[data-field=quantity]){align-self:start}
+
+/* 1.0089 r13 */
+.investment-nickname-batch input.negative{border-color:#c0392b;color:#c0392b}
+.investment-costs-warning.negative,.investment-unit-note.negative{color:#c0392b}

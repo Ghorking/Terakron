@@ -9694,6 +9694,10 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      const memoryKey=()=>'terakron.payout-cash.'+workspace+'.'+asset.value;
      cash.addEventListener('change',event=>{if(event.isTrusted&&asset.value&&cash.value){try{localStorage.setItem(memoryKey(),cash.value);}catch{}}});
      // 1.0089 r12 (P_LOTE16_05): também lembra o último tipo de provento do ativo.
+     // 1.0089 r13 (P_LOTE17_15): pagamento antes da data do evento avisa (não bloqueia).
+     const datesNote=make('small','');datesNote.className='investment-unit-note';datesNote.setAttribute('aria-live','polite');settlement.closest('label').append(datesNote);
+     for(const node of [day,settlement])node.addEventListener('change',()=>{const bad=day.value&&settlement.value&&settlement.value<day.value;
+       datesNote.textContent=bad?'O pagamento está antes da data do evento; confira as datas.':'';datesNote.classList.toggle('negative',Boolean(bad));});
      const typeKey=()=>'terakron.payout-type.'+workspace+'.'+asset.value;
      operation.addEventListener('change',event=>{if(event.isTrusted&&asset.value&&operation.value){try{localStorage.setItem(typeKey(),operation.value);}catch{}}});
      asset.addEventListener('change',()=>{let saved='';try{saved=localStorage.getItem(typeKey())||'';}catch{}
@@ -9712,7 +9716,13 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    field('receipt',payout?'Comprovante (opcional)':'Referência do comprovante (opcional)').maxLength=80;
    // 1.0089 r9: clipe para anexar o comprovante (PDF ou JPG) ao lançamento do Extrato.
    const receiptFile=make('input');receiptFile.type='file';receiptFile.accept='application/pdf,image/jpeg,.pdf,.jpg,.jpeg';
-   {const label=make('label','📎 Anexar comprovante (PDF ou JPG, opcional)');label.dataset.field='receipt_file';label.className='investment-operation-attachment';label.append(receiptFile);fields.append(label);}
+   {const label=make('label','📎 Anexar comprovante (PDF ou JPG, opcional)');label.dataset.field='receipt_file';label.className='investment-operation-attachment';label.append(receiptFile);fields.append(label);
+    // 1.0089 r13 (P_LOTE17_19): tipo e tamanho conferidos ao escolher o arquivo.
+    const fileNote=make('small','');fileNote.className='investment-unit-note';fileNote.setAttribute('aria-live','polite');label.append(fileNote);
+    receiptFile.addEventListener('change',()=>{const file=receiptFile.files[0];fileNote.textContent='';fileNote.classList.remove('negative');if(!file)return;
+      const okType=/\.(pdf|jpe?g)$/i.test(file.name)||['application/pdf','image/jpeg'].includes(file.type);
+      const problem=!okType?'Use um arquivo PDF ou JPG.':file.size>2*1024*1024?'O comprovante deve ter até 2 MB.':'';
+      if(problem){receiptFile.value='';fileNote.textContent=problem;fileNote.classList.add('negative');}else fileNote.textContent='Será anexado: '+file.name;});}
    proceeds.inputMode='decimal';
    const quoteNote=make('small','');quoteNote.className='investment-quote-note';quoteNote.setAttribute('aria-live','polite');
    if(quantity)quantity.closest('label').append(quoteNote);
@@ -9816,6 +9826,46 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        quoteHint.textContent=q&&n>0&&price>0?'Pela cotação de '+noteDay(q.day)+' ('+price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'): cerca de '+(n*price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'.':'';
      };
      for(const node of [quantity,asset,day])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(showQuoteHint,0));
+     // 1.0089 r13 (P_LOTE17_01/02): operação sugerida pelo tipo do ativo ou a última usada para ele.
+     const operationKey=()=>'terakron.exit-operation.'+workspace+'.'+asset.value;
+     operation.addEventListener('change',event=>{if(event.isTrusted&&asset.value&&operation.value){try{localStorage.setItem(operationKey(),operation.value);}catch{}}});
+     asset.addEventListener('change',()=>{
+       if(operation.value||!asset.value)return;
+       let saved='';try{saved=localStorage.getItem(operationKey())||'';}catch{}
+       const chosen=data.assets.find(a=>String(a.id)===asset.value);
+       const text=chosen?[chosen.kind,chosen.asset_class,chosen.category].filter(Boolean).join(' '):'';
+       const guess=saved||(/fundo|cdb|rdb|lci|lca|lc\b|lig|cri|cra|deb[êe]nture|tesouro|t[íi]tulo|fmp|renda fixa/i.test(text)?'redeem':text?'sale':'');
+       if(guess&&[...operation.options].some(o=>o.value===guess)){operation.value=guess;operation.dispatchEvent(new Event('change',{bubbles:true}));}
+     });
+     // P_LOTE17_03: dicas dos custos.
+     if(costs){costs.irrf.title='Imposto de renda retido na fonte informado na nota ou no extrato.';
+       costs.iof.title='IOF cobrado no resgate (aplicações com menos de 30 dias).';
+       costs.other_costs.title='Corretagem, emolumentos, taxas de custódia ou outras despesas descontadas.';}
+     // P_LOTE17_12: quantidade vinda do Tudo é limpa quando conta, ativo ou data mudam.
+     const allButton=qLabel.querySelector('.investment-quantity-all');
+     allButton.addEventListener('click',()=>{quantity.dataset.fromAll='1';});
+     quantity.addEventListener('input',event=>{if(event.isTrusted)delete quantity.dataset.fromAll;});
+     for(const node of [account,asset,day])node.addEventListener('change',()=>{
+       if(quantity.dataset.fromAll){delete quantity.dataset.fromAll;quantity.value='';closingNote.textContent='Conta, ativo ou data mudaram: confira a quantidade (use Tudo de novo, se quiser).';}
+     });
+     // P_LOTE17_13/14: custos acima do bruto e líquido diferente de bruto menos custos.
+     const costsNote=make('small','');costsNote.className='investment-unit-note investment-costs-warning';costsNote.setAttribute('aria-live','polite');
+     proceeds.closest('label').append(costsNote);
+     const checkCosts=()=>{
+       costsNote.textContent='';costsNote.classList.remove('negative');
+       if(!costs)return;
+       const gross=parseNum(costs.gross.value);if(!(gross>0))return;
+       const spent=['irrf','iof','other_costs'].map(k=>parseNum(costs[k].value)).filter(n=>n>0).reduce((a,b)=>a+b,0);
+       const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+       if(spent>gross){costsNote.textContent='Os custos ('+money(spent)+') passam do valor bruto ('+money(gross)+').';costsNote.classList.add('negative');return;}
+       const net=parseNum(proceeds.value),expected=Math.round((gross-spent)*100)/100;
+       if(net>0&&Math.abs(net-expected)>=0.005){costsNote.textContent='O líquido difere de bruto menos custos ('+money(expected)+'). Confira antes de salvar.';costsNote.classList.add('negative');}
+     };
+     for(const node of [proceeds,...(costs?Object.values(costs):[])])for(const type of ['input','change'])node.addEventListener(type,()=>setTimeout(checkCosts,0));
+     // P_LOTE17_16: data da operação no futuro avisa na hora.
+     const futureNote=make('small','');futureNote.className='investment-unit-note';futureNote.setAttribute('aria-live','polite');day.closest('label').append(futureNote);
+     const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+     day.addEventListener('change',()=>{futureNote.textContent=day.value&&day.value>todayIso()?'A data da operação deve ser até hoje.':'';futureNote.classList.toggle('negative',Boolean(futureNote.textContent));});
    }
    const hint=make('small','Informe o principal que está saindo da posição. Inclua rendimentos no valor líquido recebido.');
    if(quantity)quantity.closest('label').append(hint);hint.hidden=true;
@@ -10267,6 +10317,10 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const offer=()=>{if(typed)return;const s=suggestAssetNickname(form.elements.name.value);input.value=s;hint.textContent=s?'Sugestão a partir do nome; pode editar ou apagar.':'';};
    // 1.0089 r12 (P_LOTE16_12): depois de editar, Usar sugestão devolve o apelido sugerido.
    const use=document.createElement('button');use.type='button';use.className='investment-review-link investment-nickname-use';use.textContent='Usar sugestão';use.hidden=true;label.append(use);
+   // 1.0089 r13 (P_LOTE17_10): contador de caracteres do apelido.
+   const counter=document.createElement('small');counter.className='investment-unit-note investment-nickname-counter';label.append(counter);
+   const count=()=>{counter.textContent=input.value.length?input.value.length+'/40':'';};
+   input.addEventListener('input',count);form.elements.name.addEventListener('input',()=>setTimeout(count,0));
    use.onclick=()=>{const s=suggestAssetNickname(form.elements.name.value);if(s){input.value=s;typed=false;use.hidden=true;input.focus();}};
    input.addEventListener('input',()=>{typed=true;hint.textContent='';const s=suggestAssetNickname(form.elements.name.value);use.hidden=!s||s===input.value;});
    form.elements.name.addEventListener('input',offer);
@@ -10378,6 +10432,35 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    for(const node of [quantity,ratioTo,targetNew,targetAsset,type,...form.querySelectorAll('select[name=asset],select[name=account],input[name=day]')])for(const kind of ['change'])node.addEventListener(kind,()=>setTimeout(previewConversion,0));
    for(const node of [quantity,ratioTo,targetNew])node.addEventListener('input',()=>setTimeout(previewConversion,250));
    // P_LOTE16_06: o evento lembra a última conta usada (neste navegador e espaço).
+   // 1.0089 r13 (P_LOTE17_07): observação sugerida pelo tipo e pela proporção, enquanto não for editada.
+   {const note=form.querySelector('[name=description]');let auto=true;
+    note?.addEventListener('input',event=>{if(event.isTrusted)auto=!note.value.trim();});
+    const suggest=()=>{
+      if(!note||!auto||type.value==='note')return;
+      const name=type.selectedOptions[0]?.text||'',from=ratioFrom.value.trim(),to=ratioTo.value.trim();
+      note.value=type.value==='conversion'?(quantity.value.trim()&&to?name+' de '+quantity.value.trim()+' em '+to:name):from&&to&&!ratioFrom.disabled?name+' '+from+':'+to:name;
+    };
+    for(const node of [type,ratioFrom,ratioTo,quantity])node.addEventListener('change',()=>setTimeout(suggest,0));
+    type.addEventListener('change',()=>{if(type.value==='note'&&auto&&note)note.value='';});}
+   // P_LOTE17_08: Tudo na quantidade convertida (posição disponível na conta e na data).
+   {const all=document.createElement('button');all.type='button';all.className='investment-quantity-all';all.textContent='Tudo';
+    all.title='Preencher com toda a posição disponível na data';all.setAttribute('aria-label','Converter toda a posição disponível');
+    quantity.closest('label').append(all);
+    const syncAll=()=>{all.hidden=type.value!=='conversion';};type.addEventListener('change',syncAll);syncAll();
+    all.onclick=async()=>{
+      const acc=form.querySelector('select[name=account]'),origin=form.querySelector('select[name=asset]'),when=form.querySelector('input[name=day]');
+      if(!acc?.value||!origin?.value||!when?.value){conversionPreview.textContent='Escolha a conta, o ativo de origem e a data para usar Tudo.';return;}
+      try{const r=await api('/api/workspaces/'+workspace+'/investment-disposal-available',{account:acc.value,asset:origin.value,day:when.value});
+        quantity.value=String(r.available||'0').replace('.',',');quantity.dispatchEvent(new Event('change',{bubbles:true}));}catch(error){conversionPreview.textContent=error.message;}
+    };}
+   // P_LOTE17_09/20: novo código validado ao digitar; código de ativo já cadastrado seleciona esse ativo.
+   {const codeNote=document.createElement('small');codeNote.className='investment-unit-note';codeNote.setAttribute('aria-live','polite');targetNew.closest('label').append(codeNote);
+    targetNew.addEventListener('input',()=>{
+      const code=targetNew.value.trim().toUpperCase();codeNote.textContent='';codeNote.classList.remove('negative');if(!code)return;
+      const existing=data.assets.find(a=>a.active&&[a.name,a.ticker].filter(Boolean).some(v=>String(v).trim().toUpperCase()===code||String(v).trim().toUpperCase().split(/\s+/)[0]===code));
+      if(existing&&code.length>=4){targetAsset.value=String(existing.id);targetNew.value='';targetAsset.dispatchEvent(new Event('change',{bubbles:true}));codeNote.textContent='Já cadastrado: selecionei '+existing.name+'.';return;}
+      if(!/^[A-Z0-9]{4,12}$/.test(code)){codeNote.textContent='Use de 4 a 12 letras ou números, sem espaços.';codeNote.classList.add('negative');}
+    });}
    {const accountSelect=form.querySelector('select[name=account]'),key='terakron.event-account.'+workspace;
     if(accountSelect){accountSelect.addEventListener('change',event=>{if(event.isTrusted&&accountSelect.value){try{localStorage.setItem(key,accountSelect.value);}catch{}}});
      let saved='';try{saved=localStorage.getItem(key)||'';}catch{}
@@ -10482,6 +10565,18 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        text.type='text';text.maxLength=40;text.value=r.nickname_suggestion;text.setAttribute('aria-label','Apelido de '+r.name);
        const full=document.createElement('small');full.textContent=r.name;p.append(check,' ',text,' ',full);section.append(p);lines.push([r,check,text]);
      }
+     // 1.0089 r13 (P_LOTE17_11/18): contador de marcados e aviso de apelido repetido.
+     const status=document.createElement('p');status.className='investment-event-hint';status.setAttribute('aria-live','polite');section.append(status);
+     const taken=new Map(records.assets.filter(r=>r.nickname).map(r=>[r.nickname.trim().toLowerCase(),r.name]));
+     const review=()=>{
+       const chosen=lines.filter(([,check,text])=>check.checked&&text.value.trim());
+       const seen=new Map(),repeated=new Set();
+       for(const [r,,text] of chosen){const key=text.value.trim().toLowerCase();if(seen.has(key)||taken.has(key))repeated.add(text.value.trim());seen.set(key,r.name);}
+       for(const [,,text] of lines)text.classList.toggle('negative',repeated.has(text.value.trim()));
+       status.textContent=chosen.length+' de '+lines.length+' marcado'+(lines.length===1?'':'s')+(repeated.size?' · Apelido repetido: '+[...repeated].join(', ')+' (pode salvar, mas fica difícil distinguir).':'');
+     };
+     for(const [,check,text] of lines){check.addEventListener('change',review);text.addEventListener('input',review);}
+     toggle.addEventListener('click',()=>setTimeout(review,0));review();
      const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='Salvar apelidos marcados';
      save.onclick=async()=>{
        const owner=workspace,request=managementRequest;save.disabled=true;let done=0;

@@ -90,9 +90,12 @@ investmentManagementPage.showModal=()=>{
     // P_LOTE16_10: dica discreta do atalho de salvar.
     setTimeout(()=>{for(const button of investmentManagementPage.querySelectorAll('form .primary')){
       if(button.parentElement.querySelector(':scope > .invest-popup-shortcut'))continue;
-      const tip=document.createElement('small');tip.className='invest-popup-shortcut';tip.textContent='Ctrl+Enter salva';button.before(tip);}},0);
+      const tip=document.createElement('small');tip.className='invest-popup-shortcut';tip.textContent='Ctrl+Enter ou Ctrl+S salva';button.before(tip);}},0);
     investmentManagementPage.setAttribute('role','dialog');investmentManagementPage.setAttribute('aria-modal','true');
-    requestAnimationFrame(()=>investmentManagementPage.querySelector('select:not([disabled]),input:not([disabled]):not([type=hidden])')?.focus());
+    // 1.0089 r13 (P_LOTE17_05/06): abre no topo e foca o primeiro campo vazio.
+    investmentManagementPage.scrollTop=0;
+    setTimeout(()=>{const fields=[...investmentManagementPage.querySelectorAll('form select:not([disabled]),form input:not([disabled]):not([type=hidden]):not([type=file]):not([type=search])')].filter(e=>e.getClientRects().length);
+      (fields.find(e=>!e.value)||fields[0])?.focus();investmentManagementPage.scrollTop=0;},60);
     return;
   }
   openNotePage('invest-dialog');
@@ -121,6 +124,8 @@ document.addEventListener('keydown',event=>{
   if(!investPopup)return;
   if(event.key==='Escape'){event.preventDefault();closeInvestPopupByUser();}
   // P_LOTE15_15: Ctrl+Enter confere e salva o lançamento aberto no pop-up.
+  // P_LOTE17_04: Ctrl+S também confere e salva (sem abrir o salvar do navegador).
+  if((event.key==='s'||event.key==='S')&&(event.ctrlKey||event.metaKey)){event.preventDefault();investmentManagementPage.querySelector('form .primary:not([disabled])')?.click();return;}
   if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();investmentManagementPage.querySelector('form .primary:not([disabled])')?.click();}
 });
 investmentManagementPage.addEventListener('submit',()=>{investPopupDirty=false;},true);

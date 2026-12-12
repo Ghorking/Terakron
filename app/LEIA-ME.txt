@@ -1,4 +1,5 @@
-Candidato 1.0089 r12 — homologação local 50941.
+Candidato 1.0089 r13 — homologação local 50941.
+r13: lote de 20 melhorias em venda, provento, eventos, pop-up e apelidos.
 r12: segundo lote de 15 melhorias em venda, provento, eventos e apelidos.
 r11: lote de 15 melhorias em investimentos, Extrato e apelidos.
 r10: lançamentos de investimento em pop-up sobre a página.
