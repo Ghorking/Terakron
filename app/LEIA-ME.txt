@@ -1,4 +1,5 @@
-Candidato 1.0089 r3 — homologação local 50941.
+Candidato 1.0089 r4 — homologação local 50941.
+r4: Evento corporativo no menu Novo lançamento da página do ativo.
 r3: evento Conversão por conta e cobertura dos eventos (inclui aluguel BTC).
 r2: resgate com IR/IOF/despesas e cotas pela CVM; edição de provento sem bloqueio; corrigir/excluir pelo Extrato; conta no histórico do ativo.
 Seleção ao lado de ⋮, menu compacto, Clonar lançamento, sobreposição e fechamento ao tocar fora.

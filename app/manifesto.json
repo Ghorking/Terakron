@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r3",
+  "revision": "r4",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "106f9704a76aaa9770a338e2366e97a8555474a711ae299cf5c50fdcf9676651",
+    "LEIA-ME.txt": "23ff7d34a1b60e6fea80e2405fd9e295f41f0e11bfc5f638fa802418c67aac8b",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -17,7 +17,7 @@
     "gerar_catalogo_exercicios_b3.py": "1bf2ffb7d4865ec7a49711d58ea5ccdeadcc6d3e2a8b62e6ae5537473e5b2d20",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "1b55cf438a8d86e72dbd52e244d9a1aafbf03b8f701a7841368a4bda785e4992",
+    "homologacao_paginas_notas.py": "6783ea59ecd10ecb7e5be1029ca65a8e5230f78b2cb6ab486a8fde5ada6fba6f",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
     "linux-deps/aarch64/PIL/AvifImagePlugin.py": "7d5c9addebc40cdbb6d9d7643e303c388bb9fd302838a750319565f6090dddb9",
     "linux-deps/aarch64/PIL/BdfFontFile.py": "77ca2d9ac0cfd7fe08f70cb82298f743ccc546f478cd28feecbbe55056dc4556",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "fb5ed168f893b1e87a118b825bb9dba64866461d9b791979463c51eea1764113",
+    "outputs/layouts-notas/ativo.js": "ed42ba31aa83f74cd85547ceb36e27a4f92bcc69ba67f2b7ee96925142a6c29c",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -1052,15 +1052,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r2",
-    "sha256": "f99b579a55b505d3cd4c553bf28c3fcd4c35713293a43952fdb8a85bf57b9c62"
+    "revision": "r3",
+    "sha256": "cc22d45781777db27841a86ba0d4c82f7b102c693f4ef2025d5927424da28272"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r3 (após ativação)",
+    "homologacao_local_50941": "r4 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1185,7 +1185,8 @@
     "Menu compacto com Clonar lançamento, sem deslocar a linha e com fechamento ao tocar fora ou Escape.",
     "Alternância entre menus por teclado ou toque fecha o anterior antes da abertura nativa, evitando disputa entre eventos toggle enfileirados.",
     "1.0089 r2: resgate/venda com bruto, IRRF, IOF e despesas (líquido calculado) e quantidade pela cota CVM; edição de provento com aviso de duplicidade sem bloqueio e aviso de provento repetido; Extrato e Proventos B3 corrigem/excluem pela operação de origem; conta no Histórico do ativo.",
-    "1.0089 r3: evento Conversão por conta (quantidade convertida -> recebida, custo proporcional); cobertura de todos os eventos de renda variável testada."
+    "1.0089 r3: evento Conversão por conta (quantidade convertida -> recebida, custo proporcional); cobertura de todos os eventos de renda variável testada.",
+    "1.0089 r4: página do ativo oferece Evento corporativo (desdobramento, grupamento, conversão etc.) com ativo e conta preenchidos."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

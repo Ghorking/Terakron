@@ -331,7 +331,7 @@ def apply_pages(home, assets):
            register:(mode,item)=>{
              const accountId=account.value||(item.positions.length===1?String(item.positions[0].account):'');
              const custody=mode==='custody';
-             return manage(custody?'event-add':mode,{
+             return manage(custody||mode==='event'?'event-add':mode,{
                asset:String(item.id),
                ...(accountId?{account:accountId}:{}),
                ...(custody?{event_type:'transfer'}:{}),
@@ -485,7 +485,7 @@ def apply_pages(home, assets):
     mime, css = assets['/beta.css']
     assets['/beta.css'] = mime, css + b'\n' + (PARTS/'paginas.css').read_bytes() + b'\n' + (PARTS/'resultado-lote.css').read_bytes() + b'\n' + (PARTS/'editar-nota.css').read_bytes()
     for name in ('beta.js','beta.css'):
-        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=143"')
+        html = replace_once(html, '/'+name+'"', '/'+name+'?notas=144"')
     if '/tutorial' in assets:
         tutorial_mime, tutorial = assets['/tutorial']
         opening = b'<article id="entrada-carteira">'

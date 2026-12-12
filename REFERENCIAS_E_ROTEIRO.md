@@ -6109,3 +6109,7 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_EVENTOS_COBERTURA_01: todos os eventos verificados com dados fictícios (desdobramento, grupamento, bonificação, subscrição, incorporação, transferência, conversão, aluguel BTC crédito/débito); nenhuma falha encontrada. Teste qa_investimentos_10089_r2.py ampliado.
 - P_INV_CONVERSAO_01: evento Conversão por conta (Quantidade convertida -> Quantidade recebida, custo proporcional; outras contas intactas). Pendente: cadastrar o novo código dentro do evento.
 - Ajuda: tópico conversao-ativo. Suíte: aprovado=136, nenhuma falha. ZIP SHA256 cc22d45781777db27841a86ba0d4c82f7b102c693f4ef2025d5927424da28272; backup backups/homologacao-local-antes-10089-r3-20261212-123319721; retorno para r2.
+
+### 1.0089 r4 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_EVENTOS_MENU_ATIVO_01: página do ativo, menu Novo lançamento ganhou Evento corporativo (abre o cadastro de eventos com ativo e conta preenchidos; oculto em título privado). Conferência na tela não concluída na 50990 (a página do ativo não abriu pelo script); aceite do titular pendente.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 133a14bb0d9f9fc59991d6ef0ebb9bd65e0b3da00b11df5d9b321e63b4bc96ce; backup backups/homologacao-local-antes-10089-r4-20261212-124441673; retorno para r3.
