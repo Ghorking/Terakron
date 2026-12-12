@@ -6328,3 +6328,9 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - Conferido na 50990 (apelido de ativo fictício alterado para GAMA QA). Limitação: depois de salvar o apelido a página volta à visão geral; ao reabrir o ativo o apelido novo aparece.
 - Suíte: aprovado=137, nenhuma falha. ZIP SHA256 d5a909dfbb8fd2964a48b39ccd22c8dbed01093f3c9e04f0018d998a71b30d0a; backup backups/homologacao-local-antes-10089-r17-20261212-181438093; retorno para r16.
 - Pendentes do lote: 09, 12–14, 19–21, 23, 28, 29, 31–36, 49 (49 parcial: o histórico já reúne operações e eventos; faltam proventos).
+
+### 1.0089 r18 — 12/12/2026 (homologação local 50941, ATIVA) — lote de 50, parte 4
+- Entregues P_LOTE19_12, 13 (Repetir o último lançamento: guarda ativo, contas, operação e valores do último lançamento salvo de cada tipo, sem datas, referência e arquivo; só grava o modelo quando o formulário é limpo após salvar), 34 (total de proventos recebidos no ano ao lado do Relatório anual).
+- Conferido na 50990 com provento fictício de R$ 12,34 (FII QA11): modelo guardado e repetido; total do ano R$ 26,34.
+- Suíte: aprovado=137, nenhuma falha. ZIP SHA256 b65fda69d3c538169acbfeb5335a6aa725fea7b144af4e8ab05734ad0a6f0f41; backup backups/homologacao-local-antes-10089-r18-20261212-182535725; retorno para r17.
+- Lote de 50: 29 entregues (r15–r18) + 6 já existentes = 35. Pendentes: 09, 14, 19–21, 23, 28, 29, 31–33, 35, 36, 49 (15). Pausa pelo limite semanal (regra de 70%).

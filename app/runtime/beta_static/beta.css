@@ -2306,3 +2306,4 @@ tr.position-account-row{background:#fafbfc}
 .investment-table-filter{display:block;width:min(320px,100%);margin:4px 0;padding:4px 8px;border:none;border-bottom:1px solid #ccc;background:none;font-size:.85rem}
 .investment-table-totals{margin:2px 0 8px;font-size:.8rem;color:#555;text-align:right}
 .investment-table-totals .negative{color:#c0392b}
+.investment-annual-total{margin-left:8px;font-size:.8rem;color:#555;white-space:nowrap}

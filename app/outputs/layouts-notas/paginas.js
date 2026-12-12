@@ -99,6 +99,15 @@ investmentManagementPage.showModal=()=>{
     setTimeout(()=>{
       try{const draft=JSON.parse(sessionStorage.getItem('terakron.invest-draft')||'null'),title=(byId('invest-title')?.textContent||'').split(' · ')[0];
         investmentManagementPage.querySelector('.invest-draft-restore')?.remove();
+        investmentManagementPage.querySelector('.invest-repeat-last')?.remove();
+        let last=null;try{last=JSON.parse(localStorage.getItem('terakron.invest-last.'+title)||'null');}catch(e){}
+        if(last&&!(draft&&draft.title===title)){const bar=document.createElement('p');bar.className='invest-draft-restore invest-repeat-last';
+          const use=document.createElement('button');use.type='button';use.className='investment-review-link';use.textContent='Repetir o último lançamento';
+          use.title='Preenche ativo, contas, operação e valores do último lançamento salvo; confira datas e valores antes de salvar.';
+          bar.append(use);(byId('invest-form')||investmentManagementPage.querySelector('form'))?.prepend(bar);
+          use.onclick=async()=>{const form=byId('invest-form');for(const pass of [0,1])for(const [name,value] of last){const node=form.querySelector('[name="'+CSS.escape(name)+'"]');
+              if(!node||(pass===0)!==(node.tagName==='SELECT'))continue;node.value=value;node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));if(pass===0)await new Promise(r=>setTimeout(r,250));}
+            bar.remove();investPopupDirty=true;};}
         if(draft&&draft.title===title){const bar=document.createElement('p');bar.className='invest-draft-restore';
           const use=document.createElement('button');use.type='button';use.textContent='Recuperar rascunho';use.className='investment-review-link';
           const drop=document.createElement('button');drop.type='button';drop.textContent='Descartar';drop.className='investment-review-link';
@@ -138,6 +147,16 @@ investmentManagementPage.close=()=>{
 };
 // 1.0089 r11 (P_LOTE15_04): fechar pelo ×, Esc ou fundo com dados digitados pede confirmação; o rascunho fica se a pessoa desistir.
 investmentManagementPage.addEventListener('input',event=>{if(investPopup&&event.isTrusted)investPopupDirty=true;});
+// 1.0089 r18 (P_LOTE19_12/13): guarda o último lançamento salvo (sem datas, referência e arquivo) para repetir.
+function investSnapshot(){return [...(byId('invest-form')?.querySelectorAll('[name]')||[])].filter(e=>e.name&&e.value&&!['file','hidden','button','checkbox'].includes(e.type)&&!/^(day|settlement_day|receipt|description)$/.test(e.name)).map(e=>[e.name,e.value]);}
+investmentManagementPage.addEventListener('click',event=>{
+  if(!investPopup||!event.target.closest?.('form .primary'))return;
+  const title=(byId('invest-title')?.textContent||'').split(' · ')[0],values=investSnapshot(),form=byId('invest-form');
+  if(!values.length)return;
+  // só guarda quando o formulário é limpo depois de salvar (sinal de gravação concluída).
+  const before=form?.querySelector('[name=proceeds]')?.value;
+  setTimeout(()=>{const now=form?.querySelector('[name=proceeds]')?.value;if(before&&!now)try{localStorage.setItem('terakron.invest-last.'+title,JSON.stringify(values));}catch(e){}},2500);
+},true);
 function closeInvestPopupByUser(){investmentManagementPage.close();}
 document.addEventListener('keydown',event=>{
   if(!investPopup)return;

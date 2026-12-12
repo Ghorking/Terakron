@@ -15625,7 +15625,12 @@ byId('legacy-invite-open').addEventListener('click',()=>{
   const place=()=>{const view=document.getElementById('investments-view');if(!view||view.querySelector('.investment-annual-open'))return;
     const anchor=[...view.querySelectorAll('button')].find(b=>/^Impostos/.test(b.textContent.trim()));if(!anchor)return;
     const b=document.createElement('button');b.type='button';b.className='investment-annual-open';b.textContent='Relatório anual';b.title='Vendas, resgates e proventos do ano, por ativo';b.onclick=open;
-    anchor.after(b);};
+    anchor.after(b);
+    // 1.0089 r18 (P_LOTE19_34): proventos recebidos no ano, ao lado do relatório.
+    const ws=(location.pathname.match(/[0-9a-f-]{36}/)||[])[0]||(typeof workspace!=='undefined'?workspace:'');const year=new Date().getFullYear();
+    const note=document.createElement('small');note.className='investment-annual-total';b.after(note);
+    api('/api/workspaces/'+ws+'/investment-review/relatorio-anual/'+year+'-01').then(r=>{const total=r.payouts.reduce((s,x)=>s+x.cents,0);
+      if(note.isConnected)note.textContent='Proventos em '+year+': '+(total/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}).catch(()=>{});};
   const start=()=>{const view=document.getElementById('investments-view');if(!view)return;place();new MutationObserver(()=>{clearTimeout(view._annualTimer);view._annualTimer=setTimeout(place,150);}).observe(view,{childList:true,subtree:true});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
