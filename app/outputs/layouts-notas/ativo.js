@@ -129,7 +129,7 @@ function investmentAssetPage(options) {
     }
     editPosition.hidden=!privateTitle||!editablePositions(item).length;
     title.textContent=item.terms.issuer?item.kind+' · '+item.terms.issuer:item.name;
-    termsLine.textContent=[rate(item.terms),item.terms.expiry?'Vence em '+noteDay(item.terms.expiry):'',...item.codes].filter(Boolean).join(' · ');
+    termsLine.textContent=[item.fullName&&item.fullName!==item.name?item.fullName:'',rate(item.terms),item.terms.expiry?'Vence em '+noteDay(item.terms.expiry):'',...item.codes].filter(Boolean).join(' · ');
     const covered=item.positions.filter(position=>position.cents!=null);
     coverage.textContent=!covered.length?'Sem cobertura':covered.length<item.positions.length?'Cobertura parcial':
       covered.some(position=>position.estimated_value)?'Inclui estimativa':'Com cotação';

@@ -391,6 +391,9 @@ function investmentPositionTable(kind, element) {
     const sum=field=>entry.positions.every(p=>p[field]!=null)?entry.positions.reduce((s,p)=>s+p[field],0):null;
     const identity=summary.insertCell();
     const link=entry.rows[0].querySelector('h4')?.cloneNode(true);
+    // 1.0089 r6: a cópia do nome perde o clique; repassa ao link original para abrir a página do ativo.
+    const original=entry.rows[0].querySelector('h4 a[href^="#ativo-"]'),copy=link?.querySelector('a[href^="#ativo-"]');
+    if(original&&copy)copy.onclick=event=>{event.preventDefault();original.click();};
     const toggle=element('button');toggle.type='button';toggle.className='position-accounts-toggle';
     const open=entry.rows[0].hidden===false&&entry.open;
     toggle.textContent=(entry.open?'▾ ':'▸ ')+entry.rows.length+' contas';

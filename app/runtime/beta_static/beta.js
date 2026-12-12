@@ -10565,7 +10565,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      }
    }
    function portfolioPending(positions,r,point,showMarket){
-     const names=new Map(r.assets.map(x=>[x.id,x.name])),accountNames=new Map(r.portfolios.map(x=>[x.id,x.name]));
+     const names=new Map(r.assets.map(x=>[x.id,x.nickname||x.name])),accountNames=new Map(r.portfolios.map(x=>[x.id,x.name]));
      const items=[];
      for(const pos of positions){
        const reasons=[];
@@ -11830,7 +11830,8 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
          if(pending)body.append(pending);
        }
        const accountNames=new Map(r.portfolios.map(x=>[x.id,x.name]));
-       const names=new Map(r.assets.map(x=>[x.id,x.name]));
+       // 1.0089 r6: a Carteira mostra o apelido do ativo quando houver; o nome completo segue na página do ativo.
+       const names=new Map(r.assets.map(x=>[x.id,x.nickname||x.name]));
        const kinds=new Map(records.assets.map(x=>[x.id,x.kind]));
        const groups=new Map();
        for(const pos of positions){
@@ -11947,7 +11948,7 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      accountFilter.value=account;
      assetFilter.replaceChildren(new Option('Todos os ativos',''),...result.assets.map(item=>new Option(item.name,item.id)));
      assetFilter.value=asset;
-     const names=new Map(result.assets.map(item=>[String(item.id),item.name]));
+     const names=new Map(result.assets.map(item=>[String(item.id),item.nickname||item.name]));
      const max=Math.max(1,...result.points.map(point=>point.cents??0));
      for(const point of result.points){
        const month=monthLabel.format(new Date(point.day+'T12:00:00Z'));

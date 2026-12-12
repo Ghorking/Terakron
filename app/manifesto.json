@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r5",
+  "revision": "r6",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "c4359e91e0fb6005c10d97071f31ab84c2756796d4d56a4cdec6617cd21790d1",
+    "LEIA-ME.txt": "4d72705b6512155f95c65865def115346f28b7556418e4ccf657af095a038af8",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -17,7 +17,7 @@
     "gerar_catalogo_exercicios_b3.py": "1bf2ffb7d4865ec7a49711d58ea5ccdeadcc6d3e2a8b62e6ae5537473e5b2d20",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "6783ea59ecd10ecb7e5be1029ca65a8e5230f78b2cb6ab486a8fde5ada6fba6f",
+    "homologacao_paginas_notas.py": "4e28206c2fca3f43338a90fca889008ab07d8a65742b10c3b873e3a7e6314c95",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
     "linux-deps/aarch64/PIL/AvifImagePlugin.py": "7d5c9addebc40cdbb6d9d7643e303c388bb9fd302838a750319565f6090dddb9",
     "linux-deps/aarch64/PIL/BdfFontFile.py": "77ca2d9ac0cfd7fe08f70cb82298f743ccc546f478cd28feecbbe55056dc4556",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "ed42ba31aa83f74cd85547ceb36e27a4f92bcc69ba67f2b7ee96925142a6c29c",
+    "outputs/layouts-notas/ativo.js": "c84bcaa284f06d41bbfe4d57f59a360cfb3c963b4c773dc9f91ece0cfc26e7ad",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -316,7 +316,7 @@
     "outputs/layouts-notas/editar-nota.css": "049b77e2698d3cdf9ab4cbd6d59c40b0d117a6ebb77de24cfc9bec5120f9f1eb",
     "outputs/layouts-notas/editar-nota.js": "3696db6c9e0ae0d5cec970159dc427efc8ce9e664106491b08814a020112a651",
     "outputs/layouts-notas/graficos.js": "972f48043ffb4615cc3f6cf1fcf50cf617b2bebfa94bf021f5f8772c259c08a6",
-    "outputs/layouts-notas/investimentos.js": "17866cb349a27755eda6dbf44736b1beaa1aeb541d50dcce1b3983faac712beb",
+    "outputs/layouts-notas/investimentos.js": "55e3a856375f3c9f4e4f291cf30831412c0b98d41aaba24a3645139dc4c4a9c8",
     "outputs/layouts-notas/lote-assistido.html": "ab74e6cd9782190a5af89df940013d74bc665cb95c0795becbb8b40b623b79c9",
     "outputs/layouts-notas/lote-assistido.js": "73a7c2f4841477b74995f5aaa5578b1cc101ac86d49dac50fa2b7b03a164a32b",
     "outputs/layouts-notas/lote.css": "82c0227c2bebc02227d69ae338e9861010029926da424be71a98ab6171460379",
@@ -550,7 +550,7 @@
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
     "runtime/beta_static/beta.css": "83c7f0c674cd3a867fa64a3f6ed006c9544f068cf8c8c3962fa6001f34408a40",
-    "runtime/beta_static/beta.js": "6a6c3c3cb6510c5272773fe3b960ef541657e332d629cae4222e9e90f9019aa4",
+    "runtime/beta_static/beta.js": "bbf168819b4965dfdbb63aab96af9acccef4a09b1232fac8c69cd7f41c2915b5",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -747,7 +747,7 @@
     "runtime/investment_review.py": "21e9e9f453f14b466ce979af95aa55e938c277c74c2813c27433e1df3416dba5",
     "runtime/investment_settlement.py": "0003a352ed85f483cdf9689ae0a6cec544ce6e4e21649514b63a77e353c0ccef",
     "runtime/investment_tax.py": "38dae8d131794be81ec6e7056df3d9ff81a3d8aa06d9d77b201111485529499f",
-    "runtime/investment_valuation.py": "67dfba4583beb363fba5bde9a8998b338f922c8e55e8131171467d4f8d685ebe",
+    "runtime/investment_valuation.py": "4f731239e1c9a9b84c4bfee314056beb838f29a552c0c5494f00571776e45a39",
     "runtime/key_envelopes.py": "be7bcd66fb9ac5a78a72ed62c02c6ac17a5eca63192fa28c40e92b47d558f124",
     "runtime/mail_assets/logotipo.png": "6ef14e9612ba69432105fb505cac06cd1b60e63b708a01bc0320e8d18332ec7e",
     "runtime/mail_brand.py": "793311bb3228c611570115da39c69b99ebd7fa4ccae50b419ab1fb636fbaca86",
@@ -1053,15 +1053,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r4",
-    "sha256": "133a14bb0d9f9fc59991d6ef0ebb9bd65e0b3da00b11df5d9b321e63b4bc96ce"
+    "revision": "r5",
+    "sha256": "f026e1d3101cc1e9f2a6bc0e09de7d1c3dc4ff4a662bcada56099d992320197b"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r5 (após ativação)",
+    "homologacao_local_50941": "r6 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1188,7 +1188,8 @@
     "1.0089 r2: resgate/venda com bruto, IRRF, IOF e despesas (líquido calculado) e quantidade pela cota CVM; edição de provento com aviso de duplicidade sem bloqueio e aviso de provento repetido; Extrato e Proventos B3 corrigem/excluem pela operação de origem; conta no Histórico do ativo.",
     "1.0089 r3: evento Conversão por conta (quantidade convertida -> recebida, custo proporcional); cobertura de todos os eventos de renda variável testada.",
     "1.0089 r4: página do ativo oferece Evento corporativo (desdobramento, grupamento, conversão etc.) com ativo e conta preenchidos.",
-    "1.0089 r5: apelido opcional do ativo em Cadastrar/Editar ativo, com sugestão de duas ou três palavras para nomes longos."
+    "1.0089 r5: apelido opcional do ativo em Cadastrar/Editar ativo, com sugestão de duas ou três palavras para nomes longos.",
+    "1.0089 r6: Carteira mostra o apelido (página do ativo mostra o nome completo); clique no nome de ativo agrupado por várias contas volta a abrir a página do ativo."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

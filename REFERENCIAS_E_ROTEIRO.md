@@ -6118,3 +6118,8 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_APELIDO_CAMPO_01 e P_INV_APELIDO_SUGESTAO_01: campo Apelido (opcional, até 40 caracteres) em Cadastrar/Editar ativo; para nomes com mais de 24 caracteres sugere 2–3 palavras significativas (remove FUNDO, FIC, FIM, RESPONSABILIDADE LIMITADA etc.); editável; apagar remove. Tabela investment_asset_nicknames; módulo runtime/investment_nicknames.py. Ajuda: apelido-ativo.
 - Pendente: P_INV_APELIDO_EXIBICAO_01 (mostrar o apelido no lugar do nome longo em listas e lançamentos).
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 f026e1d3101cc1e9f2a6bc0e09de7d1c3dc4ff4a662bcada56099d992320197b; backup backups/homologacao-local-antes-10089-r5-20261212-125513391; retorno para r4.
+
+### 1.0089 r6 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_APELIDO_EXIBICAO_01 (parcial): a Carteira (lista e pendências) usa o apelido; a página do ativo mostra o apelido no título e o nome completo na linha de condições. Extrato, notas e histórico continuam com o nome completo.
+- Correção: o nome de um ativo agrupado por várias contas na Carteira não abria a página do ativo (cópia do link sem clique); agora repassa ao link original. Conferido na 50990: página abre e o menu traz Evento corporativo (r4) com o ativo preenchido.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 b7f3876c893b07792b48abec7a8d91c97f751763094f37f6e9e493cebdc38c71; backup backups/homologacao-local-antes-10089-r6-20261212-131314119; retorno para r5.

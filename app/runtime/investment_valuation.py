@@ -181,6 +181,8 @@ def monthly_valuation(db, today, asset_id=None, *, start_month=None, end_month=N
         if not selected_without_position:
             raise ValueError('Ativo não encontrado.')
         assets.append(dict(id=asset_id, name=asset_display_name(*selected_without_position)))
+    from investment_nicknames import attach as attach_nicknames  # 1.0089 r6: apelido na Carteira
+    attach_nicknames(db, assets)
     points = valuation_points(db, days, asset_id=asset_id, account_id=account_id, include_holdings=len(days)==1, changes=changes,
                               market_quotes=show_market and len(days)==1, recent_market=days[-1][:7]==today.isoformat()[:7]) if assets and not selected_without_position else []
     if any(abs(point['covered_cents'] or 0) > 2**53-1 for point in points):
