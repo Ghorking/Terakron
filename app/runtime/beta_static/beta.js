@@ -7460,6 +7460,31 @@ function attachLedgerSuggestions(form){
     if(event.key==='Escape'&&!panel.hidden){event.preventDefault();event.stopPropagation();hide();}
   });
   description.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==description&&!panel.contains(document.activeElement))hide();},150));
+  // P_REGRAS_DESCRICAO_01 (11/12/2026): as Regras de preenchimento também valem no lançamento manual.
+  // Só completa campos vazios ou ainda não mexidos; o que o usuário informou é mantido.
+  let rulesCache=null;
+  const ruleWords=value=>(String(value).normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('pt-BR').match(/[\p{L}\p{N}]+/gu)||[]);
+  async function applyRule(){
+    if(blocked()||applying||chosen!==null&&description.value===chosen||!autofillOn())return;
+    const owner=workspace,text=description.value.trim();if(!owner||text.length<2)return;
+    try{
+      if(!rulesCache||rulesCache.owner!==owner){const result=await api(`/api/workspaces/${owner}/imports/rules`,{});rulesCache={owner,rules:(result.rules||[]).filter(rule=>rule.active&&rule.action==='fill'&&!rule.card_decision)};}
+      if(workspace!==owner||description.value.trim()!==text||blocked())return;
+      const sequence=ruleWords(text);
+      const found=rulesCache.rules.filter(rule=>{const pattern=ruleWords(rule.phrase);return pattern.length&&sequence.some((_,i)=>pattern.every((word,j)=>sequence[i+j]===word));});
+      if(found.length!==1){if(found.length>1)note.textContent='Mais de uma regra de preenchimento corresponde a esta descrição; preencha os campos manualmente.';return;}
+      const rule=found[0];applying=true;
+      try{
+        if(!snapshot)snapshot=Object.fromEntries(autoNames.map(name=>[name,fields[name].value]));
+        const kept=fillHistory({fields:{kind:rule.kind||undefined,category_id:rule.category_id,contact_id:rule.contact_id,payment_method_id:rule.payment_method_id}});
+        form.dispatchEvent(new Event('input',{bubbles:true}));
+        note.textContent='Preenchido pela regra “'+rule.phrase+'”. Confira antes de salvar.'+(kept.length?' Mantido o que você informou: '+kept.join(', ')+'.':'');
+        chosen=description.value;
+      }finally{applying=false;}
+    }catch{}
+  }
+  description.addEventListener('change',()=>{void applyRule();});
+  dialog.addEventListener('close',()=>{rulesCache=null;});
   form.addEventListener('reset',()=>{clear();queueMicrotask(syncPref);});dialog.addEventListener('close',clear);window.addEventListener('terakron:workspace',clear);
 }
 function attachEntryTemplates(form,scope,search=true){

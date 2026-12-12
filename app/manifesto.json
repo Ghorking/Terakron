@@ -1,6 +1,6 @@
 {
   "version": "1.0088",
-  "revision": "r90",
+  "revision": "r91",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
@@ -14,9 +14,9 @@
     "exportar_diagnostico.py": "564e403565fb4b9ee71ff61373346aa6f89f1dbb2e6b14c490c0fb75a2093592",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "a5b2dca3201cfa60c897ea286ba72773269cb557bca8062537a8a41c508d6d0e",
+    "homologacao_paginas_notas.py": "afa447a436037217c9e7619ec67555429fc31927d926d53f50380cc0f223d013",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
-    "LEIA-ME.txt": "8012dab8a9109db5054d840281e6ae9442bf0219149a84b1c5b0af4c9a2537d4",
+    "LEIA-ME.txt": "bbec91ee39e494baf830475798573ddcb0ae909d709d9a47be50695a04299d7e",
     "linux-deps/aarch64/PIL/__init__.py": "7361b6ad3878589affe5956e4a4da24d71398b0891fd3a8c15e9362217b4ca01",
     "linux-deps/aarch64/PIL/__main__.py": "2e98f8bde7fc988ee3035b1109402855869e78f0ff51cf3df3117973b5cbc750",
     "linux-deps/aarch64/PIL/_avif.cpython-312-aarch64-linux-gnu.so": "1f134afa7020c4256d1474cc70f14b4a383d6fa85037657aece28cb7e5461d00",
@@ -514,7 +514,7 @@
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
     "runtime/beta_static/beta.css": "83c7f0c674cd3a867fa64a3f6ed006c9544f068cf8c8c3962fa6001f34408a40",
-    "runtime/beta_static/beta.js": "ad1f42a9cb590aec920be9a7458103b1559aef45ecd93767eb1c80454b0c0b75",
+    "runtime/beta_static/beta.js": "46d11e47550295dd4387932008ac379db581dc380ed7b28c92bf2770183b2c24",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -658,7 +658,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "b009141df2998cd41f3d9c4c0883f4ae3cb1ec6aa0e06fa7f4bde92c3b7bfe62",
+    "runtime/help_tutorials.py": "5b4a4ab1b107ca03554e8e340e17d6e351cf42bf67fb20eedc92466c6b013697",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
     "runtime/ia_perguntas_jobs.py": "cdca61d6d6df012aa76f7aac63a30f40bcb75784f401bd3ee4c24997891d10ed",
@@ -1050,15 +1050,15 @@
     "IA ajuda com um ticker confirmado; outros campos continuam sujeitos à conferência manual"
   ],
   "previous_revision": {
-    "revision": "r89",
-    "sha256": "b292f950a821f18d6f0792ef71277ab591301fc495d5d2fd3e58e7765ccfe8af"
+    "revision": "r90",
+    "sha256": "10e011ac8467850a1b152291587b5eb9dc6ff46186e940eb5addf153666bce53"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r90 (após ativação)",
+    "homologacao_local_50941": "r91 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1168,7 +1168,8 @@
     "r87: comprovante na compra nova (anexado após gravar realizada), aviso sem bloqueio para fatura anterior à da compra e tópicos da Ajuda.",
     "r88: GCAP com cadastro de vendas, alíquotas progressivas, isenção de cripto até R$ 35 mil/mês e vencimento; tópico na Ajuda.",
     "r89: ação atômica ledger-reversal-edit (cancela e recria a contrapartida numa transação, limite do original preservado); botão Editar estorno; tópico na Ajuda.",
-    "r90: lista sem categoria, a conciliar e previstos vencidos do mês com atalho (filtro/chips); tópico na Ajuda."
+    "r90: lista sem categoria, a conciliar e previstos vencidos do mês com atalho (filtro/chips); tópico na Ajuda.",
+    "r91: Novo lançamento aplica a regra de preenchimento cuja frase está na descrição, só em campos vazios; tópico na Ajuda."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

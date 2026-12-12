@@ -5962,3 +5962,7 @@ Pedido adicional do titular: Dica do Dia cobre a área útil móvel; P_ANDROID_C
 - P_REGRAS_DESCRICAO_01: regras de preenchimento por descrição também no lançamento manual, sem apagar o que foi digitado.
 - P_RELATORIO_PATRIMONIO_01: quadro mensal com saldo das contas, investimentos e fatura em aberto.
 - Ciclo pausado após r90 pela cota diária; próximo: P_REGRAS_DESCRICAO_01.
+
+### 1.0088 r91 — 11/12/2026 (homologação local 50941)
+- Wilson autorizou continuar até zerar o limite (23:54 UTC).
+- P_REGRAS_DESCRICAO_01: attachLedgerSuggestions ganhou applyRule() no change da descrição; lê /imports/rules (cache por diálogo), casa a frase por palavras (sem acento, sem caixa) e usa fillHistory, preservando o que o usuário informou. Conferido na 50990 com regra fictícia GAMA POSTO QA. Suíte 135/0. ZIP 461e6fed35b7c82db4e867009b46b8f369eb2ae444d1cd8d22052ebbf5e3c4af; backup backups\homologacao-local-antes-10088-r91-20261211-210259385.
