@@ -192,6 +192,21 @@ with TemporaryDirectory() as folder:
         assert not db.execute('SELECT 1 FROM investment_event_receipts WHERE id=?', (made['attachment_id'],)).fetchone()
     print('APROVADO: comprovante anexado ao evento, listado com o clipe e removido junto com o evento.')
 
+    # 5d) Clipe na venda e no provento: o comprovante fica no lançamento do Extrato.
+    sale = dict(operation='sale', account=str(broker), asset=str(stock), cash_account=str(broker), day='2026-03-05',
+                settlement_day='2026-03-05', quantity='5', proceeds='120.00', receipt='')
+    sale_plan = req(own + '/investment-disposal-preview', 200, sale, cookie)
+    sold = req(own + '/investment-disposal', 201, dict(sale, cash_choice='create', settlement_revision=sale_plan['revision'],
+               request_key='qa-10089-r2-venda-clipe', attachment=receipt), cookie)
+    assert sold.get('attachment_id'), sold
+    assert req(own + '/attachments/' + sold['attachment_id'], 200, cookie=cookie).startswith(b'%PDF')
+    pay = dict(payout_type='dividend', asset=str(stock), day='2026-03-06', cash_account=str(broker), settlement_day='2026-03-06', proceeds='4.50', receipt='')
+    pay_plan = req(own + '/investment-payout-preview', 200, pay, cookie)
+    paid = req(own + '/investment-payout', 201, dict(pay, cash_choice='create', settlement_revision=pay_plan['revision'],
+               request_key='qa-10089-r2-provento-clipe', attachment=receipt), cookie)
+    assert paid.get('attachment_id') and req(own + '/attachments/' + paid['attachment_id'], 200, cookie=cookie).startswith(b'%PDF'), paid
+    print('APROVADO: venda e provento guardam o comprovante anexado no lançamento do Extrato.')
+
     # 6) P_INV_APELIDO_CAMPO_01 / SUGESTAO_01: apelido opcional, sugerido e editável.
     long_name = 'ALFA PRIVATE CREDITO FIC FIM CREDITO PRIVADO RESPONSABILIDADE LIMITADA'
     nick_asset = req(own + '/asset-add', 201, dict(request_key='qa-10089-r2-apelido-novo', name=long_name, asset_class='Fundo', nickname='Alfa Crédito'), cookie)['asset_id']

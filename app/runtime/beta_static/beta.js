@@ -9692,6 +9692,9 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
      iof:field('iof','IOF (R$)'),other_costs:field('other_costs','Outras despesas (R$)')};
    const proceeds=field('proceeds',payout?'Valor líquido a receber (R$)':'Valor líquido (R$)');
    field('receipt',payout?'Comprovante (opcional)':'Referência do comprovante (opcional)').maxLength=80;
+   // 1.0089 r9: clipe para anexar o comprovante (PDF ou JPG) ao lançamento do Extrato.
+   const receiptFile=make('input');receiptFile.type='file';receiptFile.accept='application/pdf,image/jpeg,.pdf,.jpg,.jpeg';
+   {const label=make('label','📎 Anexar comprovante (PDF ou JPG, opcional)');label.dataset.field='receipt_file';label.className='investment-operation-attachment';label.append(receiptFile);fields.append(label);}
    proceeds.inputMode='decimal';
    const quoteNote=make('small','');quoteNote.className='investment-quote-note';quoteNote.setAttribute('aria-live','polite');
    if(quantity)quantity.closest('label').append(quoteNote);
@@ -9852,12 +9855,14 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
        if(!target)return;
        const command={...values,cash_choice:target==='create'?'create':'link',settlement_revision:preview.revision,
          ...(target==='create'?{}:{cash_candidate:target})};
+       const file=receiptFile.files?.[0];
+       if(file){if(file.size>2*1024*1024)throw new Error('Selecione um comprovante de até 2 MB.');command.attachment=await encodeReceipt(file);}
        const serialized=JSON.stringify(command);
        if(serialized!==lastCommand){lastCommand=serialized;requestKey=crypto.randomUUID();}
        const saved=await api(address,{...command,request_key:requestKey});
        if(!valid())return;
        if(quantity)quantity.value='';
-       proceeds.value='';inputs.receipt.value='';lastCommand='';reset();
+       proceeds.value='';inputs.receipt.value='';receiptFile.value='';lastCommand='';reset();
        if(costs){for(const node of Object.values(costs))node.value='';quoteNote.textContent='';quoteNote.reset?.();}
        status.textContent=(payout?'Provento registrado. ':operation.value==='redeem'?'Resgate registrado. ':'Venda registrada. ')+
          (saved.cash_choice==='link'?'Crédito existente vinculado.':

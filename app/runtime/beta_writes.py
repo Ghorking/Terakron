@@ -297,7 +297,8 @@ class BetaWrites:
         elif action=='investment-fund-position':optional_fields={'target_asset','average_price','invested_amount','reference_quote','settlement_day','cash_choice','cash_candidate','settlement_revision','fixed_terms','asset_terms','attachment'}
         elif action=='investment-fund-settlement-preview':optional_fields={'fixed_terms','asset_terms','target_asset'}
         elif action=='investment-disposal-preview':optional_fields={'gross','irrf','iof','other_costs'}
-        elif action=='investment-disposal':optional_fields={'cash_candidate','gross','irrf','iof','other_costs'}
+        elif action=='investment-disposal':optional_fields={'cash_candidate','gross','irrf','iof','other_costs','attachment'}
+        elif action=='investment-payout':optional_fields={'cash_candidate','attachment'}
         elif action in ('investment-disposal','investment-payout','investment-private-payment'):optional_fields={'cash_candidate'}
         elif action in ('investment-operation-change-preview','investment-operation-change'):optional_fields={'values'}
         elif action in ('category-removal','category-removal-preview'):optional_fields={'child_targets'}
@@ -527,9 +528,10 @@ class BetaWrites:
         prepared_attachments, removed_attachments = (), ()
         investment_receipt = action=='investment-fund-position' and 'attachment' in data
         event_receipt = action=='event-add' and data.get('attachment') is not None  # 1.0089 r7
+        operation_receipt = action in ('investment-disposal','investment-payout') and data.get('attachment') is not None  # 1.0089 r9
         if investment_receipt and (not isinstance(data.get('asset_terms'),dict) or data['asset_terms'].get('kind')!='other'):
             raise FinanceValidationError('O comprovante precisa de uma compra de outros ativos vinculada ao Extrato.')
-        if action in self.ATTACHMENT_UPLOAD_ACTIONS or investment_receipt or event_receipt:
+        if action in self.ATTACHMENT_UPLOAD_ACTIONS or investment_receipt or event_receipt or operation_receipt:
             self.finance.require_write_access(token, workspace)
             prepared_attachments, removed_attachments = self.prepare_attachments(action,data)
         backup = {'category_backup':True} if action=='category-removal' or (action in ('payout-backfill','note-consolidate') and data.get('confirm') in ('sim','desfazer')) else {}
@@ -598,9 +600,11 @@ class BetaWrites:
             elif action == 'investment-disposal':
                 from investment_disposals import commit
                 result = commit(db,data,accounts)
+                if operation_receipt:self._operation_receipt(db,result,prepared_attachments[0])
             elif action == 'investment-payout':
                 from investment_payouts import commit
                 result = commit(db,data,accounts)
+                if operation_receipt:self._operation_receipt(db,result,prepared_attachments[0])
             elif action == 'investment-operation-change':
                 from investment_operation_changes import apply
                 result = apply(db,accounts,data,confirm_balance)
@@ -969,6 +973,19 @@ class BetaWrites:
             return result
 
     @staticmethod
+    def _operation_receipt(db, result, prepared):
+        # 1.0089 r9: comprovante da venda/resgate ou do provento, guardado no lançamento do Extrato.
+        try:
+            planned = db.execute('SELECT state FROM lifecycle_entries WHERE id=?', (result['entry_id'],)).fetchone()[0] == 1
+            if planned:
+                from investment_purchase_receipts import insert
+                result['attachment_id'] = insert(db,result['entry_id'],prepared)
+            else:
+                result['attachment_id'] = Attachments.insert(db,Attachments.entry_parent(db,result['entry_id']),prepared)
+        except ValueError as error:
+            raise FinanceValidationError(str(error)) from error
+
+    @staticmethod
     def prepare_attachments(action, data):
         removed = []
         if action=='edit-entry-with-attachments':
@@ -980,7 +997,7 @@ class BetaWrites:
                     or not all(isinstance(value,str) and re.fullmatch(r'[0-9a-f]{32}',value) for value in removed)
                     or len(set(removed))!=len(removed) or not (files or removed)):
                 raise FinanceValidationError('Confira a seleção de comprovantes.')
-        elif action in ('movement-with-attachment','investment-fund-position','event-add'):
+        elif action in ('movement-with-attachment','investment-fund-position','event-add','investment-disposal','investment-payout'):
             files = [data['attachment']]
         else:
             files = [{name:data[name] for name in ('name','content')}]

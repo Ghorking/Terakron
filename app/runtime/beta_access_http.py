@@ -388,7 +388,7 @@ class BetaAccessApp:
                 or env.get('QUERY_STRING') or env.get('HTTP_TRANSFER_ENCODING')):
             return '400 Bad Request', {'error': 'Requisição inválida.'}, []
         receipt_upload = bool(write and (write[1] in self.writes.ATTACHMENT_UPLOAD_ACTIONS or write[1]=='btc-note-preview' or
-                              (write[1] in ('investment-fund-position','event-add') and env.get('CONTENT_LENGTH','').isdigit()
+                              (write[1] in ('investment-fund-position','event-add','investment-disposal','investment-payout') and env.get('CONTENT_LENGTH','').isdigit()
                                and len(env['CONTENT_LENGTH'])<=20 and int(env['CONTENT_LENGTH'])>4096)))
         if receipt_upload:
             try:
@@ -535,7 +535,7 @@ class BetaAccessApp:
                                   else {'expected'} if write and write[1]=='title-position-edit'
                                   else {'receipt_changes'} if write and write[1]=='edit-entry-with-attachments'
                                   else {'fixed_terms','asset_terms','attachment'} if write and write[1]=='investment-fund-position'
-                                  else {'attachment'} if write and write[1]=='event-add'
+                                  else {'attachment'} if write and write[1] in ('event-add','investment-disposal','investment-payout')
                                   else {'fixed_terms','asset_terms'} if write and write[1]=='investment-fund-settlement-preview'
                                   else {'values'} if write and write[1] in ('investment-operation-change-preview','investment-operation-change')
                                   else {'child_targets'} if write and write[1] in ('category-removal','category-removal-preview')

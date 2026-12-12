@@ -6134,3 +6134,8 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 ### 1.0089 r8 — 12/12/2026 (homologação local 50941, ATIVA)
 - P_INV_POPUP_OPERACOES_01 (primeiro passo, resgate/venda e provento): grade de duas colunas — Operação | Conta; Ativo; Data da operação | Data da liquidação; Valor bruto | Quantidade; IRRF | IOF; Outras despesas | faixa do Valor líquido; Conta do crédito; Referência. Uma coluna abaixo de 600 px. Conferido na 50990 em 1280 e 412 px, sem rolagem lateral. Pendente: abrir como pop-up sobreposto, clipe de anexo no rodapé e demais operações (compra, aplicação, eventos).
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 1832fb38c80cc6669082485c92b9803918275c9fc04cf5bd0b6a501fcf4c1741; backup backups/homologacao-local-antes-10089-r8-20261212-134208279; retorno para r7.
+
+### 1.0089 r9 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_POPUP_OPERACOES_01 (clipe): venda/resgate e provento ganharam '📎 Anexar comprovante (PDF ou JPG)'; o arquivo vai junto ao registro (campo attachment) e fica no lançamento do Extrato (anexo comum quando realizado; investment_purchase_receipts quando previsto). Testado com venda e dividendo fictícios.
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 3d6bb6718ec39219b3b382cfb3d1429cb3f37fda244223d48e5c2492c55c7162; backup backups/homologacao-local-antes-10089-r9-20261212-135211340; retorno para r8.
+- Pendente em P_INV_POPUP_OPERACOES_01: abrir como pop-up sobreposto e aplicar às demais operações (compra, aplicação, eventos).

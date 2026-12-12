@@ -2259,3 +2259,4 @@ tr.position-account-row{background:#fafbfc}
 .investment-exit-layout>[data-field="proceeds"] input,.investment-payout-layout>[data-field="proceeds"] input{font-weight:600}
 @media (max-width:600px){.investment-exit-layout,.investment-payout-layout{grid-template-columns:minmax(0,1fr)}
 .investment-exit-layout>label,.investment-payout-layout>label{grid-column:1/-1}}
+.investment-exit-layout>[data-field="receipt_file"]{order:13;grid-column:1/-1}.investment-payout-layout>[data-field="receipt_file"]{grid-column:1/-1}

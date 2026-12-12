@@ -1,4 +1,5 @@
-Candidato 1.0089 r8 — homologação local 50941.
+Candidato 1.0089 r9 — homologação local 50941.
+r9: clipe de comprovante na venda/resgate e no provento.
 r8: venda/resgate e provento em layout compacto (pares lado a lado e faixa do líquido).
 r7: apelido no Extrato e no histórico; anexo nos eventos; novo código na Conversão.
 r6: apelido na Carteira e nome do ativo em várias contas abre a página do ativo.
