@@ -9659,10 +9659,10 @@ byId('profile-trusted-revoke-all').addEventListener('click',event=>revokeBrowser
    const make=(tag,text)=>{
      const element=document.createElement(tag);if(text!==undefined)element.textContent=text;return element;
    };
-   const fields=make('div');fields.className='fund-registration-fields';
+   const fields=make('div');fields.className='fund-registration-fields'+(payout?' investment-payout-layout':' investment-exit-layout');
    const inputs={};
    const field=(key,title,type='text',options=[])=>{
-     const label=make('label',title);
+     const label=make('label',title);label.dataset.field=key;
      const node=make(type==='select'?'select':'input');
      node.name=key;node.required=key!=='receipt'&&!(payout&&key==='day');inputs[key]=node;
      if(type==='select'){

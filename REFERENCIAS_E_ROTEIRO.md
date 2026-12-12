@@ -6130,3 +6130,7 @@ Base: 1.0089 r1 ativa (inclui 1.0088 r93). Pasta tmp/homologacao-local/10089-r2-
 - P_INV_EVENTOS_ANEXO_01: 📎 Comprovante (PDF/JPG até 2 MB) em Registrar evento; tabela investment_event_receipts; abre por /attachments/<id>; excluir o evento remove o comprovante. Ajuda: anexo-evento.
 - preparar-revisao-1-0089.py: corrigida a checagem da linha 'rN:' (colidia com históricos r17:/r7:).
 - Suíte: aprovado=136, nenhuma falha. ZIP SHA256 47b3a562eb621979e64b2d67b906dbbd91d55b82ae85c22539647f69951cafe0; backup backups/homologacao-local-antes-10089-r7-20261212-133130573; retorno para r6.
+
+### 1.0089 r8 — 12/12/2026 (homologação local 50941, ATIVA)
+- P_INV_POPUP_OPERACOES_01 (primeiro passo, resgate/venda e provento): grade de duas colunas — Operação | Conta; Ativo; Data da operação | Data da liquidação; Valor bruto | Quantidade; IRRF | IOF; Outras despesas | faixa do Valor líquido; Conta do crédito; Referência. Uma coluna abaixo de 600 px. Conferido na 50990 em 1280 e 412 px, sem rolagem lateral. Pendente: abrir como pop-up sobreposto, clipe de anexo no rodapé e demais operações (compra, aplicação, eventos).
+- Suíte: aprovado=136, nenhuma falha. ZIP SHA256 1832fb38c80cc6669082485c92b9803918275c9fc04cf5bd0b6a501fcf4c1741; backup backups/homologacao-local-antes-10089-r8-20261212-134208279; retorno para r7.

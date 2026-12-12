@@ -2241,3 +2241,21 @@ tr.position-account-row{background:#fafbfc}
 #attention-list[hidden]{display:none}
 #attention-list li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.85rem}
 #attention-list button.link{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;cursor:pointer;font-size:.85rem;white-space:nowrap}
+/* 1.0089 r8: venda/resgate e provento em layout compacto (P_INV_POPUP_OPERACOES_01): pares lado a lado e faixa do líquido. */
+.investment-exit-layout,.investment-payout-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .9rem;align-items:end}
+.investment-exit-layout>label,.investment-payout-layout>label{margin:0}
+.investment-exit-layout>[data-field="asset"],.investment-exit-layout>[data-field="cash_account"],.investment-exit-layout>[data-field="receipt"],
+.investment-payout-layout>[data-field="asset"],.investment-payout-layout>[data-field="receipt"]{grid-column:1/-1}
+.investment-exit-layout>[data-field="operation"]{order:1}.investment-exit-layout>[data-field="account"]{order:2}
+.investment-exit-layout>[data-field="asset"]{order:3}
+.investment-exit-layout>[data-field="day"]{order:4}.investment-exit-layout>[data-field="settlement_day"]{order:5}
+.investment-exit-layout>[data-field="gross"]{order:6}.investment-exit-layout>[data-field="quantity"]{order:7}
+.investment-exit-layout>[data-field="irrf"]{order:8}.investment-exit-layout>[data-field="iof"]{order:9}
+.investment-exit-layout>[data-field="other_costs"]{order:10}.investment-exit-layout>[data-field="cash_account"]{order:12}
+.investment-exit-layout>[data-field="proceeds"]{order:11}
+.investment-exit-layout>[data-field="receipt"]{order:13}
+.investment-exit-layout>:not(label){grid-column:1/-1;order:14}
+.investment-exit-layout>[data-field="proceeds"],.investment-payout-layout>[data-field="proceeds"]{background:var(--surface-2,#f4f6f8);border-radius:8px;padding:.15rem .5rem 0;margin:0 -.5rem 0 0}
+.investment-exit-layout>[data-field="proceeds"] input,.investment-payout-layout>[data-field="proceeds"] input{font-weight:600}
+@media (max-width:600px){.investment-exit-layout,.investment-payout-layout{grid-template-columns:minmax(0,1fr)}
+.investment-exit-layout>label,.investment-payout-layout>label{grid-column:1/-1}}

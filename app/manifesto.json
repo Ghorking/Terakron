@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r7",
+  "revision": "r8",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "fda29a9b7c038ca0fe6120ec644060b397940b76e575e40b1944816370847c48",
+    "LEIA-ME.txt": "e6a30335bb72c65441b1c9a0864a646f818433c479c2f768db361924636c1579",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -17,7 +17,7 @@
     "gerar_catalogo_exercicios_b3.py": "1bf2ffb7d4865ec7a49711d58ea5ccdeadcc6d3e2a8b62e6ae5537473e5b2d20",
     "gerir_convites.py": "9824d229456d398e17f63a55515c53ae86c9a9a919c2e12703c2af1ed67097ff",
     "homologacao_layout_notas.py": "6846aa78c4e80cadc2b82419f246005b4e2b61db07908103f4be14182035d585",
-    "homologacao_paginas_notas.py": "c87f7d12a345a71537071b4a152b338b1bde67cdd64de5f19eac3cb8910976ec",
+    "homologacao_paginas_notas.py": "7a0831a44171e7f0adef2f154afa8f7a82f233a94acabbc6b67d1261ccdad715",
     "layout-leve-email.png": "13b39adc6b696bbe56ebc11a38d90e31848df89f15da9a22cba11c7c7b83ef78",
     "linux-deps/aarch64/PIL/AvifImagePlugin.py": "7d5c9addebc40cdbb6d9d7643e303c388bb9fd302838a750319565f6090dddb9",
     "linux-deps/aarch64/PIL/BdfFontFile.py": "77ca2d9ac0cfd7fe08f70cb82298f743ccc546f478cd28feecbbe55056dc4556",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "83c7f0c674cd3a867fa64a3f6ed006c9544f068cf8c8c3962fa6001f34408a40",
-    "runtime/beta_static/beta.js": "a5b566de98bbe3800adb104c59772ae48774b9d6f73faaebfd67dff9e8026bf2",
+    "runtime/beta_static/beta.css": "38264a2c8a17601e0a831d235d47537ac76a3f900135dd9944bf5a7582b6d089",
+    "runtime/beta_static/beta.js": "5aa2b7ba51e2cc1cc3bb488ebbcaed3748d2b1d2a69659957adc15c97ed7cb83",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -1054,15 +1054,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r6",
-    "sha256": "b7f3876c893b07792b48abec7a8d91c97f751763094f37f6e9e493cebdc38c71"
+    "revision": "r7",
+    "sha256": "47b3a562eb621979e64b2d67b906dbbd91d55b82ae85c22539647f69951cafe0"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r7 (após ativação)",
+    "homologacao_local_50941": "r8 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1191,7 +1191,8 @@
     "1.0089 r4: página do ativo oferece Evento corporativo (desdobramento, grupamento, conversão etc.) com ativo e conta preenchidos.",
     "1.0089 r5: apelido opcional do ativo em Cadastrar/Editar ativo, com sugestão de duas ou três palavras para nomes longos.",
     "1.0089 r6: Carteira mostra o apelido (página do ativo mostra o nome completo); clique no nome de ativo agrupado por várias contas volta a abrir a página do ativo.",
-    "1.0089 r7: apelido exibido no Extrato (só exibição) e no Histórico; comprovante PDF/JPG nos eventos; Conversão cadastra o novo código na hora."
+    "1.0089 r7: apelido exibido no Extrato (só exibição) e no Histórico; comprovante PDF/JPG nos eventos; Conversão cadastra o novo código na hora.",
+    "1.0089 r8: formulário de venda/resgate e de provento em grade compacta: datas, bruto/quantidade e IRRF/IOF lado a lado; faixa do valor líquido; uma coluna no celular."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",
