@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r39",
+  "revision": "r40",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "ac47cec1b0abadb2c6fb5824408c260c26031646f8ac49f56946f19e87efbfd1",
+    "LEIA-ME.txt": "5c877ee673646b8a8b6ef8c219a0108513fbbce1349e9eb76424c49a2c2da8d1",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "e867904d8e8d5027b2e5e706b3501e6799287b3dadcdf5a4e5a7bfa81db305ea",
+    "outputs/layouts-notas/ativo.js": "3a2f6968456e408e2bf41fafec4554118f583ccebbbb297bc20893426e5261d0",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -549,7 +549,7 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "4909ff75020857defd0ea7f3c23e37799a1a2165e30953f5ce452a9969a0b754",
+    "runtime/beta_static/beta.css": "52a46cf6087188bcd0d29465695c3218b120e07406b6154ec2a1850f9fa438d8",
     "runtime/beta_static/beta.js": "49f03b374df66d73f1bd5f91e8785c7e94cf1f0d78e4dff3f665d6310a42cd56",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "5fba69a18ae7a0ff045f7d928f3957b0049202d6dc0b886df4901490d8243feb",
+    "runtime/help_tutorials.py": "334bf89426a50ac38632e58821b41515ac3014c95ec406faa9acb76cd66b33bd",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -744,7 +744,7 @@
     "runtime/investment_private_estimate.py": "e378b5cedeec5215e8d9b8b774509bd94ecf969b5202b17f8ab75f8e64b19ea9",
     "runtime/investment_purchase_receipts.py": "d4ef1e4f992bc7705f0ebb7ca818ee813d2a1a7c0c0588b67c26295bab0f74f1",
     "runtime/investment_records.py": "5b905c2318e6a79fb086d7e94954a38ea29aa074d3a35f83d48cecf617ef8e55",
-    "runtime/investment_review.py": "bcbf5957f852a24ca18f2f4b44119ff4bbf303edf3bcab6633c19783ab714e29",
+    "runtime/investment_review.py": "88e24a8d73cda77b97a980be3ea7571134f01534a857346d884bc5c498e52289",
     "runtime/investment_settlement.py": "0003a352ed85f483cdf9689ae0a6cec544ce6e4e21649514b63a77e353c0ccef",
     "runtime/investment_tax.py": "dbb665cffd19f7500cd3e20dec557655d7a96d03d48fe63efc9dda12b306b065",
     "runtime/investment_valuation.py": "1b75a1a2565cc05f17d0c3ecc52becc3ef19caee89d6cd37e11441fa09a59571",
@@ -1061,8 +1061,8 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r38",
-    "sha256": "249cdabdaf19d9cc96afe7074f8ffe2896172d05c50e09cbf0f71de8d595cf90"
+    "revision": "r39",
+    "sha256": "6f64f14523a23a336bbaaec09edcb465d2acc4150a79b6e539aa8f56c38bb5b1"
   },
   "recovery_point": {
     "version": "1.0089",
@@ -1070,7 +1070,7 @@
     "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
   },
   "environments": {
-    "homologacao_local_50941": "r39 (após ativação)",
+    "homologacao_local_50941": "r40 (após ativação)",
     "producao_web": "1.0089 publicada antes deste lote"
   },
   "tests": "python -B rodar_testes.py --node <node>; relatório em backups/ junto da evidência de ativação",
@@ -1235,7 +1235,8 @@
     "Ajuste do titular na página de Planos: Básico até 40, Standard até 100, Avançado ilimitado e faixa diagonal da promoção sobre os planos.",
     "Faixa da promoção em verde e azul da marca com o código em dourado, subindo na diagonal pelo meio dos cartões; some ao passar o mouse para leitura.",
     "Faixa larga em forma de laço de presente, na paleta da marca, cruzando só Standard, Avançado e Investimentos, com o código em etiqueta dourada.",
-    "Cadastro público com Código promocional; Natal2026 dá 1 ano do site completo aos 50 primeiros; Básico 40, Standard 100, Avançado ilimitado; contas anteriores (Pioneiro) sem limite; plano em Meu cadastro."
+    "Cadastro público com Código promocional; Natal2026 dá 1 ano do site completo aos 50 primeiros; Básico 40, Standard 100, Avançado ilimitado; contas anteriores (Pioneiro) sem limite; plano em Meu cadastro.",
+    "Quadro Resultado desde a primeira compra (custo médio, day trade, proventos, IRRF, custos, total líquido), CDI no período e ? de ajuda; aba Rentabilidade não falha mais com field is not defined."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

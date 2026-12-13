@@ -2434,3 +2434,9 @@ tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:va
 #promo-field .optional{font-weight:400;color:var(--muted,#6b7785)}
 #promo-hint a{white-space:nowrap}
 .profile-plan{margin:0 0 12px;padding:8px 12px;border:1px solid #d8e2ea;border-radius:10px;background:#f6f9fb;color:#1B3A52;font-size:14px}
+
+/* 1.0089 r40: resultado desde a primeira compra e ajuda dos indicadores de rentabilidade. */
+.investment-financial-summary h5{margin:14px 0 6px;font-size:14px;font-weight:600;color:#1B3A52}
+.asset-indicator-help{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin-left:2px;border:1px solid #c9d6e0;border-radius:50%;background:#fff;color:#1F5F8B;font-size:11px;font-weight:700;line-height:1;cursor:pointer;vertical-align:middle}
+.asset-indicator-help:hover,.asset-indicator-help:focus-visible{border-color:#1F5F8B;outline:2px solid rgba(31,95,139,.25);outline-offset:1px}
+.asset-indicator-tip{grid-column:1/-1;margin:2px 0 6px;padding:6px 10px;border-left:2px solid #9FD8BE;background:#f6f9fb;font-size:13px;color:#3d4b57}

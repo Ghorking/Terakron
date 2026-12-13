@@ -133,8 +133,13 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
         from investment_tax import collect, simulate
         if asset is None:
             raise ValueError('Informe o ativo.')
-        sales, _, _, _ = simulate(collect(db, last.isoformat(), account, asset_id=asset))
+        sales, trades, _, _ = simulate(collect(db, last.isoformat(), account, asset_id=asset))
         accounts = {}
+        # 1.0089 r40 (P_ATIVO_RESUMO_FINANCEIRO_01): resultado de day trade por conta, ao lado das vendas.
+        for trade in trades:
+            row = accounts.setdefault(trade['account'], dict(proceeds=0, cost=0, gain=0, sales=0))
+            row['daytrade'] = row.get('daytrade', 0) + int(trade.get('result') or 0)
+            row['daytrades'] = row.get('daytrades', 0) + 1
         for sale in sales:
             row = accounts.setdefault(sale['account'], dict(proceeds=0, cost=0, gain=0, sales=0))
             row['sales'] += 1

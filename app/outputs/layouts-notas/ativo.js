@@ -450,6 +450,33 @@ function investmentAssetPage(options) {
           if(rate!=null&&rate<0)dl.querySelector('dd:last-of-type')?.classList.add('negative');
           box.append(dl,element('p','Valores de caixa das operações registradas desde a primeira compra (posições informadas sem compra não entram). A TIR usa o valor da posição no fim do período consultado. Uma posição informada com quantidade e sem fluxo de compra correspondente impede a apuração. Os valores de caixa já descontam os custos rateados nas notas. O IRRF aparece quando informado para a operação.'));
           box.lastElementChild.className='muted investment-financial-note';
+          // 1.0089 r40 (P_ATIVO_RESUMO_FINANCEIRO_01): resultado apurado pelo custo médio, day trade, proventos e IRRF.
+          try{
+            const result=await api(base+'investment-review/resultado-vendas/'+cutoff+'?'+params);
+            if(!box.isConnected)return;
+            const byAccount=result.accounts||{};
+            const ids=[...new Set([...Object.keys(byAccount),...accounts.filter(Boolean)])];
+            const rowsOf=id=>{
+              const r=byAccount[id]||{gain:0,sales:0,daytrade:0};
+              const s=summarize(valid.filter(o=>(o.account==null?'':String(o.account))===id));
+              const total=r.gain==null?null:Number(r.gain)+Number(r.daytrade||0)+s.payouts-s.irrf;
+              return {gain:r.gain==null?null:Number(r.gain),sales:Number(r.sales||0),daytrade:Number(r.daytrade||0),payouts:s.payouts,irrf:s.irrf,costs:s.costs,total};
+            };
+            const sum=list=>list.reduce((a,r)=>({gain:a.gain==null||r.gain==null?null:a.gain+r.gain,sales:a.sales+r.sales,daytrade:a.daytrade+r.daytrade,payouts:a.payouts+r.payouts,irrf:a.irrf+r.irrf,costs:a.costs+r.costs,total:a.total==null||r.total==null?null:a.total+r.total}),{gain:0,sales:0,daytrade:0,payouts:0,irrf:0,costs:0,total:0});
+            const per=ids.map(id=>[id,rowsOf(id)]);
+            const total=sum(per.map(([,r])=>r));
+            const result_table=element('table');result_table.className='investment-financial-table investment-result-table';
+            const rcols=[['Conta'],['Vendas (custo médio)','gain'],['Day trade','daytrade'],['Proventos','payouts'],['IRRF','irrf'],['Custos','costs'],['Total líquido','total']];
+            const rh=result_table.createTHead().insertRow();
+            for(const [label] of rcols){const th=element('th',label);if(label!=='Conta')th.className='amount';rh.append(th);}
+            const rb=result_table.createTBody();
+            const rline=(label,r)=>{const tr=rb.insertRow();tr.insertCell().textContent=label;for(const [,key] of rcols.slice(1)){const td=tr.insertCell();td.className='amount';let v=r[key];if((key==='irrf'||key==='costs')&&v)v=-v;td.textContent=v==null?'—':money.format(v/100);if(v==null)td.title='Há venda sem custo de aquisição ou sem valor informado; o resultado não pode ser apurado.';if(v<0)td.classList.add('negative');}return tr;};
+            if(per.length>1)for(const [id,r] of per)rline(nameOf(id),r);
+            rline('Total',total).classList.add('investment-financial-total');
+            const rwrap=element('div');rwrap.className='table-wrap';rwrap.append(result_table);
+            box.append(element('h5','Resultado desde a primeira compra'),rwrap,element('p',`Resultado apurado pelo custo médio de ${total.sales} venda${total.sales===1?'':'s'}, já com custos. IRRF e custos aparecem para conferência e já estão descontados. O total líquido soma vendas, day trade e proventos e desconta o IRRF; não inclui o resultado da posição em carteira.`));
+            box.lastElementChild.className='muted investment-financial-note';
+          }catch(error){if(box.isConnected)box.append(Object.assign(element('p','Resultado das vendas indisponível: '+error.message),{className:'muted investment-financial-note'}));}
         }catch(error){if(box.isConnected)loading.textContent='Resumo indisponível: '+error.message;}
       })();
     }
@@ -1190,13 +1217,18 @@ function drawAssetReturn(container,result,element,noteDay){
   methods.append(element('summary','Valores e metodologia'),element('p',
     'O retorno do ativo encadeia os meses e pondera aplicações, retiradas e pagamentos pela data. O gráfico usa fechamentos mensais. As referências do Banco Central são acumuladas por multiplicação. A Poupança usa aniversário no dia 1. Traços indicam dados insuficientes ou ainda sem publicação.'),scroll);
   // 1.0089 r29 (P_RENTAB_INDICADORES_01): indicadores do período a partir das mesmas séries do gráfico.
+  // 1.0089 r40: field() existe só no escopo da página do ativo; aqui a versão local evita 'field is not defined'.
+  const field=(list,label,value)=>{const group=element('div');group.append(element('dt',label),element('dd',value));list.append(group);};
   const indicators=element('dl');indicators.className='investment-asset-fields asset-return-indicators';
   {
     const asset=result.series[0],cdi=result.series.find(line=>/^CDI\b/.test(line.name));
     const last=line=>{const v=line?.values.filter(value=>value!=null);return v?.length?v.at(-1):null;};
     const own=last(asset),bench=last(cdi);
-    const add=(label,text,title)=>{field(indicators,label,text);if(title)indicators.lastElementChild.title=title;};
-    if(own!=null)add('Rentabilidade no período',format(own));
+    const add=(label,text,title)=>{field(indicators,label,text);if(title){const group=indicators.lastElementChild,dd=group.querySelector('dd'),dt=group.querySelector('dt');group.title=title;
+      // 1.0089 r40 (P_RENTAB_INDICADORES_01): ajuda (?) visível em cada indicador.
+      if(dt){const hint=element('button','?');hint.type='button';hint.className='asset-indicator-help';hint.title=title;hint.setAttribute('aria-label','Ajuda: '+label+'. '+title);hint.addEventListener('click',()=>{const open=group.nextElementSibling?.classList.contains('asset-indicator-tip')?group.nextElementSibling:null;if(open){open.remove();return;}const tip=element('p',title);tip.className='asset-indicator-tip';group.after(tip);});dt.append(' ',hint);}}};
+    if(own!=null)add('Rentabilidade no período',format(own),'Variação do ativo no período com proventos recebidos, ponderando aplicações e retiradas pela data');
+    if(bench!=null)add('CDI no período',format(bench),'Rentabilidade acumulada do CDI nos mesmos meses do gráfico');
     if(own!=null&&bench!=null&&bench>0)add('% do CDI',percent.format(own/bench*100)+'%','Rentabilidade do ativo dividida pela do CDI no mesmo período');
     // Retornos mensais a partir do acumulado: (1+Rt)/(1+Rt-1)-1.
     const monthly=[];let previous=0;
