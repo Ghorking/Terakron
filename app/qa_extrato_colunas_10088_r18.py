@@ -4,7 +4,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 js = (root / 'runtime' / 'beta_static' / 'beta.js').read_text('utf-8')
 assert "const minColumnWidth=i=>Math.max(i===invoiceActions?106:55,labelWidth(i),ledgerActionsWidth(i));" in js  # r21: + largura dos ícones
-assert "return 'minmax('+min+'px,'+Math.max(min,sizes[i])+'px)';" in js
+# r30: com todas as colunas medidas a largura é exata; senão continua minmax.
+assert "'minmax('+min+'px,'+Math.max(min,sizes[i])+'px)'" in js and 'const allSized=' in js
 assert "button.className='column-filter-button'" in js  # demais tabelas mantêm o filtro
 css = (root / 'runtime' / 'beta_static' / 'beta.css').read_text('utf-8')
 assert '#entries .column-filter-button,#entries .column-query{display:none!important}' in css

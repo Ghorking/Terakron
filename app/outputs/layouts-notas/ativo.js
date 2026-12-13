@@ -237,6 +237,17 @@ function investmentAssetPage(options) {
       if(position.cents!=null&&position.cost_cents>0)field(values,'Variação',pct.format((position.cents-position.cost_cents)/position.cost_cents*100)+'%');
       for(const term of values.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
       positions.append(element('h4',position.accountName),values);
+      // 1.0089 r30 (P_ATIVO_POSICAO_ATUAL_01): proventos dos últimos 12 meses em cada conta.
+      if(item.positions.length>1&&position.account!=null)(async()=>{
+        try{
+          const now=new Date().toLocaleDateString('sv-SE').slice(0,7);
+          const result=await api(base+'investment-review/proventos-historico/'+now+'?asset='+encodeURIComponent(item.id)+'&account='+encodeURIComponent(position.account));
+          if(!values.isConnected)return;
+          const total=result.points.reduce((s,p)=>s+Object.values(p.values).reduce((a,b)=>a+b,0),0);
+          field(values,'Proventos em 12 meses',money.format(total/100));
+          if(total<0)values.lastElementChild?.querySelector('dd')?.classList.add('negative');
+        }catch(error){}
+      })();
     }
     // 1.0089 r29 (P_ATIVO_POSICAO_ATUAL_01): com mais de uma conta, o total consolidado do ativo.
     if(item.positions.length>1){

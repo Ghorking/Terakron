@@ -11,4 +11,11 @@ assert 'import-rule-actions' in ui and 'block.prepend(value,heading)' in ui, 'bl
 for marker in ('#card-statement.columns-adjusted{width:100%', '#card-statement>thead{position:sticky', 'goal-row-focus',
                '#import-preview tr.import-rule-row .import-rule-aligned', '.asset-return-legend .asset-return-toggle'):
     assert marker in css, marker
-print('APROVADO: r29 (Ver meta, tabela do cartão, Sugestão da prévia, legenda e indicadores).')
+ativo = (Path(__file__).resolve().parent / 'outputs' / 'layouts-notas' / 'ativo.js').read_text('utf-8')
+assert "'&account='" in ativo and 'Proventos em 12 meses' in ativo, 'proventos por conta ausentes'
+undo = (root.parent / 'import_undo.py').read_text('utf-8')
+assert 'def undo(' in undo and 'def restore(' in undo and 'import-undo-preview' in ui, 'desfazer importação ausente'
+assert 'scrollbar-gutter:stable' in css and 'columns-user-sized' in beta and 'const neighbour=' in beta, 'ajuste de coluna/rolagem'
+assert 'card-member-filter' in beta and 'member-filter-hidden' in css, 'filtro por portador'
+assert 'terakron:bulk-done' in beta, 'desmarcar após lote'
+print('APROVADO: r29/r30 (Ver meta, tabela do cartão, Sugestão da prévia, legenda e indicadores).')

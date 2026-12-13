@@ -1460,6 +1460,8 @@ async function saveCommand(form, route, data) {
   const payload = {...data, request_key:attempt.key};
   if (confirmation?.signature === signature) payload.balance_confirmation = confirmation.token;
   const result = await api(`/api/workspaces/${workspace}/${route}`, payload);
+  // r30 (P_LOTE_DESMARCAR_01): ação em lote concluída desmarca a seleção.
+  if (/^(ledger|card)-bulk-(state|conference|delete)$/.test(route)) document.dispatchEvent(new CustomEvent('terakron:bulk-done',{detail:{route}}));
   if (pending.get(form)===attempt&&balanceConfirmations.get(form)===confirmation) {
     pending.delete(form);
     clearBalanceConfirmation(form);
@@ -6338,7 +6340,7 @@ async function loadCardInvoiceStatement(offset=0) {
     for(const item of result.rows){
       const member=String(item.member_id??0);
       if(result.grouped!==false&&member!==group){
-        const groupRow=table.tBodies[0].insertRow();groupRow.className='card-member-group';const title=groupRow.insertCell();title.colSpan=table.tHead.rows[0].cells.length;const total=groupTotals.get(member);title.append(total?.name??'Fatura');if(total){title.append(' · Subtotal do grupo: ');const value=document.createElement('strong');signed(total.cents,value);title.append(value);}group=member;leveDay=null;
+        const groupRow=table.tBodies[0].insertRow();groupRow.className='card-member-group';groupRow.dataset.memberGroup=member;const title=groupRow.insertCell();title.colSpan=table.tHead.rows[0].cells.length;const total=groupTotals.get(member);title.append(total?.name??'Fatura');if(total){title.append(' · Subtotal do grupo: ');const value=document.createElement('strong');signed(total.cents,value);title.append(value);}group=member;leveDay=null;
       }
       const dayText=item.day?item.day.split('-').reverse().join('/'):'Sem data';
       if(dayText!==leveDay){const heading=table.tBodies[0].insertRow();heading.className='leve-day-heading';heading.dataset.memberGroup=member;heading.dataset.leveDay=dayText;const cell=document.createElement('th');cell.scope='rowgroup';cell.colSpan=100;cell.textContent=dayText;heading.append(cell);}
@@ -6458,11 +6460,14 @@ async function loadCardInvoiceStatement(offset=0) {
       const closing = document.createElement('button');
       closing.type = 'button';
       closing.textContent = invoice.closed ? 'Reabrir fatura' : 'Fechar fatura';
+      // r30 (P_FATURA_FECHAR_DESTAQUE_01): ação principal em destaque; Pagar fatura fica discreta.
+      closing.className = 'primary invoice-close-main'+(invoice.closed?' invoice-reopen':'');
       closing.setAttribute('aria-label', closing.textContent + ' ' + due);
       closing.addEventListener('click', () => openCardClosing(selectedCard, invoice));
       const pay = document.createElement('button');
       pay.type = 'button';
       pay.textContent = 'Pagar fatura';
+      pay.className = 'secondary invoice-pay-link';
       pay.disabled = invoice.remaining_cents <= 0 || !bankAccounts.length;
       if (pay.disabled) pay.title = invoice.remaining_cents <= 0 ? 'Sem saldo a pagar' : 'Cadastre uma conta para o pagamento';
       pay.addEventListener('click', () => openPayment(selectedCard, invoice, due));
@@ -14665,7 +14670,7 @@ function configureTableHeaders(table){
   const cardPaymentTable=table.id==='card-payment-table';
   const dragHeaders=ledger||invoice||purchaseHistoryTable||invoiceHistoryTable||cardPaymentTable;
   const contactIndex=ledger?heads.findIndex(head=>head.classList.contains('entry-contact')):-1;
-  const defaultOrder=invoice?[0,1,10,11,8,2,3,4,5,6,7,9,...heads.slice(12).map((_,i)=>i+12)]:heads.map((_,i)=>i);
+  const defaultOrder=invoice?[0,1,10,8,2,3,4,5,6,7,11,9,...heads.slice(12).map((_,i)=>i+12)]:heads.map((_,i)=>i);
   function placeLedgerContact(indices){
     indices.splice(indices.indexOf(2)+1,0,contactIndex);
     return indices;
@@ -14678,7 +14683,7 @@ function configureTableHeaders(table){
   const ledgerActionsWidth=i=>{if(!(ledger||invoice)||!heads[i]?.classList.contains('table-actions'))return 0;let most=0,width=24;for(const body of table.tBodies)for(const line of body.rows){const cell=line.cells.length===heads.length?line.cells[i]:null;if(!cell)continue;const buttons=cell.querySelectorAll('button');if(buttons.length>most){most=buttons.length;width=Math.max(24,Math.ceil(buttons[0].getBoundingClientRect().width)||24);}}return most?most*width+12:0;};
   const minColumnWidth=i=>Math.max(i===invoiceActions?106:55,labelWidth(i),ledgerActionsWidth(i));
   const cardWidths={0:105,2:100,3:95,4:65,5:95,6:95,7:142,8:94,10:125,11:125};
-  const cardMinWidths={0:80,2:76,3:78,4:52,5:80,6:80,7:110,8:70,10:92,11:92};
+  const cardMinWidths={0:80,2:76,3:78,4:66,5:80,6:80,7:110,8:70,10:92,11:92};
   let order=defaultOrder.slice(),sizes={},hiddenColumns=new Set();
   const queries=new Map();
   const storageLabels=heads.map((head,i)=>head.dataset.columnStorageLabel||labels[i]);
@@ -14718,11 +14723,17 @@ function configureTableHeaders(table){
     return order.filter(i=>!hiddenColumns.has(i)&&!heads[i].hidden&&!(singleAccount&&i===3));
   }
   function applyColumnWidths(visible){
+    // r30: com todas as colunas medidas, larguras exatas (a divisória acompanha o mouse) e a tabela rola na horizontal.
+    const allSized=visible.every(i=>sizes[i]||heads[i].classList.contains('bulk-selection-cell'));
+    table.style.minWidth=allSized?visible.reduce((s,i)=>s+(sizes[i]?Math.max(minColumnWidth(i),sizes[i]):38),0)+'px':'';
     const tracks=visible.map(i=>{
-      if(sizes[i]){const min=minColumnWidth(i);return 'minmax('+min+'px,'+Math.max(min,sizes[i])+'px)';}
+      if(sizes[i]){const min=minColumnWidth(i);return allSized?Math.max(min,sizes[i])+'px':'minmax('+min+'px,'+Math.max(min,sizes[i])+'px)';}
       if(heads[i].classList.contains('bulk-selection-cell'))return '38px';
       // 1.0089 r29 (P_CARTAO_TABELA_LARGURA_01): colunas proporcionais com mínimo, para a fatura caber na largura
       // disponível em 100% de zoom sem cortar Ações e a seleção.
+      // r30: depois de o usuário ajustar uma coluna, volta às larguras fixas (como antes da r29) para o arraste
+      // mexer só na coluna arrastada; sem ajuste, as colunas se repartem para caber em 100%.
+      if(invoice&&Object.keys(sizes).length)return cardWidths[i]?cardWidths[i]+'px':'minmax(175px,1fr)';
       if(invoice)return cardWidths[i]?'minmax('+(cardMinWidths[i]||Math.round(cardWidths[i]*.75))+'px,'+(cardWidths[i]/100)+'fr)':'minmax(140px,2.2fr)';
       if(ledger&&i===1)return 'minmax(160px,2fr)';
       if(purchaseHistoryTable&&i===1)return 'minmax(155px,2fr)';
@@ -14731,6 +14742,7 @@ function configureTableHeaders(table){
       return 'minmax(80px,1fr)';
     });
     table.style.setProperty('--column-tracks',tracks.join(' '));
+    table.classList.toggle('columns-user-sized',Object.keys(sizes).length>0);
   }
   function layout(){
     const enabled=invoice||contactIndex>=0||hiddenColumns.size>0||Object.keys(sizes).length>0||order.some((id,i)=>id!==defaultOrder[i]);
@@ -14754,6 +14766,8 @@ function configureTableHeaders(table){
   function resizeColumn(i,width){
     const next=Math.min(750,Math.max(minColumnWidth(i),Math.round(width)));
     if(sizes[i]===next)return;
+    // r30: no primeiro ajuste da fatura, fixa as larguras atuais das demais colunas para nada pular.
+    if(invoice&&!Object.keys(sizes).length)for(const k of visibleColumns()){const w=Math.round(heads[k].getBoundingClientRect().width);if(w>0&&!heads[k].classList.contains('bulk-selection-cell'))sizes[k]=Math.max(minColumnWidth(k),w);}
     sizes[i]=next;
     if(dragHeaders&&table.classList.contains('columns-adjusted'))applyColumnWidths(visibleColumns());
     else layout();
@@ -14823,7 +14837,17 @@ function configureTableHeaders(table){
     grip.onpointerdown=e=>{
       if(e.button!==0)return;e.preventDefault();
       const width=h.offsetWidth,start=e.clientX;grip.setPointerCapture(e.pointerId);
-      grip.onpointermove=event=>resizeColumn(i,width+event.clientX-start);
+      // r30 (P_COLUNA_AJUSTE_REGRESSAO_01): a divisória fica entre duas colunas e as duas acompanham o arraste;
+      // a coluna à direita da divisória cede ou ganha o espaço, sem as demais pularem (Extrato e Cartão).
+      const order=visibleColumns(),next=order[order.indexOf(i)+1];
+      const neighbour=next!=null&&!heads[next].classList.contains('bulk-selection-cell')?next:null;
+      const nextWidth=neighbour!=null?heads[neighbour].offsetWidth:0;
+      if(!Object.keys(sizes).length)for(const k of order){const w=heads[k].offsetWidth;if(w>0&&!heads[k].classList.contains('bulk-selection-cell'))sizes[k]=Math.max(minColumnWidth(k),w);}
+      grip.onpointermove=event=>{
+        let dx=event.clientX-start;
+        if(neighbour!=null){dx=Math.min(dx,nextWidth-minColumnWidth(neighbour));dx=Math.max(dx,minColumnWidth(i)-width);sizes[neighbour]=Math.max(minColumnWidth(neighbour),Math.round(nextWidth-dx));}
+        resizeColumn(i,width+dx);
+      };
       grip.onlostpointercapture=()=>{grip.onpointermove=null;save();};
     };
   }
@@ -15723,6 +15747,10 @@ ledgerIconBar(byId('card-statement'),byId('card-statement-bulk-status'),null);
   const table=byId('card-statement');if(!table)return;
   const context=()=>workspace+':'+byId('card-select')?.value+':'+byId('card-invoice-month')?.value;
   let key=context(),kept=new Set(),restoring=false;
+  // r30: depois de uma ação em lote, as marcações já cumpriram a função e saem (antes eram mantidas).
+  let clearTimer=0;document.addEventListener('terakron:bulk-done',()=>{clearTimeout(clearTimer);clearTimer=setTimeout(()=>{kept=new Set();
+    for(const id of ['card-statement','entries']){const tb=byId(id);if(!tb)continue;let changed=false;for(const c of tb.querySelectorAll('.bulk-conference-check:checked,.bulk-conference-all:checked')){c.checked=false;changed=true;}
+      if(changed){const any=tb.querySelector('.bulk-conference-check');any?.dispatchEvent(new Event('change',{bubbles:true}));}}},2500);});
   const sync=()=>{if(restoring)return;const now=context();if(now!==key){key=now;kept=new Set();}
     for(const check of table.querySelectorAll('.bulk-conference-check[data-id]')){if(check.checked)kept.add(check.dataset.id);else kept.delete(check.dataset.id);}};
   table.addEventListener('change',event=>{if(event.target.closest?.('.bulk-conference-check,.bulk-conference-all'))setTimeout(sync);});
@@ -15938,4 +15966,41 @@ byId('legacy-invite-open').addEventListener('click',()=>{
   const clear=event=>{const field=event.target;if(!field.classList?.contains('field-missing')||!field.checkValidity())return;
     field.classList.remove('field-missing');field.closest('label')?.classList.remove('field-missing-label');field.parentElement.querySelector(':scope > .field-missing-note')?.remove();};
   document.addEventListener('input',clear,true);document.addEventListener('change',clear,true);
+})();
+
+// 1.0089 r30 (P_CARTAO_FILTRO_PORTADOR_01): filtro por portador nos Lançamentos do cartão, junto dos filtros de situação.
+(()=>{
+  const table=document.getElementById('card-statement');if(!table)return;
+  const box=document.createElement('label');box.className='card-member-filter';box.hidden=true;
+  const select=document.createElement('select');select.id='card-member-filter';select.setAttribute('aria-label','Filtrar por portador');
+  box.append('Portador ',select);
+  const note=document.createElement('small');note.className='card-member-filter-note';note.hidden=true;
+  let busy=false;
+  const groups=()=>[...table.querySelectorAll('tbody tr.card-member-group')].map(tr=>({id:tr.dataset.memberGroup,name:(tr.cells[0]?.childNodes[0]?.textContent||'').trim(),total:tr.querySelector('strong')?.textContent||''}));
+  function apply(){
+    const value=select.value;
+    for(const tr of table.tBodies[0]?.rows||[])tr.classList.toggle('member-filter-hidden',Boolean(value)&&tr.dataset.memberGroup!==undefined&&tr.dataset.memberGroup!==value);
+    const chosen=groups().find(g=>g.id===value);
+    note.hidden=!chosen;
+    if(chosen)note.textContent=`Mostrando só ${chosen.name} · subtotal ${chosen.total}. A coluna Saldo continua sendo o da fatura inteira.`;
+  }
+  function sync(){
+    if(busy)return;busy=true;
+    try{
+      const list=groups(),current=select.value;
+      const host=document.querySelector('#card-statement-panel .ledger-state-chips');
+      if(host&&box.parentElement!==host){host.append(box);host.after(note);}
+      box.hidden=list.length<2;
+      const signature=list.map(g=>g.id+':'+g.name).join('|');
+      if(select.dataset.signature!==signature){
+        select.dataset.signature=signature;
+        select.replaceChildren(new Option('Todos',''),...list.map(g=>new Option(g.name,g.id)));
+        select.value=list.some(g=>g.id===current)?current:'';
+      }
+      apply();
+    }finally{busy=false;}
+  }
+  select.addEventListener('change',apply);
+  new MutationObserver(()=>queueMicrotask(sync)).observe(table,{childList:true,subtree:true});
+  sync();
 })();

@@ -181,6 +181,9 @@ class BetaWrites:
         'card-bulk-state-preview':{'request_key','items','state'},
         'card-bulk-state':{'request_key','items','state','expected_signature'},
         'card-bulk-delete-preview':{'request_key','card_id','items'},
+        'import-undo-preview':{'request_key','batch_id'},
+        'import-undo':{'request_key','batch_id','expected_signature','include_edited'},
+        'import-undo-restore':{'request_key','batch_id'},
         'card-bulk-delete':{'request_key','card_id','items','expected_signature'},
         'card-recurring-preview': (PURCHASE_FIELDS-{'installments'})|{'count','frequency','interval'},
         'card-recurring': (PURCHASE_FIELDS-{'installments'})|{'count','frequency','interval','expected_signature'},
@@ -476,6 +479,11 @@ class BetaWrites:
         if action=='card-bulk-state-preview':
             with self.finance.bound(token, workspace) as (db, context):
                 return BulkCardStatus(BoundAccounts(db, context.user_id, action)).preview(db,data)
+        if action=='import-undo-preview':
+            import import_undo
+            with self.finance.bound(token,workspace) as (db,context):
+                if not data['batch_id']:return {'batches':import_undo.batches(db)}
+                return import_undo.preview(db,data['batch_id'])
         if action=='card-bulk-delete-preview':
             with self.finance.bound(token,workspace) as (db,context):
                 return CardPurchaseDeletes(BoundAccounts(db,context.user_id,action)).preview_batch(db,data)
@@ -786,6 +794,13 @@ class BetaWrites:
             elif action=='card-bulk-state':
                 scoped_key=sha256(f'{context.user_id}:{key}'.encode()).hexdigest()
                 result=BulkCardStatus(accounts).apply(db,data,scoped_key)
+            elif action in ('import-undo','import-undo-restore'):
+                import import_undo
+                change=lambda payload:self._set_deleted_entry(db,accounts,payload,confirm_balance,track_balance=False,require_reason=False)
+                if action=='import-undo':
+                    result=import_undo.undo(db,accounts,data['batch_id'],data['expected_signature'],data['include_edited'],change)
+                else:
+                    result=import_undo.restore(db,data['batch_id'],change)
             elif action=='card-bulk-delete':
                 scoped_key=sha256(f'beta-card-bulk-delete:{context.user_id}:{key}'.encode()).hexdigest()
                 result=CardPurchaseDeletes(accounts).delete_batch(db,data,scoped_key)

@@ -2370,3 +2370,43 @@ tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:va
 :root[data-layout="leve"] #workspace #card-statement thead th{position:sticky;top:0;z-index:3;background:#fff}
 }
 @media(min-width:1181px){:root[data-layout="leve"] #workspace #card-statement>thead{position:sticky;top:0;z-index:3;background:#fff}:root[data-layout="leve"] #workspace #card-statement>thead>tr{background:#fff}}
+/* 1.0089 r30 (P_CARTAO_TABELA_ROLAGEM_01): espaço reservado para a barra de rolagem não cobrir a caixa de seleção. */
+#cards-view>.ledger>#card-statement-panel>.table-wrap{scrollbar-gutter:stable;box-sizing:border-box}
+#card-statement.columns-adjusted :is(th,td).bulk-selection-cell{padding-right:6px}
+/* r30 (P_COLUNA_AJUSTE_REGRESSAO_01): com coluna ajustada pelo usuário, a fatura volta a ter largura própria e rola na horizontal. */
+@media(min-width:769px){#card-statement.columns-adjusted.columns-user-sized{width:max-content;min-width:100%}}
+/* r30 (P_CARTAO_LAYOUT_IGUAL_EXTRATO_01): fatura do cartão com o mesmo padrão visual do Extrato. */
+:root[data-layout="leve"] #workspace #card-statement thead th{padding:12px .4rem;font-size:.74rem;font-weight:560;color:#566878;vertical-align:bottom}
+:root[data-layout="leve"] #workspace #card-statement thead th.resizable-column{padding-inline-end:.85rem}
+:root[data-layout="leve"] #workspace #card-statement tr.leve-day-heading>th{padding:12px 8px 4px;font-size:.72rem;font-weight:500;color:#566878;background:#f7fafc;text-align:left}
+:root[data-layout="leve"] #workspace #card-statement tbody td{padding:.46rem .4rem;font-size:.79rem;border-bottom:1px solid #eef2f5}
+:root[data-layout="leve"] #workspace #card-statement thead th{white-space:nowrap}
+/* r30: Importações feitas e desfazer importação, no padrão de campos agrupados. */
+#import-history{margin:.6rem 0;border-top:1px solid #e6edf1;padding-top:.4rem}
+#import-history>summary{cursor:pointer;font-size:.85rem;color:#566878;padding:.3rem 0}
+.import-history-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.45rem 0;border-bottom:1px solid #eef2f5}
+.import-history-info{display:flex;flex-direction:column;min-width:0}.import-history-info strong{font-weight:500;font-size:.85rem;overflow-wrap:anywhere}
+.import-history-info small,.import-undo-group small{color:#6b7684;font-size:.74rem}
+.import-undo-review{margin:.3rem 0 .8rem;padding:.6rem .75rem;border:1px solid #e6edf1;border-radius:8px;background:#fbfcfd}
+.import-undo-group>summary{cursor:pointer;font-size:.8rem;color:#1b3a52;padding:.25rem 0}
+.import-undo-group ul{list-style:none;margin:0 0 .4rem;padding:0;max-height:220px;overflow:auto}
+.import-undo-group li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:.5rem;align-items:baseline;padding:.25rem 0;border-bottom:1px solid #f0f3f6;font-size:.78rem}
+.import-undo-group li small{grid-column:2/-1}
+.import-undo-blocked>summary,.import-undo-edited>summary{color:#a35a00}
+.import-undo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
+.import-undo-actions label{margin-right:auto;font-size:.78rem;display:flex;align-items:center;gap:.35rem}
+.import-history-note{font-size:.8rem;margin:.3rem 0}.import-history-note.ok{color:#1f7a4d}
+.import-undo-review .negative,#import-history .negative{color:#c0392b}
+/* r30: filtro por portador no cartão. */
+#card-statement tr.member-filter-hidden{display:none!important}
+.card-member-filter{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;font-size:.78rem;color:#566878}
+.card-member-filter select{font-size:.78rem;padding:.2rem .4rem;border:1px solid #dfe6ec;border-radius:6px;background:#fff}
+.card-member-filter-note{display:block;font-size:.74rem;color:#6b7684;margin:.2rem 0 .3rem}
+:root[data-layout="leve"] #workspace #card-statement tr.member-filter-hidden,:root[data-layout="leve"] #workspace #card-statement tr.leve-day-heading.member-filter-hidden{display:none!important}
+/* r30 (P_CARTAO_RESUMO_FIXO_01): o painel Cartão e faturas fica visível ao rolar, como no Extrato. */
+@media(min-width:1181px){:root[data-layout="leve"] #workspace #cards-view .ledger-sidebar{position:sticky;top:calc(var(--leve-header-h,0px) + 8px);align-self:start;max-height:calc(100dvh - var(--leve-header-h,0px) - 16px);overflow:auto}}
+/* r30: Fechar/Reabrir fatura em destaque. */
+#selected-invoice-payments .toolbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#selected-invoice-payments .invoice-close-main{background:#1b3a52;color:#fff;border:1px solid #1b3a52;border-radius:8px;padding:.45rem 1rem;font-weight:500}
+#selected-invoice-payments .invoice-close-main.invoice-reopen{background:#fff;color:#1b3a52}
+#selected-invoice-payments .invoice-pay-link{background:transparent;border:0;color:#2f6f9f;padding:.3rem .2rem;text-decoration:underline}

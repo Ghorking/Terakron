@@ -3459,6 +3459,87 @@
 
   };
   window.addEventListener('terakron:workspace',onImportWorkspace);
+  // 1.0089 r30 (P_IMPORT_DESFAZER_LOTE_01): Importações feitas, com prévia antes de desfazer e Restaurar.
+  {
+    const setup=byId('import-setup');
+    if(setup&&!byId('import-history')){
+      const box=document.createElement('details');box.id='import-history';
+      box.innerHTML='<summary>Importações feitas</summary><div class="import-history-body"><p class="muted">Abra para ver as importações.</p></div>';
+      setup.after(box);
+      const body=box.querySelector('.import-history-body');
+      const day=value=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(value||'');return m?`${m[3]}/${m[2]}/${m[1]}${m[4]?' '+m[4]+':'+m[5]:''}`:'';};
+      const cents=value=>{const span=document.createElement('span');span.textContent=money.format(value/100);if(value<0)span.className='negative';return span;};
+      const call=(action,data)=>request(`/api/workspaces/${workspace}/${action}`,{request_key:crypto.randomUUID(),...data});
+      const note=(text,kind)=>{const p=document.createElement('p');p.className='import-history-note'+(kind?' '+kind:'');p.textContent=text;return p;};
+      const labels={intact:'Serão removidos',edited:'Alterados depois da importação',blocked:'Ficam fora (motivo ao lado)',undone:'Já removidos ao desfazer',gone:'Já excluídos antes'};
+      async function list(){
+        body.replaceChildren(note('Carregando…'));
+        try{
+          const {batches}=await call('import-undo-preview',{batch_id:''});
+          body.replaceChildren();
+          if(!batches.length){body.append(note('Nenhuma importação gravada neste espaço.'));return;}
+          for(const b of batches){
+            const row=document.createElement('div');row.className='import-history-row';
+            const info=document.createElement('div');info.className='import-history-info';
+            const name=document.createElement('strong');name.textContent=b.filename;
+            const meta=document.createElement('small');meta.textContent=`${day(b.created_at)} · ${b.count} lançamento(s)`+(b.undone?` · ${b.undone} removido(s)`:'');
+            info.append(name,meta);
+            const open=document.createElement('button');open.type='button';open.className='icon import-history-open';
+            open.textContent='↶';open.title='Conferir e desfazer esta importação';open.setAttribute('aria-label',open.title+': '+b.filename);
+            open.onclick=()=>review(b.id,row);
+            row.append(info,open);body.append(row);
+          }
+        }catch(error){body.replaceChildren(note(error.message,'form-error'));}
+      }
+      async function review(id,row){
+        body.querySelector('.import-undo-review')?.remove();
+        const panel=document.createElement('div');panel.className='import-undo-review';panel.append(note('Conferindo…'));row.after(panel);
+        try{
+          const quote=await call('import-undo-preview',{batch_id:id});
+          panel.replaceChildren();
+          const groups={};for(const item of quote.items)(groups[item.group]||=[]).push(item);
+          for(const key of ['intact','edited','blocked','undone','gone']){
+            const items=groups[key];if(!items)continue;
+            const group=document.createElement('details');group.className='import-undo-group import-undo-'+key;group.open=key!=='undone'&&key!=='gone';
+            const total=items.reduce((s,i)=>s+i.cents,0);
+            const summary=document.createElement('summary');summary.append(`${labels[key]} · ${items.length} · `,cents(total));group.append(summary);
+            const ul=document.createElement('ul');
+            for(const item of items){
+              const li=document.createElement('li');
+              const d=document.createElement('span');d.textContent=item.day?day(item.day):'';
+              const desc=document.createElement('span');desc.textContent=item.description;
+              li.append(d,desc,cents(item.cents));
+              if(item.reason&&key!=='intact'){const r=document.createElement('small');r.textContent=item.reason;li.append(r);}
+              ul.append(li);
+            }
+            group.append(ul);panel.append(group);
+          }
+          const actions=document.createElement('div');actions.className='import-undo-actions';
+          let include=null;
+          if(groups.edited){const label=document.createElement('label');include=document.createElement('input');include.type='checkbox';label.append(include,' Remover também os alterados');actions.append(label);}
+          const error=note('','form-error');error.hidden=true;
+          const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Fechar';cancel.onclick=()=>panel.remove();
+          actions.append(cancel);
+          if(quote.restorable){
+            const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='Restaurar importação';
+            back.onclick=async()=>{back.disabled=true;try{const r=await call('import-undo-restore',{batch_id:id});
+              panel.replaceChildren(note(`${r.restored} lançamento(s) restaurado(s).`+(r.cards_pending?` Compras de cartão: importe o mesmo arquivo de novo para trazê-las de volta.`:''),'ok'));setTimeout(list,2500);}
+              catch(e){error.textContent=e.message;error.hidden=false;back.disabled=false;}};
+            actions.append(back);
+          }
+          if(groups.intact||groups.edited){
+            const go=document.createElement('button');go.type='button';go.className='danger';go.textContent='Desfazer importação';
+            go.onclick=async()=>{go.disabled=true;try{const r=await call('import-undo',{batch_id:id,expected_signature:quote.signature,include_edited:Boolean(include?.checked)});
+              panel.replaceChildren(note(`${r.removed} lançamento(s) removido(s). Dá para restaurar os de conta por aqui; compras de cartão voltam importando o arquivo de novo.`,'ok'));setTimeout(list,3000);}
+              catch(e){error.textContent=e.message;error.hidden=false;go.disabled=false;}};
+            actions.append(go);
+          }
+          panel.append(actions,error);
+        }catch(error){panel.replaceChildren(note(error.message,'form-error'));}
+      }
+      box.addEventListener('toggle',()=>{if(box.open)list();});
+    }
+  }
   // Carregado sob demanda (r77): assume o espaço de trabalho já aberto.
   {const initial=window.terakronWorkspace?.();if(initial)onImportWorkspace({detail:{workspace:initial}});}
 })();
