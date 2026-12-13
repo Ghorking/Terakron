@@ -303,6 +303,9 @@ class SpreadsheetImport:
     def invoice_month(value):
         from datetime import date
         month = value.isoformat()[:7] if isinstance(value,date) else str(value or '').strip()
+        # 1.0089 r22: vencimento completo (DD/MM/AAAA, padrão MDW 'Venc. Fatura') indica a fatura do mês.
+        if full := re.fullmatch(r'[0-9]{1,2}/([0-9]{1,2})/([0-9]{4})', month):
+            month = f'{full[2]}-{int(full[1]):02d}'
         if short := re.fullmatch(r'([0-9]{1,2})/([0-9]{2}|[0-9]{4})', month):
             number, year = short.groups()
             month = f'{year if len(year)==4 else "20"+year}-{int(number):02d}'

@@ -1167,13 +1167,13 @@ dialog .actions{align-items:center}
  :root[data-layout="leve"] #workspace #ledger-view #entries tbody .bulk-selection-cell input[type=checkbox]::before{inset:-6px}
  :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(>.entry-description)>td.table-actions,
  :root[data-layout="leve"] #workspace #ledger-view #entries tbody tr:has(.mobile-row-actions[open])>td.table-actions{grid-area:1/4/3/5!important;justify-self:center;align-self:center;display:flex;justify-content:center;width:28px!important;min-width:28px!important;margin:0;padding:0}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions{width:28px;min-width:0}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions>summary{width:28px;min-width:28px;height:32px;min-height:32px;padding:0;margin:0}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions[open]>.mobile-row-action-list{position:fixed!important;display:flex;flex-direction:column;align-items:stretch;z-index:60;width:168px!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 96px);overflow:auto;margin:0!important;padding:3px!important;gap:0!important;background:var(--workspace-panel,#fff);border:1px solid var(--workspace-line,#d5e0e6);box-shadow:0 3px 10px #18342e26;box-sizing:border-box}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:28px;height:auto;gap:7px;margin:0!important;padding:2px 6px!important;line-height:1.15}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-action-list>button.icon>.mobile-action-label{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;min-width:0}
- :root[data-layout="leve"] #workspace #ledger-view #entries .mobile-row-actions>summary:focus-visible,
- :root[data-layout="leve"] #workspace #ledger-view #entries .bulk-selection-cell input:focus-visible{outline:2px solid var(--workspace-accent,#286889);outline-offset:2px}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-actions{width:28px;min-width:0}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-actions>summary{width:28px;min-width:28px;height:32px;min-height:32px;padding:0;margin:0}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-actions[open]>.mobile-row-action-list{position:fixed!important;display:flex;flex-direction:column;align-items:stretch;z-index:60;width:168px!important;max-width:calc(100vw - 16px);max-height:calc(100dvh - 96px);overflow:auto;margin:0!important;padding:3px!important;gap:0!important;background:var(--workspace-panel,#fff);border:1px solid var(--workspace-line,#d5e0e6);box-shadow:0 3px 10px #18342e26;box-sizing:border-box}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-action-list>button.icon{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:28px;height:auto;gap:7px;margin:0!important;padding:2px 6px!important;line-height:1.15}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-action-list>button.icon>.mobile-action-label{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;min-width:0}
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .mobile-row-actions>summary:focus-visible,
+ :root[data-layout="leve"] #workspace :is(#ledger-view #entries, #cards-view #card-statement) .bulk-selection-cell input:focus-visible{outline:2px solid var(--workspace-accent,#286889);outline-offset:2px}
 }
 
 /* 1.0089 r10: pop-up dos lançamentos de investimento (P_INV_POPUP_OPERACOES_01). */
@@ -1195,3 +1195,449 @@ body.invest-popup-open{overflow:hidden}
 
 /* 1.0089 r13 (P_LOTE17_17): no celular, o botão principal fica fixo no rodapé do pop-up. */
 @media (max-width:600px){#invest-dialog.invest-popup form .primary{position:sticky;bottom:0;z-index:3;width:100%;box-shadow:0 -8px 12px #fff}}
+
+/* 1.0089 r23: o cabeçalho mobile precisa de espaço para o rótulo inteiro. */
+@media (max-width: 600px) {
+  #workspace :is(#ledger-view #entries, #cards-view #card-statement) thead tr > th.bulk-selection-cell {
+    position: static;
+    inset: auto;
+    flex: 0 1 auto;
+    width: max-content !important;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+    white-space: normal;
+    background: transparent;
+  }
+
+  #workspace :is(#ledger-view #entries, #cards-view #card-statement) thead .bulk-conference-all {
+    flex: none;
+    position: static;
+    inset: auto;
+    margin: 0;
+  }
+
+  #workspace :is(#ledger-view #entries, #cards-view #card-statement) thead .bulk-selection-cell::after {
+    white-space: nowrap;
+  }
+}
+
+/* 1.0089 r24: os lançamentos da fatura seguem a linha compacta do Extrato. */
+#card-statement .invoice-compact-info { display: none; }
+
+@media (max-width: 600px) {
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tbody tr[data-invoice-row] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content 28px 28px !important;
+    grid-template-rows: auto auto;
+    gap: 0 3px;
+    padding: 4px 0;
+    align-items: center;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tr[data-invoice-row] > td {
+    padding: 0 !important;
+    border: 0;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tr[data-invoice-row] > td:not(:is(
+    .invoice-compact-description, .invoice-compact-status, .invoice-compact-value, .invoice-compact-actions, .bulk-selection-cell
+  )) { display: none !important; }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-description {
+    grid-area: 1 / 1 / 3 / 2;
+    display: block;
+    align-self: start;
+    overflow: hidden;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-description-main {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    text-overflow: ellipsis;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-description > :is(.invoice-mobile, .invoice-mobile-balance) {
+    display: none !important;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-info {
+    display: block;
+    font-size: .75rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-value {
+    grid-area: 1 / 2;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-status {
+    grid-area: 2 / 2;
+    display: block;
+    text-align: right;
+    align-self: start;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement .invoice-compact-status .entry-state { white-space: nowrap; }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tr[data-invoice-row] > td.bulk-selection-cell {
+    grid-area: 1 / 3 / 3 / 4 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    justify-self: center;
+    min-width: 28px !important;
+    min-height: 32px;
+    margin: 0 !important;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tbody .bulk-conference-check {
+    appearance: auto;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+  }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tbody .bulk-conference-check::before { inset: -6px; }
+
+  :root[data-layout="leve"] #workspace #cards-view #card-statement tr[data-invoice-row] > td.invoice-compact-actions {
+    grid-area: 1 / 4 / 3 / 5;
+    display: flex;
+    justify-content: center;
+    align-self: center;
+  }
+}
+
+/* 1.0089 r25: metas, realizado e restante no Orçamento mobile. */
+#budget-summary-toggle { display: none; }
+
+@media (max-width: 600px) {
+  #workspace #budget-view .budget-filters {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
+  }
+
+  #workspace #budget-view .budget-filters label { display: block; margin: 0 0 4px; }
+  #workspace #budget-view .budget-filters :is(.month-navigation, select) { height: 36px; }
+  #workspace #budget-view .budget-filters :is(input, button) { height: 36px; }
+  #workspace #budget-view #budget-kind { font-size: .72rem; padding-inline-start: 6px; }
+
+  #workspace #budget-table:not([hidden]),
+  #workspace #budget-table tbody { display: block; }
+
+  #workspace #budget-table thead { display: block; }
+  #workspace #budget-table thead tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #workspace #budget-table thead th { width: auto !important; min-width: 0; text-align: start; }
+  #workspace #budget-table thead th .column-filter-button { padding-inline: 1px; font-size: .65rem; }
+  #workspace #budget-table thead th .column-query { max-width: 100%; min-width: 0; }
+  #workspace #budget-table thead th:is(.budget-type, .table-actions), #budget-balance-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #workspace #budget-table :is(.budget-root, .budget-child):not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 6px;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--workspace-line);
+  }
+
+  #workspace #budget-table .budget-child:not([hidden]) {
+    margin-inline-start: 9px;
+    padding-inline-start: 7px;
+    border-inline-start: 2px solid var(--workspace-line);
+  }
+
+  #workspace #budget-table :is(.budget-root, .budget-child) > td {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  #workspace #budget-table :is(.budget-root, .budget-child) > :first-child {
+    grid-area: 1 / 1 / 2 / 4;
+    padding-inline-end: 76px;
+    align-self: center;
+  }
+
+  #workspace #budget-table .budget-category-name { display: block; font-weight: 600; line-height: 1.25; }
+  #workspace #budget-table .budget-type-mobile { display: block; margin-top: 2px; }
+  #workspace #budget-table :is(.budget-root, .budget-child) > .budget-type { display: none; }
+  #workspace #budget-table :is(.budget-root, .budget-child) > :first-child .budget-progress {
+    margin-top: 6px;
+    margin-inline-end: -76px;
+  }
+
+  #workspace #budget-table :is(.budget-root, .budget-child) > .amount,
+  #budget-balance-table tbody td[data-mobile-metric] {
+    grid-row: 2;
+    padding: 4px;
+    text-align: start;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    background: var(--workspace-tint);
+    border-radius: 3px;
+  }
+
+  #workspace #budget-table td[data-mobile-metric]::before,
+  #budget-balance-table tbody td[data-mobile-metric]::before {
+    content: attr(data-mobile-metric);
+    display: block;
+    color: var(--workspace-secondary);
+    font-size: .66rem;
+    font-weight: 500;
+  }
+
+  #workspace #budget-table .budget-money-value,
+  #budget-balance-table .budget-money-value { white-space: nowrap; font-weight: 600; }
+
+  #workspace #budget-table :is(.budget-root, .budget-child) > .table-actions {
+    display: flex;
+    grid-area: 1 / 3 / 2 / 4;
+    justify-content: flex-end;
+    align-self: start;
+    gap: 2px;
+  }
+
+  #workspace #budget-table td.table-actions button.icon { min-width: 36px; min-height: 36px; }
+
+  #workspace #budget-table .budget-entry-row:not([hidden]),
+  #workspace #budget-table .budget-entry-row:not([hidden]) > td { display: block; width: auto; }
+  #workspace #budget-table .budget-entry-row > td { padding: 4px 4px 4px 10px; }
+  #workspace #budget-table .budget-entry-list { list-style: none; padding: 0; }
+  #workspace #budget-table .budget-entry-list li { align-items: start; font-size: .77rem; }
+  #workspace #budget-table .budget-entry-list .entry-description-action { text-align: left; overflow-wrap: anywhere; }
+  #workspace #budget-table .budget-entry-list .amount { white-space: nowrap; }
+
+  #budget-summary-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #budget-summary-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    text-align: start;
+  }
+  #budget-summary-toggle[aria-expanded="false"] + #budget-summary-groups { display: none; }
+  #budget-summary-toggle[aria-expanded="true"] > span { transform: rotate(180deg); }
+
+  #budget-balance-table, #budget-balance-table tbody { display: block; }
+  #budget-balance-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  #budget-balance-table tbody td { border: 0; min-width: 0; }
+  #budget-balance-table tbody td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  #budget-balance-table tbody td[data-mobile-metric] { font-size: .7rem; }
+
+  #budget-dialog { box-sizing: border-box; width: min(100% - 24px, 30rem); }
+  #budget-form > .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    justify-content: flex-end;
+    padding: 6px 0;
+    background: var(--workspace-panel, #fff);
+    border-top: 1px solid var(--workspace-line);
+  }
+}
+
+/* 1.0089 r26: filtros, recorrências e formulários no celular. */
+#budget-type-picker, .budget-mobile-empty, .budget-recurring-mobile, #invoice-search-clear { display: none; }
+
+@media (max-width: 600px) {
+  #workspace #budget-view .budget-month-summary { grid-row: 2; margin: 2px 0 6px; }
+  #workspace #budget-view .budget-list { grid-row: 3; }
+  #workspace #budget-view .budget-filters > div:has(#budget-type-picker) > select { display: none; }
+  #budget-type-picker { display: block; position: relative; min-width: 0; }
+  #budget-type-picker summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 4px 7px;
+    border: 1px solid var(--workspace-control-line, #c4d3dc);
+    border-radius: 7px;
+    background: var(--workspace-panel, white);
+    color: var(--workspace-text, inherit);
+    font-size: .75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  #budget-type-picker summary::-webkit-details-marker { display: none; }
+  #budget-type-picker .budget-type-options {
+    position: absolute;
+    z-index: 8;
+    inset-inline: 0;
+    margin: 4px 0 0;
+    padding: 2px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 7px;
+    background: var(--workspace-panel, white);
+    box-shadow: 0 4px 12px #18342e22;
+  }
+  #workspace #budget-type-picker .budget-type-options button {
+    width: 100%;
+    height: auto;
+    min-height: 34px;
+    padding: 5px 6px;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    font-size: .75rem;
+  }
+  #workspace #budget-type-picker .budget-type-options button[aria-pressed="true"] { background: var(--workspace-tint); font-weight: 600; }
+  #workspace #budget-view .statement-header > .toolbar { align-items: center; flex-wrap: nowrap; }
+
+  #workspace #budget-view .budget-recurring-mobile {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    align-items: baseline;
+    margin: 3px 0 1px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--workspace-tint);
+    color: var(--workspace-text, #25394b);
+    font-size: .7rem;
+    line-height: 1.3;
+  }
+  #budget-view .budget-recurring-mobile strong { white-space: nowrap; color: inherit; }
+  #budget-view .budget-recurring-mobile + .budget-series-options { display: inline-block; }
+  #budget-view .budget-scheduled.budget-recurring-desktop { display: none; }
+  #budget-table td[data-empty-meta] .budget-mobile-empty { display: inline; color: var(--workspace-secondary); }
+  #budget-table td[data-empty-meta] > :first-child { display: none; }
+
+  #budget-view .budget-chart .leve-budget-bars li > div:first-child { display: grid; gap: 1px; }
+  #budget-view .budget-chart .leve-budget-bars li > div:first-child > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+  #budget-schedule-months label.budget-month-check {
+    min-height: 36px;
+    padding: 3px 5px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 5px;
+  }
+  #budget-schedule-months label:has(input:checked) { background: var(--workspace-tint); }
+  #budget-schedule-form > .actions, .column-settings-dialog > .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    justify-content: flex-end;
+    padding-block: 6px;
+    background: var(--workspace-panel, white);
+    border-top: 1px solid var(--workspace-line);
+  }
+  #budget-table .column-filter-button[data-active="true"] {
+    color: var(--workspace-accent-ink, #245a80);
+    background: var(--workspace-tint);
+    outline: 1px solid currentColor;
+    border-radius: 4px;
+  }
+
+  :is(#invoice-search-dialog, #invoice-filter-dialog, #movement-search-dialog, .column-settings-dialog):modal {
+    box-sizing: border-box;
+    width: min(360px, calc(100vw - 24px));
+    padding: 12px 14px;
+  }
+  :is(#invoice-search-dialog, #invoice-filter-dialog, #movement-search-dialog, .column-settings-dialog) h2 {
+    font-size: 1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  :is(#invoice-search-dialog, #invoice-filter-dialog, #movement-search-dialog) :is(input:not([type=checkbox]), select) {
+    font-size: .82rem;
+    min-height: 36px;
+    padding-block: 4px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #movement-search-form .split:has([name="start"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #movement-search-form .split:has([name="start"]) > label { min-width: 0; }
+  #movement-search-form .split:has([name="start"]) input { width: 100%; }
+  #invoice-search-clear:not([hidden]) { display: inline-flex; }
+  .column-settings-dialog .column-choice button { min-width: 34px; min-height: 36px; padding: 3px; }
+  .column-settings-dialog .column-choice label { min-width: 0; overflow-wrap: anywhere; }
+
+  #import-column-dialog .table-wrap { min-width: 0; }
+  #import-column-dialog table { min-width: 0; table-layout: fixed; }
+  #import-column-dialog tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #import-column-dialog td { min-width: 0; overflow-wrap: anywhere; }
+  #import-column-dialog select { box-sizing: border-box; max-width: 100%; }
+  .mobile-required-note { display: block; color: #9a4800; font-size: .75rem; }
+  [data-mobile-required],
+  #import-column-rows tr[data-mapping-conflict] select { outline: 2px solid #b35308; outline-offset: -1px; }
+  #import-column-error:not(:empty) { color: #9a4800; font-weight: 550; }
+}
+
+/* 1.0089 r27: resumo mais baixo e ações de formulários ao alcance no celular. */
+@media (max-width: 600px) {
+  #workspace #budget-view .budget-month-summary { padding: 0 8px; margin-block: 0 4px; }
+  #workspace #budget-view #budget-summary-toggle {
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 4px;
+    border: 0;
+    text-decoration: none;
+  }
+  #budget-summary-toggle > span { display: inline-block; margin-top: 3px; line-height: 1; }
+  #budget-summary-groups { padding: 0 4px 8px; }
+  #budget-summary-groups:empty { padding: 0; }
+
+  #import-profile > .row { flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  #import-preview-column-tools { display: flex; justify-content: flex-end; margin: 8px 0 4px; }
+  #import-preview-column-tools[hidden] { display: none; }
+  :is(#import-review-columns, #import-review-columns-preview, #import-review-columns-credit) {
+    min-height: 36px;
+    white-space: normal;
+  }
+
+  :is(#account-dialog, #category-dialog, #entry-dialog, #purchase-dialog,
+      #payment-dialog, #card-refund-dialog, #card-dialog, #account-type-migration-dialog,
+      #import-correction-dialog, #bulk-ledger-state-dialog) > form > .actions,
+  #export-dialog > .actions,
+  #import-comparison-dialog > .import-comparison-card > .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 7px 0;
+    border-top: 1px solid var(--workspace-line, #d8e3e8);
+    background: var(--workspace-panel, var(--panel, #fff));
+  }
+}

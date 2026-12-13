@@ -57,6 +57,13 @@ def _unit(total, quantity, field):
 
 def attach_values(db, result):
     assets = {a['id']: a for a in result['assets'] if a['active'] and a['kind'] in PRODUCTS}
+    # 1.0089 r22 (P_EDITAR_PRECO_MEDIO_01): o preço médio gravado da posição inicial volta ao abrir Editar ativo.
+    if table_exists(db, 'investment_position_costs'):
+        costs = {(a, s, d): p for a, s, d, p in db.execute('SELECT account, asset, day, average_price FROM investment_position_costs')}
+        for row in result['positions']:
+            price = costs.get((row['account'], row['asset'], row['day']))
+            if price not in (None, ''):
+                row['average_price'] = price
     quotes = {(q['asset'], q['day']):q['price'] for q in result['quotes'] if q['source'] == SOURCE}
     for row in result['positions']:
         asset = assets.get(row['asset'])

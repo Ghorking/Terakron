@@ -55,10 +55,16 @@ def bundled_prices():
 
 
 @lru_cache(maxsize=10)
+def _online_prices(day, cache_period, options):
+    # 1.0089 r22 (P_COTACAO_FECHAMENTO_01): 2 s era pouco para baixar o arquivo diário da B3, e a falha
+    # ficava guardada por 15 minutos; a página caía na cotação de um pregão anterior. Falhas não são guardadas.
+    data = download_daily(date.fromisoformat(day), timeout=12)
+    return {key:(price,SOURCE) for key,price in parse_closing_prices(data, day, options=options).items()}
+
+
 def online_prices(day, cache_period, *, options=False):
     try:
-        data = download_daily(date.fromisoformat(day), timeout=2)
-        return {key:(price,SOURCE) for key,price in parse_closing_prices(data, day, options=options).items()}
+        return _online_prices(day, cache_period, options)
     except (OSError, ValueError, BadZipFile):
         return {}
 

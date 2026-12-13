@@ -2356,6 +2356,136 @@ function appendBudgetProgress(container,planned,actual,kind){
   container.append(group);
 }
 
+function labelBudgetAmount(cell, label) {
+  const value = document.createElement('span');
+  const original = cell.textContent;
+  const partial = original.startsWith('Parcial: ');
+  if (original.includes('R$')) value.className = 'budget-money-value';
+  value.textContent = partial ? original.slice('Parcial: '.length) : original;
+  cell.dataset.mobileMetric = label;
+  cell.replaceChildren(value);
+  if (partial) cell.prepend('Parcial: ');
+  if (label === 'Meta' && original === '—') {
+    cell.dataset.emptyMeta = '';
+    appendSecondary(cell, 'budget-mobile-empty', 'Sem meta');
+  }
+}
+
+const budgetSummaryToggle = byId('budget-summary-toggle');
+budgetSummaryToggle.addEventListener('click', () => {
+  const expanded = budgetSummaryToggle.getAttribute('aria-expanded') === 'true';
+  budgetSummaryToggle.setAttribute('aria-expanded', String(!expanded));
+});
+
+const budgetPhone = matchMedia('(max-width: 600px)');
+function fitBudgetKindLabel() {
+  byId('budget-kind').options[0].textContent = budgetPhone.matches ? 'Todos os tipos' : 'Receitas e despesas';
+}
+budgetPhone.addEventListener('change', fitBudgetKindLabel);
+fitBudgetKindLabel();
+
+// Controles compactos do Orçamento. O seletor original continua sendo a fonte do filtro.
+const budgetFilterPhone = matchMedia('(max-width: 600px)');
+const budgetKindFilter = byId('budget-kind');
+const budgetTypePicker = document.createElement('details');
+budgetTypePicker.id = 'budget-type-picker';
+const budgetTypeSummary = document.createElement('summary');
+const budgetTypeSelected = document.createElement('span');
+const budgetTypeCaret = document.createElement('span');
+budgetTypeCaret.setAttribute('aria-hidden', 'true');
+budgetTypeCaret.textContent = '⌄';
+budgetTypeSummary.append(budgetTypeSelected, budgetTypeCaret);
+const budgetTypeOptions = document.createElement('div');
+budgetTypeOptions.className = 'budget-type-options';
+for (const option of budgetKindFilter.options) {
+  const choice = document.createElement('button');
+  choice.type = 'button';
+  choice.dataset.kind = option.value;
+  choice.textContent = option.value ? option.textContent : 'Todos os tipos';
+  choice.addEventListener('click', () => {
+    if (budgetKindFilter.value !== choice.dataset.kind) {
+      budgetKindFilter.value = choice.dataset.kind;
+      budgetKindFilter.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    budgetTypePicker.open = false;
+    budgetTypeSummary.focus();
+  });
+  budgetTypeOptions.append(choice);
+}
+budgetTypePicker.append(budgetTypeSummary, budgetTypeOptions);
+budgetKindFilter.after(budgetTypePicker);
+
+function syncBudgetTypePicker() {
+  const text = budgetKindFilter.value ? budgetKindFilter.selectedOptions[0].textContent : 'Todos os tipos';
+  budgetTypeSelected.textContent = text;
+  budgetTypeSummary.setAttribute('aria-label', 'Tipo: ' + text);
+  for (const button of budgetTypeOptions.children) {
+    button.setAttribute('aria-pressed', String(button.dataset.kind === budgetKindFilter.value));
+  }
+}
+
+budgetKindFilter.addEventListener('change', syncBudgetTypePicker);
+budgetTypePicker.addEventListener('toggle', syncBudgetTypePicker);
+budgetFilterPhone.addEventListener('change', () => { budgetTypePicker.open = false; });
+budgetTypePicker.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !budgetTypePicker.open) return;
+  event.stopPropagation();
+  budgetTypePicker.open = false;
+  budgetTypeSummary.focus();
+});
+document.addEventListener('pointerdown', event => {
+  if (budgetTypePicker.open && !budgetTypePicker.contains(event.target)) budgetTypePicker.open = false;
+});
+syncBudgetTypePicker();
+
+function appendRecurringBudgetNotice(category, row) {
+  const notice = document.createElement('span');
+  notice.className = 'budget-recurring-mobile';
+  const label = document.createElement('span');
+  label.textContent = row.kind === 'expense' ? 'Despesa recorrente prevista' : 'Receita recorrente prevista';
+  const amount = document.createElement('strong');
+  amount.textContent = money.format(Math.abs(row.scheduled) / 100);
+  notice.append(label, amount);
+  category.append(notice);
+}
+
+// Complementa a validação nativa nos formulários usados para lançar e revisar compras.
+const mobileFieldNotes = new WeakMap();
+let mobileFieldNoteCount = 0;
+document.addEventListener('invalid', event => {
+  const field = event.target;
+  if (!budgetFilterPhone.matches || !field.closest('#purchase-form, #entry-form, #import-form') || !field.validity?.valueMissing) return;
+  const label = field.closest('label') || field.labels?.[0];
+  if (!label || mobileFieldNotes.has(field)) return;
+  const note = document.createElement('span');
+  note.className = 'mobile-required-note';
+  note.id = 'mobile-required-' + (++mobileFieldNoteCount);
+  note.textContent = 'Preencha este campo.';
+  const before = field.getAttribute('aria-describedby');
+  field.setAttribute('aria-describedby', [before, note.id].filter(Boolean).join(' '));
+  field.setAttribute('data-mobile-required', '');
+  const invalid = field.getAttribute('aria-invalid');
+  field.setAttribute('aria-invalid', 'true');
+  label.append(note);
+  mobileFieldNotes.set(field, { note, before, invalid });
+}, true);
+
+function clearMobileFieldNote(event) {
+  const field = event.target;
+  const saved = mobileFieldNotes.get(field);
+  if (!saved || field.validity.valueMissing) return;
+  saved.note.remove();
+  field.removeAttribute('data-mobile-required');
+  if (saved.invalid === null) field.removeAttribute('aria-invalid');
+  else field.setAttribute('aria-invalid', saved.invalid);
+  if (saved.before) field.setAttribute('aria-describedby', saved.before);
+  else field.removeAttribute('aria-describedby');
+  mobileFieldNotes.delete(field);
+}
+document.addEventListener('input', clearMobileFieldNote);
+document.addEventListener('change', clearMobileFieldNote);
+
+
 function renderBudgetSummary(report,scope){
   const summary=byId('budget-month-summary'), groups=byId('budget-summary-groups');
   groups.replaceChildren();
@@ -2407,6 +2537,7 @@ function renderBudgetSummary(report,scope){
 const expandedBudgetEntries=new Set();
 let expandedBudgetEntryMonth=null;
 function renderBudget(report) {
+  syncBudgetTypePicker();
   cancelBudgetDetailReads();
   if(expandedBudgetEntryMonth!==report.month){
     expandedBudgetEntryMonth=report.month;
@@ -2426,10 +2557,14 @@ function renderBudget(report) {
     line.className = child ? 'budget-child' : 'budget-root';
     const category = line.insertCell();
     category.setAttribute('role','rowheader');
-    category.textContent = row.name + (row.archived ? ' (arquivada)' : '');
+    const categoryName = document.createElement('span');
+    categoryName.className = 'budget-category-name';
+    categoryName.textContent = row.name + (row.archived ? ' (arquivada)' : '');
+    category.append(categoryName);
     appendSecondary(category, 'budget-type-mobile', types[row.kind]);
     if (row.scheduled) {
-      appendSecondary(category, 'budget-scheduled' + (row.kind === 'expense' ? ' negative' : ''), 'Recorrências previstas: ' + money.format((row.kind === 'expense' ? -1 : 1) * row.scheduled / 100));
+      appendRecurringBudgetNotice(category,row);
+      appendSecondary(category, 'budget-scheduled budget-recurring-desktop' + (row.kind === 'expense' ? ' negative' : ''), 'Recorrências previstas: ' + money.format((row.kind === 'expense' ? -1 : 1) * row.scheduled / 100));
       // 1.0088 r38: abre as opções das séries desta categoria (e subcategorias).
       const options = document.createElement('button');
       options.type = 'button'; options.className = 'link-button budget-series-options'; options.textContent = 'Opções das séries';
@@ -2442,11 +2577,12 @@ function renderBudget(report) {
     const type = line.insertCell();
     type.className = 'budget-type';
     type.textContent = types[row.kind];
-    for (const value of [row.planned, row.actual, row.remaining]) {
+    for (const [label, value] of [['Meta', row.planned], ['Realizado', row.actual], ['Restante', row.remaining]]) {
       const cell = line.insertCell();
       cell.className = 'amount';
       if (value === null) cell.textContent = '—';
       else signed(value, cell);
+      labelBudgetAmount(cell, label);
     }
     const actions = line.insertCell();
     actions.className = 'table-actions';
@@ -5109,7 +5245,7 @@ let importUiLoading=null;
 function loadImportUi(){
   if(window.TeraKronImportRules)return Promise.resolve();
   return importUiLoading??=new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='/import-ui.js';script.defer=true;
+    const script=document.createElement('script');script.src='/import-ui.js?notas=159';script.defer=true;
     script.onload=()=>resolve();
     script.onerror=()=>{importUiLoading=null;script.remove();reject(new Error('Não foi possível abrir a importação. Confira a conexão e tente novamente.'));};
     document.head.append(script);
@@ -6145,6 +6281,39 @@ window.matchMedia('(max-width:600px)').addEventListener('change',event=>{
 
 byId('card-invoice-month').value=currentFinanceDay().slice(0,7);
 byId('card-invoice-month').addEventListener('change',()=>loadCardInvoiceStatement());
+function appendInvoiceCompactInfo(description, item, cardName, category, parent, contact) {
+  const title = description.firstChild;
+  if (!title || title.nodeType === Node.TEXT_NODE) {
+    const label = document.createElement('span');
+    label.className = 'invoice-description-main';
+    label.textContent = title?.textContent || item.description;
+    if (title) title.replaceWith(label);
+    else description.prepend(label);
+  } else {
+    title.classList.add('invoice-description-main');
+  }
+
+  const details = document.createElement('details');
+  details.className = 'entry-compact-info invoice-compact-info';
+  const summary = document.createElement('summary');
+  const installment = description.querySelector('.invoice-mobile').textContent || item.installment_label;
+  summary.textContent = [cardName, installment || item.kind_label].filter(Boolean).join(' · ') || 'Detalhes';
+  const metadata = [
+    item.description,
+    item.kind_label,
+    installment,
+    (category && [parent?.label, category.label].filter(Boolean).join(' / ')) || (item.category_id && 'Categoria não disponível'),
+    contact || (item.contact_id && 'Contato não disponível'),
+    item.due && 'Vencimento: ' + item.due.split('-').reverse().join('/'),
+  ];
+  const expanded = document.createElement('div');
+  expanded.textContent = metadata.filter(Boolean).join(' · ');
+  const balance = description.querySelector('.invoice-mobile-balance');
+  if (balance) expanded.append(balance.cloneNode(true));
+  details.append(summary, expanded);
+  description.append(details);
+}
+
 async function loadCardInvoiceStatement(offset=0) {
   const version=++invoiceStatementVersion,owner=workspace,card=byId('card-select').value,month=byId('card-invoice-month').value;
   const membersReady=cardMembersReady;
@@ -6174,15 +6343,15 @@ async function loadCardInvoiceStatement(offset=0) {
       const dayText=item.day?item.day.split('-').reverse().join('/'):'Sem data';
       if(dayText!==leveDay){const heading=table.tBodies[0].insertRow();heading.className='leve-day-heading';heading.dataset.memberGroup=member;heading.dataset.leveDay=dayText;const cell=document.createElement('th');cell.scope='rowgroup';cell.colSpan=100;cell.textContent=dayText;heading.append(cell);}
       const row=table.tBodies[0].insertRow();row.dataset.memberGroup=member;row.dataset.leveDay=dayText;row.classList.add(dayText!==leveDay?'leve-day-start':'leve-day-repeat');leveDay=dayText;row.insertCell().textContent=dayText;
-      const description = row.insertCell();
+      const description = row.insertCell(); description.className = 'invoice-compact-description';
       description.textContent = item.description;
       const dueCell=row.insertCell();dueCell.hidden=true;dueCell.textContent=item.due.split('-').reverse().join('/');
-      const badge=document.createElement('span');badge.className='entry-state';badge.dataset.state=item.state;badge.textContent=item.state;row.insertCell().append(badge);
+      const badge=document.createElement('span');badge.className='entry-state';badge.dataset.state=item.state;badge.textContent=item.state;const status = row.insertCell(); status.className = 'invoice-compact-status'; status.append(badge);
       row.insertCell().textContent=item.installment_label;
       row.dataset.invoiceRow='1';const mobile=document.createElement('small');mobile.className='invoice-mobile';mobile.textContent=item.occurrence_number?'Fixa '+item.occurrence_number+'/'+(item.occurrence_total??'∞'):item.kind==='purchase'?'Parcela '+item.number+'/'+item.total:'';description.append(mobile);
-      const value=row.insertCell();value.className='amount';signed(item.cents,value);
+      const value=row.insertCell();value.className='amount invoice-compact-value';signed(item.cents,value);
       const balance=row.insertCell();balance.className='amount';if(item.balance_cents===null){balance.textContent='—';}else{signed(item.balance_cents,balance);const small=document.createElement('span');small.className='invoice-mobile-balance';small.append('Saldo acumulado da fatura inteira: ');const amount=document.createElement('strong');signed(item.balance_cents,amount);small.append(amount);description.append(small);}
-      const actionCell=row.insertCell();const actions=document.createElement('div');actions.className='invoice-actions toolbar';actionCell.append(actions);
+      const actionCell=row.insertCell();actionCell.className='invoice-compact-actions';const actions=document.createElement('div');actions.className='invoice-actions toolbar';actionCell.append(actions);
       const selectedCard=cardCatalog.get(card);
       const activeRow=()=>row.isConnected&&workspace===owner&&byId('card-select').value===card&&byId('card-invoice-month').value===month
         &&!byId('card-statement-panel').hidden&&!byId('cards-view').hidden;
@@ -6253,6 +6422,7 @@ async function loadCardInvoiceStatement(offset=0) {
       const contactCell = row.insertCell();
       contactCell.className = 'invoice-contact';
       contactCell.textContent = contacts.get(item.contact_id) || (item.contact_id ? 'Contato não disponível' : '—');
+      appendInvoiceCompactInfo(description, item, selectedCard?.name, category, parent, contacts.get(item.contact_id));
       {const payment=item.kind==='payment'&&selectedCard?.active&&item.entry_id!=null;const check=appendBulkConference(row,item,payment?item.entry_id:item.kind==='purchase'&&selectedCard?.active&&!item.fixed_series_id?item.purchase_id:null);if(payment)check.dataset.ledger='1';}
     }
     updateBulkConference(table);
@@ -6624,6 +6794,16 @@ function openCardPurchaseClone(purchase){
 }
 
 let cardSearchTimer=0;
+const invoiceSearch = byId('card-statement-search');
+const invoiceSearchClear = byId('invoice-search-clear');
+const updateInvoiceSearchClear = () => { invoiceSearchClear.hidden = !invoiceSearch.value; };
+invoiceSearch.addEventListener('input', updateInvoiceSearchClear);
+byId('invoice-search-open').addEventListener('click', updateInvoiceSearchClear);
+invoiceSearchClear.addEventListener('click', () => {
+  invoiceSearch.value = '';
+  invoiceSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  invoiceSearch.focus();
+});
 const invoiceFilterDialog=byId('invoice-filter-dialog');
 const invoiceFilterFields=['card-statement-state','card-statement-order','card-statement-flow'];
 let invoiceFilterDraft=null;
@@ -8388,7 +8568,7 @@ removalForm.addEventListener('submit',async event=>{
     openInvoiceMenu=menu;
   }
   function positionInvoiceMenu(menu){
-    if(media.matches&&menu?.closest('table')?.id==='entries'){
+    if(media.matches&&(menu?.closest('table')?.id==='entries'||(menu?.classList.contains('invoice-row-menu')&&document.documentElement.dataset.layout==='leve'))){
       positionStatementMenu(menu);return;
     }
     if(!menu?.isConnected||!menu.open||media.matches)return;
@@ -8440,6 +8620,10 @@ removalForm.addEventListener('submit',async event=>{
         const label=document.createElement('span');label.className='mobile-action-label';
         label.dataset.fullLabel=button.getAttribute('aria-label')||button.title||'Ação';
         label.dataset.shortLabel=host.closest('table')?.id==='entries'?(label.dataset.fullLabel.startsWith('Clonar')?'Clonar lançamento':label.dataset.fullLabel.replace(/^(Editar|Copiar|Excluir)(?:\s.+)?$/,'$1')):label.dataset.fullLabel;
+        if(invoice&&document.documentElement.dataset.layout==='leve'){
+          const action=label.dataset.fullLabel;
+          label.dataset.shortLabel=action.replace(/^(Editar compra|Clonar compra|Excluir compra|Conciliar compra|Desfazer conciliação|Confirmar compra|Ver parcelas|Conferir estornos|Voltar compra a previsto|Consultar crédito)(?: de |: | ).+$/,'$1');
+        }
         label.textContent=media.matches?label.dataset.shortLabel:label.dataset.fullLabel;
         button.append(label);list.append(button);
         button.addEventListener('click',()=>{
@@ -8729,7 +8913,7 @@ budgetBalanceButton.addEventListener('click',async()=>{
  try{const report=await api(`/api/workspaces/${owner}/budget/${month}`,undefined,request.signal);if(!current())return;
   const summary=report.summary;if(!summary)throw new Error('Resumo indisponível nesta consulta.');
   byId('budget-balance-status').textContent=month.split('-').reverse().join('/')+' · Orçado e realizado do mês.';
-  for(const [label,row] of [['Receitas',summary.income],['Despesas',summary.expense],['Saldo',summary.balance]]){const tr=document.createElement('tr');tr.insertCell().textContent=label;const target=tr.insertCell();if(row.planned===null)target.textContent='Sem meta completa';else{signed(row.planned,target);if(row.complete===false)target.prepend('Parcial: ');}signed(row.actual,tr.insertCell());const delta=tr.insertCell();if(row.planned===null||row.complete===false)delta.textContent='—';else signed(row.actual-row.planned,delta);byId('budget-balance-table').tBodies[0].append(tr);}
+  for(const [label,row] of [['Receitas',summary.income],['Despesas',summary.expense],['Saldo',summary.balance]]){const tr=document.createElement('tr');tr.insertCell().textContent=label;const target=tr.insertCell();if(row.planned===null)target.textContent='Sem meta completa';else{signed(row.planned,target);if(row.complete===false)target.prepend('Parcial: ');}signed(row.actual,tr.insertCell());const delta=tr.insertCell();if(row.planned===null||row.complete===false)delta.textContent='—';else signed(row.actual-row.planned,delta);['Orçado','Realizado','Diferença'].forEach((label,index)=>labelBudgetAmount(tr.cells[index+1],label));byId('budget-balance-table').tBodies[0].append(tr);}
   drawBudgetComparison(summary);
  }catch(error){if(current())byId('budget-balance-status').textContent=error.message;}
  finally{if(budgetBalanceRequest===request)budgetBalanceRequest=null;}
@@ -14573,6 +14757,9 @@ function configureTableHeaders(table){
   }
   function clearColumnQueries(){
     queries.clear();row.querySelectorAll('.column-query').forEach(i=>{i.value='';i.hidden=true;});
+    if (key === 'budget-table') {
+      row.querySelectorAll('.column-filter-button[data-active]').forEach(button => delete button.dataset.active);
+    }
   }
   function restore(){
     clearColumnQueries();
@@ -14752,7 +14939,12 @@ function configureTableHeaders(table){
         clearTimeout(statementColumnTimer);
       });
     }else{
-      field.oninput=()=>{const q=field.value.trim().toLocaleLowerCase('pt-BR');if(q)queries.set(i,q);else queries.delete(i);filterRows();};
+      field.oninput=()=>{
+        const q=field.value.trim().toLocaleLowerCase('pt-BR');
+        if(q)queries.set(i,q);else queries.delete(i);
+        if(key==='budget-table')button.dataset.active=String(Boolean(q));
+        filterRows();
+      };
     }
     h.append(button,field);
     }
@@ -14827,6 +15019,17 @@ function configureTableHeaders(table){
   if(toolbar)toolbar.prepend(gear);
   else if(key==='import-preview')table.parentElement.before(gear);
   else table.insertAdjacentElement('beforebegin',gear);
+  if (key === 'budget-table') {
+    const toolbar = byId('budget-view').querySelector('.statement-header > .toolbar');
+    const desktopHome = document.createComment('Configuração das colunas do Orçamento');
+    gear.before(desktopHome);
+    const placeGear = () => {
+      if (budgetFilterPhone.matches) toolbar.append(gear);
+      else desktopHome.after(gear);
+    };
+    placeGear();
+    budgetFilterPhone.addEventListener('change', placeGear);
+  }
   gear.onclick=()=>{
     const dialog=document.createElement('dialog');
     dialog.className='column-settings-dialog';
@@ -15707,4 +15910,29 @@ byId('legacy-invite-open').addEventListener('click',()=>{
   const start=()=>{const view=document.getElementById('investments-view');if(!view)return;decorate(view);
     new MutationObserver(()=>{clearTimeout(view._sortTimer);view._sortTimer=setTimeout(()=>decorate(view),160);}).observe(view,{childList:true,subtree:true});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+// 1.0089 r22 (P_CAMPO_FALTANTE_DESTAQUE_01): ao salvar com campo obrigatório vazio ou inválido, o campo e o rótulo
+// ficam em laranja e uma mensagem curta diz o que falta; some quando o campo é corrigido.
+(()=>{
+  const labelOf=field=>{const label=field.closest('label')||(field.id&&document.querySelector('label[for="'+CSS.escape(field.id)+'"]'));
+    const text=(label?.childNodes[0]?.textContent||label?.textContent||field.getAttribute('aria-label')||field.name||'').replace(/\*/g,'').trim();return [label,text];};
+  // Só reage a uma tentativa de salvar (clique ou Enter), não a checagens silenciosas do código.
+  let attempt=0;document.addEventListener('click',e=>{if(e.target.closest?.('button:not([type=button]),input[type=submit]'))attempt=Date.now();},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')attempt=Date.now();},true);
+  document.addEventListener('invalid',event=>{const field=event.target;if(!(field instanceof HTMLElement)||!field.matches('input,select,textarea'))return;
+    if(Date.now()-attempt>1500)return;
+    event.preventDefault();
+    const form=field.form;const first=form&&[...form.elements].find(el=>el.matches?.(':invalid'));
+    const [label,text]=labelOf(field);field.classList.add('field-missing');label?.classList.add('field-missing-label');
+    // No celular, os formulários de lançamento já recebem a nota própria (mobile-required-note); evita duas mensagens.
+    if(field.hasAttribute('data-mobile-required')){if(field===first){field.scrollIntoView({block:'center',behavior:'smooth'});field.focus({preventScroll:true});}return;}
+    let note=field.parentElement.querySelector(':scope > .field-missing-note');
+    if(!note){note=document.createElement('small');note.className='field-missing-note';note.setAttribute('role','alert');field.after(note);}
+    note.textContent=field.validity.valueMissing?(field.tagName==='SELECT'?'Escolha '+(text?('“'+text+'”'):'uma opção')+' para continuar.':'Preencha '+(text?('“'+text+'”'):'este campo')+' para continuar.'):(field.validationMessage||'Confira este campo.');
+    if(field===first){field.scrollIntoView({block:'center',behavior:'smooth'});field.focus({preventScroll:true});}
+  },true);
+  const clear=event=>{const field=event.target;if(!field.classList?.contains('field-missing')||!field.checkValidity())return;
+    field.classList.remove('field-missing');field.closest('label')?.classList.remove('field-missing-label');field.parentElement.querySelector(':scope > .field-missing-note')?.remove();};
+  document.addEventListener('input',clear,true);document.addEventListener('change',clear,true);
 })();

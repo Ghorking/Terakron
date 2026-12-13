@@ -1,4 +1,5 @@
-Candidato 1.0089 r21 — homologação local 50941.
+Candidato 1.0089 r28 — homologação local 50941.
+r28: fatura MDW com Tipo, preço médio, apelido e erros em laranja (junto com o celular r27).
 r21: linha do tempo, gráfico e comprovantes do ativo; busca pelo apelido.
 r20: resumo após salvar, cotação no ativo, IR regressivo.
 r19: alinhamento do pop-up de eventos e Evolução com cotação parcial.

@@ -35,7 +35,7 @@ for (const [, id] of script.matchAll(/byId\('([^']+)'\)/g)) {
 // r77: import-ui.js é carregado sob demanda pelo beta.js (botão, menu de regras, link direto e segundo plano).
 {
   const beta = fs.readFileSync(path.join(__dirname, 'runtime', 'beta_static', 'beta.js'), 'utf8');
-  assert(!html.includes('src="/import-ui.js"') && beta.includes("script.src='/import-ui.js'") &&
+  assert(!html.includes('src="/import-ui.js"') && /script\.src='\/import-ui\.js(?:\?notas=\d+)?'/.test(beta) &&
          beta.includes("closest?.('#import-statement')") && beta.includes("await loadImportUi();await window.TeraKronImportRules.open();") &&
          script.includes('window.terakronWorkspace?.()'), 'Script de importação não carregado sob demanda');
 }

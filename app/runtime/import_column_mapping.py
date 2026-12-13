@@ -432,6 +432,9 @@ class ImportColumns:
         identity=self.card_identity_columns()
         for index,role in identity.items():
             meanings[index]=role
+        # 1.0089 r22 (P_IMPORT_SINAL_MDW_CARTAO_01): Tipo (Despesa/Receita), Data efetiva e Valor efetivo do padrão MDW.
+        from import_mdw_hints import apply as mdw_hints
+        mdw_hints(self.headers,self.rows[self.header_line:],meanings)
         if analyze_samples:
             from bank_report_import import DEBIT_MARKERS, CREDIT_MARKERS
             sample=self.rows[self.header_line:self.header_line+12]
@@ -441,6 +444,13 @@ class ImportColumns:
                     meanings[index]='direcao'
                 if not role and len(values)>=2 and all(isinstance(v,date) for v in values):
                     meanings[index]='data'
+        if self.purpose == 'card' and 'direcao' not in meanings and keys.count('tipo') == 1:
+            from bank_report_import import CREDIT_MARKERS, DEBIT_MARKERS
+            index = keys.index('tipo')
+            values = [key(row[index]) for row in self.rows[self.header_line:self.header_line + 12]
+                      if index < len(row) and row[index] is not None and str(row[index]).strip()]
+            if values and all(value in DEBIT_MARKERS + CREDIT_MARKERS for value in values):
+                meanings[index] = 'direcao'
         counts=Counter(meanings)
         redundant=self.redundant_card_amounts(meanings)
         competing=not redundant and 'valor' in meanings and bool({'debito','credito'}&set(meanings))
@@ -941,7 +951,8 @@ class ImportColumns:
                               if isinstance(amount_value,str) else None)
                     if embedded and (key(embedded[1] or embedded[2])=='d') != (direction in bank_report_import.DEBIT_MARKERS):
                         raise ValueError
-                    if direction in bank_report_import.DEBIT_MARKERS and (cents>=0 or embedded):
+                    # 1.0089 r22 (P_IMPORT_DC_NEGATIVO_01): Despesa negativa (padrão MDW) também é compra pelo valor absoluto.
+                    if direction in bank_report_import.DEBIT_MARKERS:
                         signed=abs(cents)
                     elif direction in bank_report_import.CREDIT_MARKERS:
                         signed=-abs(cents)

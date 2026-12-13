@@ -160,7 +160,7 @@ function investmentAssetPage(options) {
      if(dd){const edit=action('✎',()=>{
         const input=element('input');input.type='text';input.maxLength=40;input.value=item.nickname||'';input.setAttribute('aria-label','Apelido do ativo');
         const save=action('Salvar',async()=>{save.disabled=true;try{await api(base+'asset-nickname',{asset:String(item.id),nickname:input.value.replace(/\s+/g,' ').trim(),request_key:crypto.randomUUID()});
-            item.nickname=input.value.replace(/\s+/g,' ').trim();dd.replaceChildren(item.nickname||'—',' ',edit);refresh?.();}catch(error){note.textContent=error.message;save.disabled=false;}});
+            item.nickname=input.value.replace(/\s+/g,' ').trim();dd.replaceChildren(item.nickname||'—',' ',edit);/* 1.0089 r22 (P_APELIDO_SALVAR_01): continua na página do ativo, com o apelido novo. */const ok=element('small',' Apelido salvo.');ok.className='investment-nickname-saved';dd.append(ok);setTimeout(()=>{(options.reloadPosition||refresh)?.(item.id,tab);},900);}catch(error){note.textContent=error.message;save.disabled=false;}});
         const cancel=action('Cancelar',()=>dd.replaceChildren(item.nickname||'—',' ',edit));
         const note=element('small','Em branco remove o apelido.');
         input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save.click();}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel.click();}});
@@ -224,7 +224,11 @@ function investmentAssetPage(options) {
       if(!principal&&position.quantity!=null)field(values,'Quantidade',String(position.quantity).replace('.',','));
       field(values,principal?'Principal aplicado':'Custo apurado',
         position.cost_cents==null?'Indisponível':money.format(position.cost_cents/100));
-      if(position.unit_price!=null)field(values,'Cotação',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:8}).format(position.unit_price));
+      // 1.0089 r22 (P_PRECO_MEDIO_POSICAO_01): preço médio = custo apurado ÷ quantidade.
+      if(!principal&&position.cost_cents!=null&&Number(position.quantity)>0)field(values,'Preço médio',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:6}).format(position.cost_cents/100/Number(position.quantity)));
+      if(position.unit_price!=null){field(values,'Cotação',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:8}).format(position.unit_price));
+        // 1.0089 r22 (P_COTACAO_FECHAMENTO_01): data e origem da cotação usada, para conferir com o fechamento.
+        const q=position.quote;if(q?.day){const dd=values.lastElementChild?.querySelector('dd');if(dd){const small=element('small',(/b3|cotahist/i.test(q.source||'')?'fechamento de ':'')+noteDay(q.day)+(q.source?' · '+q.source:''));small.className='investment-quote-day';dd.append(document.createElement('br'),small);}}}
       field(values,position.estimated_value?'Valor atual estimado':'Valor atual',position.cents==null?'Sem cobertura':money.format(position.cents/100));
       if(position.estimated_value)field(values,'Origem do valor',position.estimated_value.source);
       if(position.cents!=null&&position.cost_cents!=null)field(values,'Resultado',money.format((position.cents-position.cost_cents)/100));

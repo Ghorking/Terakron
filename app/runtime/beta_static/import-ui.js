@@ -403,7 +403,7 @@
     if(!dialog.hidden&&closedLine!==null)byId('import-preview').querySelector(`tr[data-line="${closedLine}"] button`)?.focus();
   }
   function clearPreview() {
-    byId('import-review-columns').hidden=true;
+    setImportColumnReview(false);
     activeRuleDraft=null;
     ruleCreateDraft=null;
     if(ruleCreate.open)ruleCreate.close();
@@ -1028,6 +1028,7 @@
     fields.phrase.value=(rule?.phrase||row?.rule_offer||'').slice(0,120);
     adjustmentForm.querySelector('[type=submit]').textContent=payment||rule?'Salvar regra':'Aplicar na prévia';
     syncCardAdjustment();
+    byId('import-review-columns-credit').hidden = !row || payment || !preview?.column_mapping_info;
     adjustmentDialog.showModal();
   }
   adjustmentForm.elements.remember.addEventListener('change',syncCardAdjustment);
@@ -1447,7 +1448,7 @@
     importTable.querySelector('table').classList.toggle('import-bank-only',
       !data.rows.some(row=>isCardRow(row)||row.raw?.cartao||cardNames.has(row.raw?.conta)) &&
       !invoiceCard && !filePayload?.import_profile?.startsWith('card-'));
-    byId('import-review-columns').hidden=!data.column_mapping_info;
+    setImportColumnReview(Boolean(data.column_mapping_info));
     preview=data;requestAnimationFrame(fitImportPage);byId('import-workbench').hidden=false;byId('import-setup').open=false;updateInvoiceField(); const body=byId('import-preview').querySelector('tbody'); body.replaceChildren();
     displayedRows = new Map(data.rows.map(row=>[row.line,row]));
     const profile=filePayload?.import_profile;
@@ -2228,23 +2229,103 @@
       const select=document.createElement('select');select.required=true;
       select.setAttribute('aria-label','Significado de '+column.name);
       select.append(new Option('Escolha',''),...info.roles.map(([value,label])=>new Option(label,value)));
-      select.value=info.selected?.[column.index]??column.suggested;
+      select.value=info.selected?.[column.index]||column.suggested||''; // r22: coluna sem escolha salva recebe a sugestão
       row.insertCell().append(select);
     }
-    byId('import-column-error').textContent=info.error||'';
+    byId('import-column-error').textContent=info.error?'⚠ '+info.error:'';byId('import-column-error').classList.toggle('import-error-visible',!!info.error);
+    if(info.error)for(const row of body.rows)if(info.error.includes('“'+row.cells[0].textContent+'”'))row.classList.add('import-column-conflict');
+    delete byId('import-column-error').dataset.mobileConflict;
     byId('import-column-remember').checked=info.remember_columns??true;
     return new Promise(resolve=>{
       columnDialog.addEventListener('close',()=>resolve(columnDialog.returnValue==='apply'
         ? {column_mapping:[...body.querySelectorAll('select')].map(select=>select.value),remember_columns:byId('import-column-remember').checked}
         : null),{once:true});
-      columnDialog.returnValue='';columnDialog.showModal();
+      columnDialog.returnValue='';
+      checkMobileColumnConflicts(false);
+      columnDialog.showModal();
     });
   }
-  columnForm.addEventListener('submit',event=>{event.preventDefault();columnDialog.close('apply');});
+  // 1.0089 r22 (P_IMPORT_CONFLITO_COLUNA_01): conflito ou coluna sem escolha é mostrado antes de enviar,
+  // com as linhas marcadas em laranja e a descrição exata do que corrigir.
+  function columnProblems(){
+    const body=byId('import-column-rows'),rows=[...body.rows],roles=new Map();
+    for(const row of rows)row.classList.remove('import-column-conflict');
+    const empty=rows.filter(row=>!row.querySelector('select').value);
+    if(empty.length){for(const row of empty)row.classList.add('import-column-conflict');
+      return {rows:empty,text:(empty.length===1?'A coluna “'+empty[0].cells[0].textContent+'” está sem escolha.':'As colunas '+empty.map(r=>'“'+r.cells[0].textContent+'”').join(', ')+' estão sem escolha.')+' Escolha o significado ou Ignorar.'};}
+    for(const row of rows){const select=row.querySelector('select');if(['ignore','complemento'].includes(select.value))continue;
+      if(!roles.has(select.value))roles.set(select.value,[]);roles.get(select.value).push(row);}
+    const repeated=[...roles.entries()].find(([,list])=>list.length>1);
+    if(!repeated)return null;
+    const [role,list]=repeated,label=list[0].querySelector('select').selectedOptions[0].textContent;
+    for(const row of list)row.classList.add('import-column-conflict');
+    const names=list.map(r=>'“'+r.cells[0].textContent+'”');
+    return {rows:list,text:'As colunas '+names.slice(0,-1).join(', ')+' e '+names.at(-1)+' estão marcadas como “'+label+'”, e cada campo aceita uma só coluna. Deixe “'+label+'” em uma delas e mude as outras para Ignorar (ou outro significado).'};
+  }
+  byId('import-column-rows').addEventListener('change',()=>{if(byId('import-column-rows').querySelector('.import-column-conflict')){const problem=columnProblems();byId('import-column-error').textContent=problem?'⚠ '+problem.text:'';}});
+  columnForm.addEventListener('submit',event=>{event.preventDefault();
+    const problem=columnProblems(),error=byId('import-column-error');
+    if(problem){error.textContent='⚠ '+problem.text;error.classList.add('import-error-visible');
+      problem.rows[0].scrollIntoView({block:'center',behavior:'smooth'});problem.rows[0].querySelector('select').focus({preventScroll:true});return;}
+    error.classList.remove('import-error-visible');columnDialog.close('apply');});
+  columnForm.noValidate=true;
+  // 1.0089 r22 (P_REVISAR_COLUNAS_VISIVEL_01): Revisar colunas ao lado de Cartão de crédito, no padrão dos botões,
+  // e repetido na prévia, acima da tabela, onde os avisos aparecem. Os dois acionam a mesma revisão.
+  {const main=byId('import-review-columns'),row=byId('import-profile')?.querySelector('.row');
+   if(row){main.classList.add('import-review-columns-inline');row.append(main);}
+   const tools=byId('import-selection-tools');
+   if(tools&&!byId('import-review-columns-preview')){const copy=document.createElement('button');copy.type='button';copy.id='import-review-columns-preview';
+     copy.className='import-review-columns-preview';copy.textContent='Revisar colunas';copy.title='Rever o significado de cada coluna do arquivo';copy.hidden=true;
+     copy.addEventListener('click',()=>main.click());tools.append(copy);
+     new MutationObserver(()=>{copy.hidden=main.hidden;}).observe(main,{attributes:true,attributeFilter:['hidden']});}}
+
+  function checkMobileColumnConflicts(focus) {
+    if (!matchMedia('(max-width: 600px)').matches) return false;
+    const columns = new Map();
+    const rows = [...byId('import-column-rows').rows];
+    for (const row of rows) {
+      const field = row.querySelector('select');
+      if (!field.value || field.value === 'ignore' || field.value === 'complemento') continue;
+      if (!columns.has(field.value)) columns.set(field.value, []);
+      columns.get(field.value).push(field);
+    }
+    const conflicts = [...columns.values()].filter(fields => fields.length > 1);
+    const invalid = new Set(conflicts.flat());
+    for (const row of rows) {
+      const field = row.querySelector('select');
+      row.toggleAttribute('data-mapping-conflict', invalid.has(field));
+      if (invalid.has(field)) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    }
+    const error = byId('import-column-error');
+    if (invalid.size) {
+      if (error.dataset.mobileConflict === undefined) error.dataset.mobileConflict = error.textContent;
+      error.textContent = conflicts.map(fields => {
+        const names = fields.map(field => field.closest('tr').cells[0].textContent).join(', ');
+        return names + ' → ' + fields[0].selectedOptions[0].textContent + '. Mantenha esse campo em uma coluna e escolha outro campo ou Ignorar nas demais.';
+      }).join(' ');
+      if (focus) conflicts[0][0].focus();
+    } else if (error.dataset.mobileConflict !== undefined) {
+      error.textContent = error.dataset.mobileConflict;
+      delete error.dataset.mobileConflict;
+    }
+    return Boolean(invalid.size);
+  }
+  columnForm.addEventListener('change', event => {
+    if (event.target.matches('#import-column-rows select')) checkMobileColumnConflicts(false);
+  });
   for(const id of ['import-column-close','import-column-cancel'])byId(id).addEventListener('click',()=>columnDialog.close());
   window.addEventListener('terakron:workspace',()=>{if(columnDialog.open)columnDialog.close();});
-  byId('import-review-columns').addEventListener('click',async()=>{
+  function setImportColumnReview(available) {
+    byId('import-review-columns').hidden = !available;
+    byId('import-preview-column-tools').hidden = !available;
+  }
+  async function reviewImportColumns(event) {
     if(validationBusy||draftDirty||pendingAttempt||!preview?.column_mapping_info)return;
+    if (columnDialog.open) return;
+    const trigger = event.currentTarget;
+    const fromCredit = trigger.id === 'import-review-columns-credit';
+    if (fromCredit && !adjustmentDraft) return;
     const owner=workspace,file=filePayload,choice=await chooseImportColumns(preview.column_mapping_info);
     if(!choice||workspace!==owner||filePayload!==file)return;
     const before={column_mapping:file.column_mapping,remember_columns:file.remember_columns};
@@ -2252,7 +2333,10 @@
     try{await recheckPreview();}
     catch(error){Object.assign(file,before);showError(error.message);}
     finally{validationBusy=false;updateCommitButton();}
-  });
+  }
+  for (const id of ['import-review-columns', 'import-review-columns-preview', 'import-review-columns-credit']) {
+    byId(id).addEventListener('click', reviewImportColumns);
+  }
   function chooseImportSheet(info){
     const dialog=byId('import-sheet-dialog'),options=byId('import-sheet-options');
     byId('import-sheet-title').textContent=info.date_order_required?'Qual é a ordem das datas do arquivo?':

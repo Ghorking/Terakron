@@ -271,6 +271,7 @@
         </div>
         <section id="budget-month-summary" class="budget-month-summary" aria-labelledby="budget-summary-title" hidden>
           <h2 id="budget-summary-title">Resumo mensal</h2>
+          <button type="button" id="budget-summary-toggle" aria-expanded="false" aria-controls="budget-summary-groups">Resumo mensal <span aria-hidden="true">⌄</span></button>
           <div id="budget-summary-groups"></div>
         </section>
           </aside>
@@ -388,7 +389,7 @@
       <div class="actions"><button type="button" class="cancel">Cancelar</button><button class="primary">Conferir migração</button></div>
     </form>
   </dialog>
-  <dialog id="invoice-search-dialog" aria-labelledby="invoice-search-title"><form method="dialog"><div class="row statement-header"><h2 id="invoice-search-title">Procurar na fatura</h2><button type="button" class="close-dialog" aria-label="Fechar">×</button></div><label>Buscar na fatura <input id="card-statement-search" type="search" maxlength="160"></label><div class="actions"><button type="submit" class="primary">Ver lançamentos</button></div></form></dialog>
+  <dialog id="invoice-search-dialog" aria-labelledby="invoice-search-title"><form method="dialog"><div class="row statement-header"><h2 id="invoice-search-title">Procurar na fatura</h2><button type="button" class="close-dialog" aria-label="Fechar">×</button></div><label>Buscar na fatura <input id="card-statement-search" type="search" maxlength="160"></label><div class="actions"><button type="button" id="invoice-search-clear" hidden>Limpar busca</button><button type="submit" class="primary">Ver lançamentos</button></div></form></dialog>
 <dialog id="invoice-filter-dialog" aria-labelledby="invoice-filter-title"><form method="dialog"><div class="row statement-header"><h2 id="invoice-filter-title">Filtrar lançamentos da fatura</h2><button type="button" class="close-dialog" aria-label="Fechar">×</button></div><label>Status <select id="card-statement-state"><option value="">Todas</option><option value="planned">Previstas</option><option value="confirmed">Confirmadas</option><option value="reconciled">Conciliadas</option></select></label>
 <label>Ordenação <select id="card-statement-order"><option value="asc">Por portador · mais antigas primeiro</option><option value="desc">Por portador · mais recentes primeiro</option><option value="chronological">Todos os portadores · mais antigas primeiro</option><option value="chronological_desc">Todos os portadores · mais recentes primeiro</option></select></label>
 <label>Saldo da fatura <select id="card-statement-flow"><option value="0">Somente realizados</option><option value="1">Incluir previstos</option></select></label><div class="actions"><button id="card-statement-clear" type="button">Limpar busca e filtros</button><button type="submit" class="primary">Ver lançamentos</button></div></form></dialog>
@@ -424,9 +425,10 @@
         <div class="row">
           <label><input type="radio" name="import_profile" value="account-auto" data-hint="Envie o extrato. O formato será identificado pelo arquivo." checked> Conta corrente</label>
           <label><input type="radio" name="import_profile" value="card-auto" data-hint="Envie a fatura. Confira o cartão e a competência antes de importar."> Cartão de crédito</label>
+          <button id="import-review-columns" class="primary" type="button" hidden>Revisar colunas</button>
         </div>
       </fieldset>
-      <button id="import-review-columns" type="button" hidden>Revisar colunas</button>
+
       <p id="import-profile-hint" class="panel-note" aria-live="polite"></p>
       <label>Arquivo CSV, Excel, OFX ou PDF compatível <input id="import-file" type="file" accept=".csv,.xls,.xlsx,.ofx,.pdf" required></label>
       <label>Conta ou cartão padrão para linhas sem conta <span class="account-select"><span class="account-select-mark" aria-hidden="true" hidden></span><select id="import-account"><option value="">Não definir</option></select></span></label>
@@ -473,6 +475,7 @@
     </form>
   </dialog>
       <section class="import-list" aria-label="Lançamentos encontrados">        <div id="import-selection-tools" class="import-selection-tools" hidden><button id="import-select-valid" type="button">Selecionar válidas visíveis</button><button id="import-clear-selection" type="button">Limpar todas as seleções</button><label>Exibir <select id="import-filter" aria-label="Filtrar linhas da prévia"><option value="all">Todas</option><option value="valid">Válidas para importar</option><option value="errors">Com erro</option><option value="duplicates">Duplicatas e possíveis repetições</option><option value="planned">Previstas</option><option value="reconciliation">A conferir</option><option value="selected">Selecionadas</option><option value="unselected">Não selecionadas</option></select></label><label class="import-preview-search">Buscar <input id="import-search" type="search" maxlength="120" placeholder="Descrição, conta ou categoria" autocomplete="off"></label><small id="import-selection-count" class="panel-note" aria-live="polite"></small><small id="import-filter-count" class="panel-note" aria-live="polite"></small></div>
+      <div id="import-preview-column-tools" hidden><button id="import-review-columns-preview" class="primary" type="button">Revisar colunas</button></div>
       <div id="import-preview" class="table-wrap" tabindex="0" role="region" aria-label="Prévia da importação" hidden>
         <table><thead><tr>
           <th scope="col"><input id="import-select-visible" type="checkbox" title="Selecionar linhas válidas visíveis" aria-label="Selecionar linhas válidas visíveis"></th>
@@ -521,6 +524,7 @@
       <p id="import-card-adjustment-error" role="status"></p>
       <div class="actions">
         <button type="button" id="import-card-adjustment-deactivate" hidden>Desativar regra</button>
+        <button type="button" id="import-review-columns-credit" hidden>Revisar colunas</button>
         <button type="button" id="import-card-adjustment-cancel">Cancelar</button>
         <button type="submit" class="primary">Aplicar na prévia</button>
       </div>

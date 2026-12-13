@@ -6358,3 +6358,117 @@ Prioridade a funcionalidades e relatórios com valor real (orientação após o 
 - Conferido na 50990 (a linha do tempo, o gráfico e os comprovantes com dados simulados na resposta, porque a base fictícia tem só posições informadas). Suíte: aprovado=137, nenhuma falha. ZIP SHA256 bc29660d980b2ddb008be42c472e7a990e221001f48562233bb2e74a007bd066; backup backups/homologacao-local-antes-10089-r21-20261212-191116412. A ativação precisou de três tentativas (acesso negado temporário do OneDrive e trava do processo anterior).
 - Pendentes do lote de 50 para a próxima retomada: P_LOTE19_14 (lista de eventos com filtro por ativo), 28 (desfazer o último evento), 29 (exportar e importar apelidos em CSV), 32 (cota e data no resgate de fundo), 33 (provento pelo valor por cota), 35 (destacar ativos sem cotação recente).
 - 12/12 à noite: o titular pediu para desligar o computador ao concluir.
+
+### Pendência registrada — 13/12/2026
+- P_ALINHA_APELIDO_01 (P6, layout; o titular mandou captura e pediu só o registro, sem corrigir agora): na página do ativo, aba Resumo, bloco Cadastro, o campo Apelido fica mais baixo que Classe e Código, e o lápis de editar fica acima da linha do texto. Esperado: Apelido alinhado com os outros campos e o lápis na mesma linha do valor, de forma harmoniosa. Origem: r17 (edição do apelido em ativo.js).
+- P_COTACAO_FECHAMENTO_01 (P2, integridade financeira; registrado com captura em 13/12/2026): na página do LTBX11, Posição por conta mostra a cotação R$ 27,30, mas segundo o titular o fechamento de sexta-feira (11/12/2026) foi R$ 27,39. Investigar a origem da cotação usada (fonte, data, horário da captura, se é intradiária ou de fechamento) e garantir o fechamento do último pregão. Isso afeta Valor atual e Resultado. A causa ainda não foi verificada.
+- P_PRECO_MEDIO_POSICAO_01 (P4, melhoria de fluxo; registrado em 13/12/2026): a Posição por conta da página do ativo deve mostrar o preço médio (custo apurado ÷ quantidade) junto de Quantidade, Custo apurado e Cotação.
+- 13/12/2026, referências de outro app enviadas pelo titular (3 capturas; registrar somente, sem implementar):
+  - P_ATIVO_POSICAO_ATUAL_01 (P5): na página do ativo, quadro Posição Atual com uma coluna por conta e uma de Total. Linhas: Quantidade, Custo médio de aquisição, Valor investido, Valor atual, Resultado, Variação % e Proventos recebidos. Alternância Com custos / Sem custos e nota da cotação usada com data e hora (ex.: Cotação R$ 27,39 em 11/12/2026 19:00). Incorpora P_PRECO_MEDIO_POSICAO_01 (o custo médio é o preço médio).
+  - P_ATIVO_RESUMO_FINANCEIRO_01 (P5): quadro Resumo Financeiro desde a primeira compra, por conta e total. Linhas: Resultado apurado (vendas), Resultado day trade, Proventos, Resultado total líquido, IRRF (já descontado) e Custos operacionais (já descontados), com nota de que o total não inclui o resultado em carteira.
+  - P_RENTAB_LEGENDA_01 (P4): no gráfico de rentabilidade, clicar num indicador da legenda (Ativo, CDI, IPCA, Poupança, SELIC) esconde ou mostra a linha dele; a legenda indica o estado (cinza quando oculto).
+  - P_RENTAB_INDICADORES_01 (P5): cartões de rentabilidade bruta do período: rentabilidade com proventos, CDI no período (% do CDI), TIR, volatilidade anualizada e Sharpe, com ajuda (?) em cada um.
+- 13/12/2026 — orientação do titular: tudo o que ele passar agora deve ser só anotado como pendência; o código só será alterado quando ele pedir expressamente.
+
+
+13/12/2026 — Extrato mobile, Selecionar todos. A r21 reservava 44 px para a caixa e o rótulo, que precisam de 125 px. A r22 ajusta apenas o cabeçalho em telas de até 600 px. Na base fictícia, o corte foi reproduzido na r21 e corrigido em 320, 375 e 418 px. Seleção geral por clique, desmarcação pelo teclado e a seleção no desktop passaram. Pacote validado, SHA-256 bf63b58e8c2441f719f35bd5e03a7d61e1776e291c06dd7ceae530a8751918c0. Aguardando ativação e conferência na 50941. Relatórios e capturas em outputs/mobile-10089-r22. Início da retomada com 9% da franquia semanal usados.
+
+
+13/12/2026 — 1.0089 r22 ativa na homologação local 50941. Saúde HTTP 200, revisão na página e CSS servido idêntico ao aprovado em base fictícia. Backup e restauração conferidos. Evidência em backups/homologacao-local-antes-10089-r22-20261213-081142747/evidencia.json. Conferência física no Xiaomi pendente.
+
+
+13/12/2026 — Aceite no Xiaomi da r22: após restaurar a ponte USB, o titular abriu o Extrato e confirmou que “Selecionar todos” aparece inteiro. Pediu aplicar a mesma apresentação em Cartões e nas telas com o mesmo controle.
+
+13/12/2026 — 1.0089 r23, seleção geral no mobile. Extrato e Lançamentos da fatura são as duas tabelas que usam o mesmo controle. O CSS do cabeçalho foi compartilhado entre elas. Rótulo completo em 320, 375 e 418 px nas duas telas. Seleção por clique e desmarcação pelo teclado verificadas também em 1280 px, em base fictícia. Aguardando ativação na 50941. Relatórios em outputs/mobile-10089-r23. Pacote SHA-256 37add4321b9ac1788771599fa180d948cc45c92697e486c063e3f6fcfc1fc7f6.
+- 13/12/2026, BTCI11 (capturas do titular; somente registro):
+  - P_APELIDO_SALVAR_01 (P3, falha de fluxo): o titular salvou um apelido pelo lápis e nada aconteceu; o campo Apelido continua —. Observação, não verificada: o título da página já mostra 'BTCI' e o subtítulo repete 'BTCI11 · BTCI11'. Talvez o apelido tenha sido gravado e só o campo do Cadastro não tenha sido atualizado, ou o nome e o apelido estejam trocados. Conferir a gravação, a atualização da tela e a mensagem de confirmação.
+  - P_EDITAR_PRECO_MEDIO_01 (P2, integridade; o titular disse que já preencheu várias vezes): em Editar ativo > Posição inicial (BTG, 31/12/2025, 533), o Preço médio abre vazio. O valor informado deve ser gravado e exibido ao reabrir, e não pode se perder ao conferir a alteração. Verificar se o preço médio é salvo, lido e preenchido no formulário.
+  - Observação do titular: mostrar duas posições por conta (BTG 536 e XP-25 304) está normal.
+- P_CAMPO_FALTANTE_DESTAQUE_01 (P4, melhoria de fluxo; 13/12/2026, captura; somente registro): na importação de fatura de cartão, ao salvar com um campo obrigatório vazio (ex.: Centro), a tela rola até o campo e mostra só a dica do navegador. Destacar visualmente o campo faltante (borda e rótulo em vermelho ou laranja, com uma mensagem curta junto) até ele ser preenchido. Aplicar o mesmo padrão ao pop-up compartilhado de lançamento e aos demais formulários.
+- P_IMPORT_CONFLITO_COLUNA_01 (P3, falha de fluxo; 13/12/2026, captura; somente registro): no mapeamento de colunas da importação de fatura, Continuar para a prévia não avança quando duas colunas (Contato e Razão social) estão atribuídas a Favorecido / Contato. O erro 204 aparece só em letra pequena no rodapé, e o titular não entendeu se tinha importado. Esperado: rolar até as linhas em conflito e destacá-las (mesmo padrão de P_CAMPO_FALTANTE_DESTAQUE_01), com uma mensagem clara perto do botão, sem código numérico em primeiro plano (ex.: 'Contato e Razão social estão como Favorecido. Escolha uma e mude a outra para Ignorar ou outro campo.'). Avaliar também sugerir automaticamente Ignorar para a segunda coluna. Nada é gravado enquanto a prévia não é confirmada.
+
+
+13/12/2026 — 1.0089 r23 ativada na 50941 com HTTP 200 e CSS idêntico ao validado no navegador, backup e restauração conferidos. Pendente o aceite físico de Cartões no Xiaomi. Evidência em backups/homologacao-local-antes-10089-r23-20261213-082859854/evidencia.json.
+  - Complemento do titular (13/12/2026) para P_IMPORT_CONFLITO_COLUNA_01 e P_CAMPO_FALTANTE_DESTAQUE_01: mostrar o erro claramente; marcar em LARANJA os campos errados; a mensagem deve ser correta e exata, dizendo quais colunas ou campos estão errados, por quê e o que fazer. Continua só registrado.
+
+
+13/12/2026 — O titular confirmou no Xiaomi que “Selecionar todos” da r23 funciona na 50941. A captura autorizada confirmou que a fatura ainda usava o modelo de linhas espaçadas. O titular pediu o padrão do Extrato para Cartões e pelo menos cinco correções por carga mobile.
+
+13/12/2026 — 1.0089 r24, Cartões mobile. Cinco correções na fatura: descrição e identificação em linha compacta, valor e status alinhados à direita, detalhes expansíveis com parcela, categoria, contato, vencimento e saldo, seleção de 16 px junto aos três pontos, e menu compacto sobreposto com as ações existentes. Testado em base fictícia em 320, 375 e 418 px, com Editar compra aberto e fechado em 418 px. Seleção geral conferida também em 1280 px, no Extrato e em Cartões. Aguardando ativação na 50941. Relatórios em outputs/mobile-10089-r24. SHA-256 5a1f8e37461bb72bae3aac41dcad45e47da80c5c393992922fc749846e50756f.
+
+
+13/12/2026 — 1.0089 r24 ativa na 50941. Saúde HTTP 200, revisão no cabeçalho e CSS igual ao aprovado nas duas telas. Backup e restauração conferidos. Aceite físico da nova linha de Cartões pendente. Evidência em backups/homologacao-local-antes-10089-r24-20261213-083644912/evidencia.json.
+- P_IMPORT_SINAL_MDW_CARTAO_01 (P2, integridade financeira; 13/12/2026, capturas; somente registro): na importação de fatura pelo mapeamento de colunas, um arquivo no padrão MDW (27 colunas, despesas com Valor efetivo negativo, ex.: -199,70) teve as compras lidas como créditos (+R$ 199,70, aviso 204 'Crédito identificado'). Causa, pela leitura do código, sem alterar nada: no mapeamento de fatura, positivo é compra e negativo é crédito ou pagamento (padrão dos bancos); o sinal só é invertido com o indicador D/C mapeado ou com a legenda 'compras em negativo'. A coluna Tipo (Despesa/Receita) do MDW não é sugerida automaticamente como 'Entrada ou saída (D/C)' (os apelidos de direcao não incluem 'tipo'), e o arquivo não seguiu pelo leitor do modelo MDW (spreadsheet_import), que usa o Tipo. Esperado: reconhecer o padrão MDW também em Cartão de crédito (regra de 15/11: um único importador, MDW como padrão) ou sugerir Tipo → D/C, e conferir os sinais na prévia antes de gravar. Contorno informado ao titular: mapear a coluna Tipo para 'Entrada ou saída (D/C)'.
+
+
+13/12/2026 — O titular aprovou no Xiaomi os cinco pontos de Cartões da r24 depois da ativação na 50941. Na sequência, solicitou dez correções em uma única carga, com lista de testes e imagens comparáveis, e priorizou o Orçamento com valores.
+
+13/12/2026 — 1.0089 r25, dez correções no Orçamento mobile: valores inteiros com seus rótulos, categoria com espaço para nomes longos, ações alinhadas, barra de progresso legível, subcategorias recuadas, detalhes com descrição e valor separados, filtros de mês e tipo alinhados, resumo recolhível, balanço organizado por grupo e ações acessíveis ao rolar Editar meta. Aprovadas em base fictícia em 320, 375 e 418 px, com verificação do desktop em 1280 px. Antes e depois em outputs/mobile-10089-r25/comparar.html. Aguardando ativação local 50941. Pacote SHA-256 a2b08d600de9ab3be12133603dee55d5cc34fcea0770515f25bc73cebc8dec79.
+
+
+13/12/2026 — 1.0089 r25 ativa na 50941. Saúde HTTP 200, revisão no cabeçalho e CSS igual ao aprovado no navegador. Backup e restauração conferidos. Aceite físico do Orçamento pendente. Evidência em backups/homologacao-local-antes-10089-r25-20261213-084726459/evidencia.json.
+- P_REVISAR_COLUNAS_VISIVEL_01 (P4, melhoria de fluxo; 13/12/2026, capturas; somente registro): o titular não achou 'Revisar colunas' porque ele fica dentro de 'Arquivo e opções da importação', que vem recolhido na prévia. Deixar Revisar colunas visível na prévia quando houver mapeamento salvo e oferecê-lo também no aviso 204 'Crédito identificado' e em 'Revisar crédito', que hoje só mostra as opções de tratamento do crédito. Relacionado a P_IMPORT_SINAL_MDW_CARTAO_01.
+
+
+13/12/2026 — O titular ativou a 1.0089 r25 na 50941 e aceitou os itens 2–5 e 9–10 do Orçamento; no item 6, confirmou o visual de Editar meta. Pediu neutralizar a cor da recorrência prevista, compactar o filtro de tipo e comparar com os filtros de Cartões e Extrato, colocar Resumo mensal logo depois do mês e do tipo e alinhar a engrenagem no cabeçalho. Pediu mais dez correções mobile no mesmo lote, com imagens em proporção de celular e lista de conferência.
+
+13/12/2026 — Franquia semanal compartilhada. Primeiro registro do dia em 9% usados, início do lote r26 em 10% e última leitura em 11%, com 89% restantes. Variação observada no dia de 2 pontos percentuais. Reinício do ciclo em 19/12/2026 às 07h41, horário de Brasília.
+- 13/12/2026 (capturas; somente registro):
+  - P_REVISAR_COLUNAS_VISIVEL_01 complementado: levar o Revisar colunas para o lado de 'Cartão de crédito', no padrão dos botões do sistema (hoje o fundo azul-claro o deixa apagado), e repeti-lo na área da prévia, no canto superior direito acima da tabela (onde se percebe o problema).
+  - P_IMPORT_DC_NEGATIVO_01 (P2, integridade/fluxo): no mapeamento de fatura com a coluna Tipo como 'Entrada ou saída (D/C)', a linha 'Despesa' com valor negativo (padrão MDW, ex.: -199,70) cai no erro 202 'Confira o valor e o indicador de débito ou crédito da fatura'. Pelo código (import_column_mapping.py, ~l.944), débito só é aceito com valor >= 0 ou com C/D embutido. Esperado: com o indicador presente, o sinal do arquivo é redundante; Despesa → compra pelo valor absoluto, Receita → crédito. Contorno dado ao titular: tirar o sinal de menos da coluna Valor efetivo no Excel e manter Tipo → D/C. Relacionado a P_IMPORT_SINAL_MDW_CARTAO_01.
+
+
+13/12/2026 — Candidato 1.0089 r26. Recorrência prevista com rótulo neutro, filtro compacto, Resumo mensal sob os filtros e engrenagem no cabeçalho. Dez correções adicionais: identificação de Sem meta, legibilidade do gráfico, seleção de meses, rodapé das metas, rodapé de colunas, indicador de filtro de coluna, limpar busca da fatura, datas da busca do Extrato, destaque de campo obrigatório e indicação das colunas em conflito. Navegador em base fictícia, 320, 375 e 418 px, com verificação desktop em 1280 px. Capturas e evidência em outputs/mobile-10089-r26/refino. Aguardam ativação e teste no Xiaomi. SHA-256 fa8f93041f7e990209e54a93abcfd1fd8cce50d33b3e54a80ffa0141129a315e.
+
+P_CAMPO_FALTANTE_DESTAQUE_01 — 13/12/2026 — Candidato r26. Campo obrigatório recebe destaque e mensagem junto ao campo em telas estreitas. Fluxo de arquivo conferido em base fictícia. A inspeção dos demais formulários segue na fila.
+
+P_IMPORT_CONFLITO_COLUNA_01 — 13/12/2026 — Candidato r26. Em tela estreita, destaca as colunas duplicadas, foca o primeiro campo em conflito e explica como corrigi-lo sem fechar a janela. Teste de interface com resposta de prévia simulada. Validação no Xiaomi com o formato do usuário fica pendente.
+
+
+13/12/2026 — 1.0089 r26 ativa na 50941. HTTP 200, CSS conferido, backup e restauração verificados. Aceite físico no Xiaomi pendente. Evidência em backups/homologacao-local-antes-10089-r26-20261213-091907532/evidencia.json.
+
+
+P_VISUAL_ORCAMENTO_MOBILE — 13/12/2026 — Na r26, o titular pediu reduzir a altura do Resumo mensal e trazer a seta para baixo para junto do texto. Mais vinte correções mobile no mesmo lote.
+
+P33-02 — 13/12/2026 — O titular pediu a opção de baixar o aplicativo pelo site. Escopo: página pública e download de APK release Android, QR code para a mesma página, associação do domínio, validação no Android e publicação do pacote assinado.
+
+
+P_VISUAL_ORCAMENTO_MOBILE — 13/12/2026 — 1.0089 r27 candidata. Resumo mensal com até 38 px recolhido, seta de expansão ao lado do rótulo e conteúdo ainda recolhível. Aprovado em base fictícia 320, 375 e 418 px.
+
+P_INSPECAO_FORMULARIOS_SUBPAGINAS — 13/12/2026 — 1.0089 r27 candidata. Vinte correções em importação e formulários, com critérios em outputs/mobile-10089-r27/conferencia.md, navegador com base fictícia em 320, 375 e 418 px, checagem de 1280 px, regressão direta do importador e fluxo de revisão com resposta simulada. Aguardando 50941 e aceite no Xiaomi. SHA-256 be069c1f26d666b20a472446ed644a699a9551aa84acf68699a81634b1981623.
+
+P_IMPORT_DC_NEGATIVO_01 — 13/12/2026 — r27: com D/C explícito, despesa em valor negativo usa o valor absoluto como compra. Estorno, formato bancário e marcador embutido mantêm suas regras. Regressão fictícia aprovada. Aguarda homologação local.
+
+P_IMPORT_SINAL_MDW_CARTAO_01 — 13/12/2026 — r27: sugestão Tipo como D/C quando a coluna tem valores reconhecidos e não há outro D/C. Compra negativa e crédito conferidos no leitor com valores fictícios. O formato completo de planilha do titular segue para aceite.
+
+P_REVISAR_COLUNAS_VISIVEL_01 — 13/12/2026 — r27: Revisar colunas ao lado de Cartão de crédito, acima da prévia e dentro de Revisar crédito. Fechar o seletor preserva a decisão já escolhida no crédito. Teste de interface com resposta de prévia simulada.
+
+P_IMPORT_CONFLITO_COLUNA_01 — 13/12/2026 — r27: conflitos de coluna já são destacados ao abrir a revisão, antes de tocar em Continuar.
+
+P_CAMPO_FALTANTE_DESTAQUE_01 — 13/12/2026 — r27: o aviso também funciona quando o rótulo é separado do campo e o leitor de tela recebe o estado inválido até preencher. Conferência isolada no importador.
+
+
+P33-02 — 13/12/2026 — Página /app-android e QR preparados. APK 1.0089 compilado sem assinatura, com identidade br.com.terakron.app e origem HTTPS conferidas. Lint completo indisponível offline. Empacotamento, arquivo de associação e entrega do APK aprovados com certificado descartável em teste isolado. A publicação aguarda assinatura oficial e instalação do APK assinado. Arquivos em outputs/android-download-site.
+
+
+13/12/2026 — Franquia semanal compartilhada na r27. 9% usados no primeiro registro do dia, 11% no início deste lote e 12% na última leitura, com 88% restantes. Variação diária observada de 3 pontos. Reinício semanal em 19/12/2026 às 07h41, horário de Brasília.
+
+
+P_INSPECAO_FORMULARIOS_SUBPAGINAS — 13/12/2026 — 1.0089 r27 ativa na 50941 com backup, restauração, saúde HTTP e CSS conferidos. Aceite Xiaomi pendente. Evidência em backups/homologacao-local-antes-10089-r27-20261213-093826393/evidencia.json.
+
+
+P33-02 — 13/12/2026 — O titular confirmou que esta é a primeira publicação do pacote Android público br.com.terakron.app. Preparado e testado localmente, com chave descartável, o lote outputs/android-download-site/assinar-android-10089.txt. O lote permite definir a senha no próprio Windows, cria ou recupera a chave oficial no perfil local, confere uma cópia e assina o APK 1.0089. A execução com a chave oficial e a instalação no Xiaomi estão pendentes.
+
+### 1.0089 r28 — 13/12/2026 (homologação local 50941, ATIVA)
+- Base: a r27 (lote do celular, r22 a r27 feitos em paralelo nesta manhã) mais o lote de pendências de 13/12. Junção em três vias a partir da r21: 4 arquivos em comum (homologacao_paginas_notas.py, beta.js, import-ui.js, import_column_mapping.py). Na importação, a r27 já trazia a correção de D/C negativo e o botão Revisar colunas na prévia; ficou o botão da r27, e a checagem de conflito desta revisão vale em qualquer largura de tela.
+- P_IMPORT_SINAL_MDW_CARTAO_01 / P_IMPORT_DC_NEGATIVO_01: na fatura, Tipo (Despesa/Receita ou D/C) vem sugerido como Entrada ou saída (D/C), e Data efetiva e Valor efetivo como data e valor (novo import_mdw_hints.py). Despesa vira compra pelo valor absoluto, Receita vira crédito, em XLSX e CSV (o CSV usa import_native_columns, que antes recusava Tipo na fatura). Vencimento da fatura aceita DD/MM/AAAA. Teste novo qa_import_mdw_cartao_10089_r22.py.
+- P_EDITAR_PRECO_MEDIO_01: o preço médio gravado da posição inicial volta preenchido em Editar ativo (investment_position_edit.attach_values).
+- P_APELIDO_SALVAR_01 / P_ALINHA_APELIDO_01: o catálogo usa o apelido salvo; depois de salvar, a página mostra Apelido salvo e recarrega no ativo; lápis na linha do valor, mesma altura de Classe.
+- P_ATIVO_POSICAO_ATUAL_01 (parcial): Preço médio na Posição por conta. O bloco Posição Atual completo, o Resumo Financeiro, a legenda clicável e os indicadores ficaram para o próximo ciclo (uso semanal em 73%, acima da cota de 70%).
+- P_COTACAO_FECHAMENTO_01 (parcial): data e origem da cotação abaixo do valor; download da B3 com 12 s e sem guardar falhas. O arquivo diário da B3 consultado não trouxe LTBX11 nos mercados lidos; falta descobrir o código de mercado do ETF.
+- P_CAMPO_FALTANTE_DESTAQUE_01 / P_IMPORT_CONFLITO_COLUNA_01: campo obrigatório vazio fica em laranja, com a frase do que falta, e a tela rola até ele (no celular mantém a nota própria da r27, sem duplicar). Na revisão de colunas, colunas em conflito ou sem escolha ficam em laranja antes de enviar, com a mensagem de quais são e como resolver.
+- P_REVISAR_COLUNAS_VISIVEL_01: Revisar colunas ao lado de Cartão de crédito e na prévia, acima da tabela.
+- test_import_ui_contract.cjs aceita o parâmetro de cache (?notas=N) que a r27 passou a usar ao carregar import-ui.js.
+- Suíte: aprovado=138, nenhuma falha (137 na rodada completa mais o contrato corrigido e rodado em separado). ZIP SHA256 4ad94fd8f6277e4be22211fc8e1f8483c15bf4439fb236fd5ef09b597123ddab; backup backups/homologacao-local-antes-10089-r28-20261213-103307440. Conferido 1.0089 r28 no cabeçalho da 50941.
+- Lembrete ao titular: o formato de fatura já salvo com Tipo como Ignorar continua assim; usar Revisar colunas uma vez para trocar.
+- Novas pendências registradas (13/12, somente fila): P_PREVIA_SUGESTAO_ALINHA_01 (P6, alinhar o bloco Sugestão da prévia às colunas, conferir os outros blocos) e P_META_VER_DETALHE_01 (P4, Ver meta abre a meta e o mês que estouraram).

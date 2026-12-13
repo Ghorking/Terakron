@@ -111,6 +111,29 @@ def content_headers(rows):
     return possible
 
 
+def card_signed_amount(value, direction):
+    """Fatura: compra (D, Despesa) fica positiva e crédito (C, Receita) negativo, qualquer que seja o sinal do arquivo."""
+    import bank_report_import
+    if not bank_report_import.present(value) or not bank_report_import.present(direction):
+        return value
+    marker=bank_report_import.label(direction)
+    if marker in bank_report_import.DEBIT_MARKERS:
+        negative=False
+    elif marker in bank_report_import.CREDIT_MARKERS:
+        negative=True
+    else:
+        return value
+    if isinstance(value,(int,float)) and not isinstance(value,bool):
+        return -abs(value) if negative else abs(value)
+    text=str(value).strip()
+    bare=text.lstrip('-').strip()
+    if bare.startswith('(') and bare.endswith(')'):
+        bare=bare[1:-1].strip()
+    if bare.endswith('-'):
+        bare=bare[:-1].strip()
+    return '-'+bare if negative else bare
+
+
 @dataclass
 class ImportColumns:
     raw: bytes
@@ -268,6 +291,10 @@ class ImportColumns:
                 meanings[index]='ignore'
         for index,role in native_roles.items():
             meanings[index]=role
+        if self.native_records is None:
+            # 1.0089 r22 (P_IMPORT_SINAL_MDW_CARTAO_01): Tipo, Data efetiva e Valor efetivo do padrão MDW.
+            from import_mdw_hints import apply as mdw_hints
+            mdw_hints(self.headers,self.rows[self.header_line:],meanings)
         if analyze_samples and self.native_records is None and 'data' not in meanings:
             sample=[row for row in self.rows[self.header_line:self.header_line+12]
                     if any(present(value) for value in row)]
@@ -327,7 +354,9 @@ class ImportColumns:
         positions={role:index for index,role in enumerate(mapping) if role not in ('ignore','complemento')}
         if self.native_records is not None:
             return positions
-        if self.purpose=='card' and INCOMPATIBLE_ROLES['card']&positions.keys():
+        # 1.0089 r22 (P_IMPORT_SINAL_MDW_CARTAO_01): na fatura, Tipo (D/C, Despesa/Receita) acompanha a coluna Valor.
+        allowed={'direcao'} if 'valor' in positions else set()
+        if self.purpose=='card' and (INCOMPATIBLE_ROLES['card']-allowed)&positions.keys():
             raise ValueError('O mapeamento de fatura usa uma coluna Valor com sinal. Colunas Débito, Crédito, Tipo e Saldo exigem um formato de fatura reconhecido.')
         if self.purpose=='account' and INCOMPATIBLE_ROLES['account']&positions.keys():
             raise ValueError('Portador e Parcela são campos de fatura. Confira o tipo de documento ou escolha Ignorar para essas colunas.')
@@ -401,6 +430,8 @@ class ImportColumns:
             if any(bank_report_import.present(value) for value in row[len(mapping):]):
                 raise ValueError(f'Linha {line}: há dados sem cabeçalho. Confira o arquivo.')
             row=row[:len(mapping)]+[None]*max(0,len(mapping)-len(row))
+            if self.purpose=='card' and 'direcao' in positions and 'valor' in positions:
+                row[positions['valor']]=card_signed_amount(row[positions['valor']],row[positions['direcao']])
             if any(isinstance(value,str) and len(value)>2048 for value in row):
                 raise ValueError(f'Linha {line}: texto excessivo.')
             if all(value is None or isinstance(value,str) for value in row):
