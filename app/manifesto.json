@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r36",
+  "revision": "r37",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "08d36f8e8d82bd8054293b775d8d8833cd4e6c9f3e8e80ee3aefd61583651d82",
+    "LEIA-ME.txt": "c73b9f52876668a5fac80df620cd79e8c48a9a5f58e1a2a5e4702ee3c615ce6f",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -1049,8 +1049,8 @@
     "runtime/import_undo.py": "67386d97dc4ac453bf05548a027adf95812f453671098cad4127f0846ee0dafc",
     "qa_historico_fluxos_10089_r32.py": "45a69709666be6b529a9240db8eb22f5372198f4848f1a5048db9aba27d98668",
     "qa_ativo_resumo_r32.cjs": "9426895add4689bca107fa0000be1c5b098a7034c6bbca392e31d25aa989969c",
-    "runtime/beta_static/planos.html": "bb1bf8b5fb604cdc5d98129aeebbe47a70121d16c63991e2da0501530faa8ccf",
-    "runtime/beta_static/planos.css": "0d792ca92bf4426f8d016c701ff23345f74808fc33be91cc6f0dfd511b2a5d44"
+    "runtime/beta_static/planos.html": "f36fad39763f855001c2baa3c491ace2385f641c4ddb26e89cd4a7051c4a77fd",
+    "runtime/beta_static/planos.css": "667e0c75d059f021aca64f00259498b562fa32b9709506b2695a4ee9c2e91dd4"
   },
   "preparation_status": "Desenvolvimento local em base fictícia. Prévia de resultado das vendas aguardando aprovação. Sem ativação.",
   "pending": [
@@ -1060,8 +1060,8 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r35",
-    "sha256": "f8e0fac6689471517bb503e5a56e7ea3e179c6587f59769142e47e545897d8b0"
+    "revision": "r36",
+    "sha256": "4fa7889407c11fa05bd6c702a23c672736b82f16b240da6ed37b2c53bfa0c17d"
   },
   "recovery_point": {
     "version": "1.0089",
@@ -1069,7 +1069,7 @@
     "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
   },
   "environments": {
-    "homologacao_local_50941": "r36 (após ativação)",
+    "homologacao_local_50941": "r37 (após ativação)",
     "producao_web": "1.0089 publicada antes deste lote"
   },
   "tests": "python -B rodar_testes.py --node <node>; relatório em backups/ junto da evidência de ativação",
@@ -1231,7 +1231,8 @@
     "O lançamento original recupera as ações disponíveis após cancelar o último estorno.",
     "Provento por cota, cotação antiga na Carteira, cota do resgate, filtro e desfazer de eventos, apelidos em CSV e contexto da linha sem valor.",
     "Página /planos com Básico, Standard, Avançado e módulo Investimentos, promoção Natal2026 e links na abertura e na entrada.",
-    "Ajuste do titular na página de Planos: Básico até 40, Standard até 100, Avançado ilimitado e faixa diagonal da promoção sobre os planos."
+    "Ajuste do titular na página de Planos: Básico até 40, Standard até 100, Avançado ilimitado e faixa diagonal da promoção sobre os planos.",
+    "Faixa da promoção em verde e azul da marca com o código em dourado, subindo na diagonal pelo meio dos cartões; some ao passar o mouse para leitura."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

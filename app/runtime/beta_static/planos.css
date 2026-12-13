@@ -88,3 +88,14 @@ main{overflow-x:clip}
 @media(max-width:600px){.plans-stage .plans{padding-top:30px}.promo-sash{position:relative;top:auto;left:-6%;right:auto;width:112%;margin:18px 0 0;transform:rotate(-3deg);font-size:13px;padding:9px 12px}.promo-sash strong{font-size:14px}.plans-stage .plan{padding-top:44px}}
 .plans-stage .plans{padding-top:70px}.promo-sash{top:96px;transform:rotate(-2.2deg)}.plans-stage .plan{padding-top:104px}.plans-stage .plan-flag{position:static;align-self:flex-start;margin:0 0 12px}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{content:'';display:block;height:31px}@media(max-width:1100px){.promo-sash{top:84px;transform:rotate(-2deg)}}@media(max-width:600px){.plans-stage .plans{padding-top:30px}.promo-sash{top:auto}.plans-stage .plan{padding-top:30px}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{display:none}}
 .plans-stage .plan-flag{line-height:1.4;height:25px;display:inline-flex;align-items:center}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{height:37px}
+/* Ajuste do titular (13/12/2026, r37): faixa na paleta da marca, subindo na diagonal pelo meio dos cartões. */
+.plans-stage .plans{padding-top:26px}
+.plans-stage .plan{padding-top:30px}
+.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{display:none}
+.plans-stage .plan-flag{position:absolute;top:-13px;left:24px;right:auto;margin:0;height:auto}
+.promo-sash{top:54%;left:-6%;right:-6%;transform:translateY(-50%) rotate(-11deg);background:linear-gradient(90deg,rgba(21,122,85,.95) 0%,rgba(27,58,82,.96) 45%,rgba(31,95,139,.95) 100%);border-top:1px solid rgba(243,213,138,.85);border-bottom:1px solid rgba(243,213,138,.85);box-shadow:0 18px 40px rgba(27,58,82,.28),inset 0 0 0 4px rgba(255,255,255,.04);padding:12px 16px;font-size:15px;letter-spacing:.04em;transition:opacity .35s ease}
+.promo-sash strong{color:#F3D58A;font-size:18px;letter-spacing:.08em;padding:0 4px}
+.plans-stage:hover .promo-sash,.plans-stage:focus-within .promo-sash{opacity:.12}
+@media(max-width:1100px){.promo-sash{top:50%;transform:translateY(-50%) rotate(-14deg)}}
+@media(max-width:600px){.promo-sash{position:relative;top:auto;left:-6%;right:auto;width:112%;margin:18px 0 0;transform:rotate(-3deg)}.plans-stage:hover .promo-sash,.plans-stage:focus-within .promo-sash{opacity:1}.plans-stage .plans{padding-top:30px}}
+@media(prefers-reduced-motion:reduce){.promo-sash{transition:none}}
