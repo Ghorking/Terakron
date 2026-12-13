@@ -106,7 +106,8 @@ class MovementSearch:
         CASE WHEN t.id IS NULL THEN 'm:'||m.id ELSE 't:'||t.id END AS reversal_reference,
         COALESCE(rv.id,(SELECT reversal.id FROM reversals reversal WHERE reversal.transfer_id=t.id)) AS reversal_id,
         EXISTS(SELECT 1 FROM reversals linked WHERE linked.original_reference=
-            CASE WHEN t.id IS NULL THEN 'm:'||m.id ELSE 't:'||t.id END) AS has_linked_reversal,
+            CASE WHEN t.id IS NULL THEN 'm:'||m.id ELSE 't:'||t.id END
+            AND NOT EXISTS(SELECT 1 FROM reversal_cancellations x WHERE x.reversal_id=linked.id)) AS has_linked_reversal,
         CASE WHEN e.state=3 THEN 'Conciliado' ELSE 'Confirmado · realizado' END AS state_label
         FROM movements m JOIN accounts a ON a.id=m.account_id
         LEFT JOIN reversals rv ON rv.movement_id=m.id LEFT JOIN categories c ON c.id=COALESCE(rv.category_id,m.category_id) LEFT JOIN categories parent ON parent.id=c.parent_id LEFT JOIN contacts person ON person.id=m.contact_id

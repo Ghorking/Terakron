@@ -150,6 +150,99 @@ function investmentAssetPage(options) {
     group.append(element('dt',label),element('dd',value));
     list.append(group);
   }
+  function positionComparison(item, principal){
+    const panel=element('section');
+    panel.className='investment-position-comparison';
+    const heading=element('div'), modes=element('fieldset');
+    heading.className='investment-position-heading';
+    modes.setAttribute('aria-label','Custos de aquisição');
+    heading.append(element('h3','Posição atual'),modes);
+    const viewport=element('div'), table=element('table'), message=element('small');
+    viewport.className='investment-position-scroll';
+    table.setAttribute('aria-label','Posição por conta e total');
+    viewport.append(table);
+    message.setAttribute('role','status');
+    panel.append(heading,viewport,message);
+    let withFees=true, withoutFees=null, pending=null, payouts=null;
+    const qty=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:8});
+    const price=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:6});
+    const percent=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:2});
+    const real=cents=>money.format(cents/100);
+    const rows=item.positions;
+    function render(){
+      const costs=rows.map(row=>{
+        if(withFees)return row.cost_cents;
+        const alternate=withoutFees?.find(p=>String(p.account)===String(row.account));
+        return alternate && Number(alternate.quantity)===Number(row.quantity)?alternate.cost_cents:null;
+      });
+      const quantities=rows.map(p=>p.quantity==null?null:Number(p.quantity));
+      const values=rows.map(p=>p.cents);
+      const complete=series=>[...series,series.length&&series.every(Number.isFinite)?series.reduce((a,b)=>a+b,0):null];
+      const bases=complete(costs), sizes=complete(quantities), current=complete(values);
+      const results=bases.map((basis,i)=>basis!=null&&current[i]!=null?current[i]-basis:null);
+      const thead=element('thead'), header=element('tr'), tbody=element('tbody');
+      for(const name of ['Indicador',...rows.map(p=>p.accountName),'Total']){
+        const cell=element('th',name);cell.scope='col';header.append(cell);
+      }
+      thead.append(header);
+      function line(label,numbers,format){
+        const row=element('tr'), th=element('th',label);
+        th.scope='row';row.append(th);
+        for(const n of numbers){
+          const cell=element('td',Number.isFinite(n)?format(n):'—');
+          if(n<0)cell.classList.add('negative');
+          row.append(cell);
+        }
+        tbody.append(row);
+      }
+      if(!principal){
+        line('Quantidade',sizes,n=>qty.format(n));
+        line('Custo médio',bases.map((b,i)=>b!=null&&sizes[i]>0?b/100/sizes[i]:null),n=>price.format(n));
+      }
+      line(principal?'Principal aplicado':'Valor investido',bases,real);
+      line(rows.some(p=>p.estimated_value)?'Valor atual estimado':'Valor atual',current,real);
+      line('Resultado',results,real);
+      line('Variação',results.map((r,i)=>r!=null&&bases[i]>0?r/bases[i]:null),n=>percent.format(n));
+      line('Proventos recebidos',complete(rows.map(p=>payouts?(payouts.get(String(p.account))||0):null)),real);
+      table.replaceChildren(thead,tbody);
+    }
+    async function select(include){
+      withFees=include;
+      message.textContent='';
+      render();
+      if(include)return;
+      if(!withoutFees){
+        message.textContent='Consultando custos da nota…';
+        const params=new URLSearchParams({asset:item.id});
+        if(account)params.set('account',account);
+        try{
+          pending??=api(base+'investment-review/custos-posicao/'+cutoff+'?'+params);
+          withoutFees=(await pending).positions;
+        }catch(error){
+          if(!withFees){
+            message.textContent='Não foi possível consultar os custos. ';
+            message.append(action('Tentar novamente',()=>select(false)));
+          }
+          return;
+        }finally{pending=null;}
+      }
+      if(!withFees){
+        message.textContent='Taxas de compra identificadas nas notas foram excluídas. Posições informadas usam o custo cadastrado.';
+        render();
+      }
+    }
+    for(const [include,label] of [[true,'Com custos'],[false,'Sem custos']]){
+      const wrap=element('label'), radio=element('input');
+      radio.type='radio';radio.name='position-cost-mode-'+item.id;radio.checked=include;
+      wrap.append(radio,label);modes.append(wrap);
+      radio.addEventListener('change',()=>select(include));
+    }
+    const quote=rows.find(p=>p.unit_price!=null&&p.quote?.day);
+    if(quote && rows.every(p=>p.unit_price===quote.unit_price&&p.quote?.day===quote.quote.day))
+      panel.append(element('small','Cotação usada · '+price.format(Number(quote.unit_price))+' em '+noteDay(quote.quote.day)));
+    render();
+    return {panel,showPayouts(receipts){payouts=receipts;render();}};
+  }
   function renderSummary(item){
     const info=element('dl');
     info.className='investment-asset-fields';
@@ -193,21 +286,35 @@ function investmentAssetPage(options) {
       changes.append(lines);
       registration.append(changes);
     }
-    positions.append(element('h3','Posição por conta'));
+    const comparison=item.positions.length?positionComparison(item,principal):null;
+    const details=element('details');
+    details.append(element('summary','Detalhes por conta'));
+    if(comparison)positions.append(comparison.panel,details);
+    else positions.append(element('h3','Posição por conta'));
     content.append(metrics,registration,positions);
     // 1.0089 r15 (P_LOTE19_50): copiar um resumo em texto do ativo (para anotar ou compartilhar).
     {const copy=action('⧉ Copiar resumo',async()=>{
        const lines=[title.textContent.trim()];
        for(const dl of [info,metrics])for(const dt of dl.querySelectorAll('dt'))lines.push(dt.textContent+': '+(dt.nextElementSibling?.textContent||''));
        if(positions.innerText.trim())lines.push('',positions.innerText.trim().replace(/\n{2,}/g,'\n'));
+       if(!details.open){
+         for(const heading of details.querySelectorAll('h4')){
+           lines.push('',heading.textContent);
+           for(const term of heading.nextElementSibling.querySelectorAll('dt')){
+             const value=term.nextElementSibling.cloneNode(true);
+             for(const br of value.querySelectorAll('br'))br.replaceWith(' ');
+             lines.push(term.textContent+': '+value.textContent.trim());
+           }
+         }
+       }
        try{await navigator.clipboard.writeText(lines.join('\n'));copy.textContent='✓ Copiado';}catch(error){copy.textContent='Não foi possível copiar';}
        setTimeout(()=>{copy.textContent='⧉ Copiar resumo';},2000);});
      copy.className='investment-review-link investment-copy-summary';copy.title='Copiar o resumo do ativo como texto';metrics.after(copy);}
     // 1.0089 r15 (P_LOTE19_05/06): proventos recebidos no ano e em 12 meses, e rendimento sobre o custo.
     (async()=>{
       try{
-        const now=new Date().toLocaleDateString('sv-SE').slice(0,7);
-        const result=await api(base+'investment-review/proventos-historico/'+now+'?asset='+encodeURIComponent(item.id));
+        const now=cutoff;
+        const result=await api(base+'investment-review/proventos-historico/'+now+'?asset='+encodeURIComponent(item.id)+(account?'&account='+encodeURIComponent(account):''));
         if(!metrics.isConnected)return;
         const sum=points=>points.reduce((s,p)=>s+Object.values(p.values).reduce((a,b)=>a+b,0),0);
         const year=now.slice(0,4),last12=sum(result.points),ytd=sum(result.points.filter(p=>p.month.startsWith(year)));
@@ -236,11 +343,11 @@ function investmentAssetPage(options) {
       // 1.0089 r29 (P_ATIVO_POSICAO_ATUAL_01): variação sobre o custo em cada conta.
       if(position.cents!=null&&position.cost_cents>0)field(values,'Variação',pct.format((position.cents-position.cost_cents)/position.cost_cents*100)+'%');
       for(const term of values.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
-      positions.append(element('h4',position.accountName),values);
+      details.append(element('h4',position.accountName),values);
       // 1.0089 r30 (P_ATIVO_POSICAO_ATUAL_01): proventos dos últimos 12 meses em cada conta.
       if(item.positions.length>1&&position.account!=null)(async()=>{
         try{
-          const now=new Date().toLocaleDateString('sv-SE').slice(0,7);
+          const now=cutoff;
           const result=await api(base+'investment-review/proventos-historico/'+now+'?asset='+encodeURIComponent(item.id)+'&account='+encodeURIComponent(position.account));
           if(!values.isConnected)return;
           const total=result.points.reduce((s,p)=>s+Object.values(p.values).reduce((a,b)=>a+b,0),0);
@@ -264,7 +371,7 @@ function investmentAssetPage(options) {
       if(value!=null&&cost!=null)field(total,'Resultado',money.format((value-cost)/100));
       if(value!=null&&cost>0)field(total,'Variação',pct.format((value-cost)/cost*100)+'%');
       for(const term of total.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
-      positions.append(element('h4','Total do ativo'),total);
+      details.append(element('h4','Total do ativo'),total);
     }
     // 1.0089 r30 (P_ATIVO_RESUMO_FINANCEIRO_01 / TIR de P_RENTAB_INDICADORES_01): resumo de caixa desde a primeira
     // operação, por conta e total, a partir do extrato de operações do ativo; TIR anual com o valor atual como resgate.
@@ -274,16 +381,28 @@ function investmentAssetPage(options) {
       const loading=element('p','Calculando…');box.append(loading);
       (async()=>{
         try{
-          const today=new Date().toLocaleDateString('sv-SE');
-          const data=await api(base+'investment-review/historico/'+today.slice(0,7)+'?asset='+encodeURIComponent(item.id));
+          const params=new URLSearchParams({asset:item.id});
+          if(account)params.set('account',account);
+          const data=await api(base+'investment-review/historico/'+cutoff+'?'+params);
           if(!box.isConnected)return;
-          const valid=data.operations.filter(o=>o.cents!=null&&!o.snapshot&&!o.reversed&&!/estorn|excluíd|prevista/.test(o.label||''));
+          const valid=data.operations.filter(o=>o.cents!=null&&!o.snapshot&&!o.reversed&&
+            (!o.settlement||o.settlement<=data.as_of)&&(!o.status||o.status==='recebido')&&!/estorn|excluíd|previst|crédito alterado|débito alterado/i.test(o.label||''));
+          const received=new Map();
+          for(const row of valid){
+            if(row.payout_type||/^Provento|Rendimento|Dividendo|JCP|Juros/.test(row.label)){
+              const key=String(row.account);
+              received.set(key,(received.get(key)||0)+row.cents);
+            }
+          }
+          comparison?.showPayouts(received);
           const accounts=[...new Set(valid.map(o=>o.account==null?'':String(o.account)))];
           const nameOf=id=>item.positions.find(p=>String(p.account)===id)?.accountName||(id?'Conta '+id:'Sem conta');
           const summarize=list=>{
             const s={buys:0,sales:0,payouts:0,daytrade:0,irrf:0,costs:0};
             for(const o of list){
-              const c=Number(o.cents);
+              const fees=Number(o.fee_cents||0);
+              const c=Number(o.cents)-fees;
+              s.costs+=fees;
               if(o.payout_type||/^Provento|Rendimento|Dividendo|JCP|Juros/.test(o.label))s.payouts+=c;
               else if(c<0)s.buys+=c;else s.sales+=c;
               if(/Day trade/.test(o.label))s.daytrade+=c;
@@ -292,12 +411,24 @@ function investmentAssetPage(options) {
             s.net=s.buys+s.sales+s.payouts;return s;
           };
           const xirr=flows=>{
-            if(!flows.some(f=>f[1]<0)||!flows.some(f=>f[1]>0))return null;
-            const t0=Date.parse(flows[0][0]);const yr=d=>(Date.parse(d)-t0)/(365*864e5);
-            const npv=r=>flows.reduce((s,[d,v])=>s+v/Math.pow(1+r,yr(d)),0);
-            let lo=-0.99,hi=10;if(npv(lo)*npv(hi)>0)return null;
-            for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(npv(lo)*npv(mid)<=0)hi=mid;else lo=mid;}
-            return (lo+hi)/2;
+            const daily=new Map();
+            for(const [day,cents] of flows)daily.set(day,(daily.get(day)||0)+cents);
+            const dated=[...daily].filter(([,cents])=>cents!==0).sort(([a],[b])=>a.localeCompare(b));
+            if(dated.length<2||!dated.some(([,c])=>c<0)||!dated.some(([,c])=>c>0))return null;
+            const first=Date.parse(dated[0][0]);
+            const values=dated.map(([day,cents])=>[(Date.parse(day)-first)/(365*864e5),cents]);
+            const npv=rate=>values.reduce((sum,[years,cents])=>sum+cents/Math.pow(1+rate,years),0);
+            let low=-0.99,high=10;
+            const left=npv(low),right=npv(high);
+            if(!Number.isFinite(left)||!Number.isFinite(right)||Math.sign(left)===Math.sign(right))return null;
+            if(left===0)return low;
+            if(right===0)return high;
+            for(let i=0;i<100;i++){
+              const mid=(low+high)/2,value=npv(mid);
+              if(value===0)return mid;
+              if(Math.sign(value)===Math.sign(left))low=mid;else high=mid;
+            }
+            return (low+high)/2;
           };
           const current=item.positions.every(r=>r.cents!=null)?item.positions.reduce((s,r)=>s+Number(r.cents),0):null;
           box.replaceChildren();
@@ -310,13 +441,14 @@ function investmentAssetPage(options) {
           if(accounts.length>1)for(const id of accounts)line(nameOf(id),summarize(valid.filter(o=>(o.account==null?'':String(o.account))===id)));
           line('Total',summarize(valid)).classList.add('investment-financial-total');
           const wrap=element('div');wrap.className='table-wrap';wrap.append(table);box.append(wrap);
-          const flows=valid.map(o=>[o.day,Number(o.cents)]).sort((a,b)=>a[0]<b[0]?-1:1);
-          if(current!=null)flows.push([today,current]);
-          const rate=flows.length?xirr(flows):null;
+          const flows=valid.map(o=>[o.settlement||o.day,Number(o.cents)-Number(o.fee_cents||0)]);
+          if(current!=null)flows.push([data.as_of,current]);
+          const rate=current!=null&&!data.unpriced_transfer&&valid.some(o=>Number(o.cents)<0)&&
+            !data.operations.some(o=>o.unpriced_adjustment)?xirr(flows):null;
           const dl=element('dl');dl.className='investment-asset-fields';
-          field(dl,'TIR (ao ano)',rate==null?'Indisponível: precisa de compras e de um valor atual':pct.format(rate*100)+'%');
+          field(dl,'TIR (ao ano)',rate==null?(data.unpriced_transfer?'Indisponível nesta conta: transferência de custódia sem valor de mercado registrado na data.':'Indisponível para os fluxos e a posição deste período'):pct.format(rate*100)+'%');
           if(rate!=null&&rate<0)dl.querySelector('dd:last-of-type')?.classList.add('negative');
-          box.append(dl,element('p','Valores de caixa das operações registradas desde a primeira compra (posições informadas sem compra não entram). A TIR considera o valor atual como resgate hoje. IRRF e custos aparecem quando informados nas vendas.'));
+          box.append(dl,element('p','Valores de caixa das operações registradas desde a primeira compra (posições informadas sem compra não entram). A TIR usa o valor da posição no fim do período consultado. Uma posição informada com quantidade e sem fluxo de compra correspondente impede a apuração. Os valores de caixa já descontam os custos rateados nas notas. O IRRF aparece quando informado para a operação.'));
           box.lastElementChild.className='muted investment-financial-note';
         }catch(error){if(box.isConnected)loading.textContent='Resumo indisponível: '+error.message;}
       })();

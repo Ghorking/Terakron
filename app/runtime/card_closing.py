@@ -69,9 +69,6 @@ class CardClosing:
                 service = CardPayments(self.accounts)
                 if not set(payment) <= {'source_id','day','amount'}:
                     raise FinanceValidationError('Revise os dados do pagamento no fechamento.')
-                plan = invoice.get('payment_plan')
-                if plan and payment_mode=='planned':
-                    raise FinanceValidationError('Esta fatura já possui um pagamento previsto.')
                 payment_data = dict(payment, card_id=cid, invoice_due=due)
                 planned = payment_mode=='planned'
                 payload = service.normalize(payment_data, planned=planned)
@@ -114,9 +111,19 @@ class CardClosing:
             if quote['payment']:
                 payload = quote['payment']['payload']
                 if quote['payment_mode']=='planned':
-                    db.execute('''INSERT INTO card_payment_plans(card_id,invoice_due,source_id,day,cents)
-                        VALUES(?,?,?,?,?)''', (payload['card_id'],payload['invoice_due'],payload['source_id'],
-                                              payload['day'],payload['cents']))
+                    plan = quote['invoice'].get('payment_plan')
+                    fields = ('source_id','day','cents')
+                    if not plan or any(plan[field] != payload[field] for field in fields):
+                        if plan:
+                            retired = db.execute('''UPDATE card_payment_plans SET superseded=1
+                                WHERE id=? AND payment_id IS NULL AND superseded=0
+                                    AND source_id=? AND day=? AND cents=?''',
+                                (plan['id'],plan['source_id'],plan['day'],plan['cents']))
+                            if retired.rowcount != 1:
+                                raise FinanceValidationError('A previsão mudou. Confira a fatura novamente.')
+                        db.execute('''INSERT INTO card_payment_plans(card_id,invoice_due,source_id,day,cents)
+                            VALUES(?,?,?,?,?)''', (payload['card_id'],payload['invoice_due'],payload['source_id'],
+                                                  payload['day'],payload['cents']))
                 else:
                     payment = dict(data['payment'], card_id=data['card_id'], invoice_due=data['invoice_due'],
                                    command_key=CardPurchases.digest(['closing-payment',key]),

@@ -93,7 +93,7 @@ class CardInvoices:
         plans = {}
         if has_payment_plans:
             plan_query = '''SELECT invoice_due,id,source_id,day,cents
-                FROM card_payment_plans WHERE card_id=? AND payment_id IS NULL'''
+                FROM card_payment_plans WHERE card_id=? AND payment_id IS NULL AND superseded=0'''
             plan_args = [card_id]
             if start is not None:
                 plan_query += ' AND invoice_due>=?'

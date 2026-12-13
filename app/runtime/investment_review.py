@@ -129,6 +129,30 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
     if asset is not None:
         first=date(1900,1,1)
     args=(first.isoformat(),last.isoformat(),account,account)
+    if section=='resultado-vendas':
+        from investment_tax import collect, simulate
+        if asset is None:
+            raise ValueError('Informe o ativo.')
+        sales, _, _, _ = simulate(collect(db, last.isoformat(), account, asset_id=asset))
+        accounts = {}
+        for sale in sales:
+            row = accounts.setdefault(sale['account'], dict(proceeds=0, cost=0, gain=0, sales=0))
+            row['sales'] += 1
+            for key in ('proceeds', 'cost', 'gain'):
+                if sale[key] is None:
+                    row[key] = None
+                elif row[key] is not None:
+                    row[key] += sale[key]
+        return {'as_of': last.isoformat(), 'accounts': accounts}
+    if section=='custos-posicao':
+        from investment_valuation import valuation_points
+        if asset is None:
+            raise ValueError('Informe o ativo.')
+        point, = valuation_points(db, [last.isoformat()], asset_id=asset, account_id=account,
+                                  include_holdings=True, include_costs=False)
+        return {'as_of': last.isoformat(), 'positions': [
+            {key: row[key] for key in ('account', 'quantity', 'cost_cents')}
+            for row in point['holdings'] if row['asset'] == asset]}
     if section=='caixa':
         has_portfolios=exists(db,'investment_portfolios')
         join='LEFT JOIN investment_portfolios p ON p.account=a.id' if has_portfolios else ''
@@ -211,7 +235,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
         payouts=[dict(zip(('movement','account','day','cents','memo','asset','name'),r)) for r in query_db]
     if section=='historico':
         from investment_payouts import list_rows
-        operations=[dict(day=r['day'],label='Provento',name=r['name'],cents=r['cents'])
+        operations=[dict(day=r['day'],label='Provento',name=r['name'],cents=r['cents'],account=r['account'])
                     for r in payouts if asset is None or r['asset']==asset]
         for row in list_rows(db,first.isoformat(),last.isoformat(),account):
             if asset is not None and row['asset']!=asset:
@@ -283,7 +307,7 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                 from investment_valuation import registered_securities, match_security
                 identifiers=registered_securities(db)
             merged={}
-            for ident,num,day,raw,is_active,holder in db.execute(f"SELECT id,number,trading_day,trades_json,{active},account_id FROM investment_notes WHERE trading_day BETWEEN ? AND ? AND (? IS NULL OR account_id=?) ORDER BY trading_day,id",args):
+            for ident,num,day,raw,is_active,holder,settlement in db.execute(f"SELECT id,number,trading_day,trades_json,{active},account_id,{'settlement_day' if any(c[1]=='settlement_day' for c in db.execute('PRAGMA table_info(investment_notes)')) else 'trading_day'} FROM investment_notes WHERE trading_day BETWEEN ? AND ? AND (? IS NULL OR account_id=?) ORDER BY trading_day,id",args):
                 for trade in json.loads(raw):
                     if asset is not None:
                         matched=match_security(trade,identifiers)
@@ -311,11 +335,12 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
                             from decimal import Decimal as _D
                             same['quantity']=str(_D(str(same['quantity']))+_D(str(amount)))
                             same['cents']+=leg['gross_cents']*(-1 if buy else 1)
+                            same['fee_cents']+=leg.get('fee_cents',0)
                             if same['delta'] is not None:same['delta']+=(1 if buy else -1)*abs(float(amount))
                             same['executions']=same.get('executions',1)+1
                             continue
-                        operations.append(dict(note=ident,number=num,day=day,label=label,account=holder,
-                            name=leg['security'],quantity=amount,
+                        operations.append(dict(note=ident,number=num,day=day,settlement=settlement,label=label,account=holder,
+                            name=leg['security'],quantity=amount,fee_cents=leg.get('fee_cents',0),
                             cents=leg['gross_cents']*(-1 if buy else 1),
                             delta=None if not is_active or amount is None else (1 if buy else -1)*abs(float(amount))))
                         merged[merge_key]=operations[-1]
@@ -329,11 +354,12 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
             for event in position_events(db,last.isoformat(),account,asset)[0]:
                 day,rank,holder,_,units=event[:5]
                 units=Decimal(str(units))
-                holdings[holder]=units if rank==1 else holdings.get(holder,Decimal(0))+units
+                previous=holdings.get(holder,Decimal(0))
+                holdings[holder]=units if rank==1 else previous+units
                 closing[day]=sum(holdings.values(),Decimal(0))
                 if rank==1 and day>=first.isoformat():
                     operations.append(dict(day=day,label='Posição informada',name='',quantity=str(units),account=holder,
-                                           cents=None,snapshot=True,delta=None))
+                                           cents=None,snapshot=True,unpriced_adjustment=units!=previous,delta=None))
             days=sorted(closing)
             for row in operations:
                 index=bisect_right(days,row['day'])
@@ -343,7 +369,14 @@ def review(db,section,month,account,today,actor=None,*,asset=None):
         operations.sort(key=lambda r:r['day'],reverse=True)
         from investment_nicknames import rename_rows  # 1.0089 r7: apelido no histórico
         rename_rows(db,operations)
-        return {'operations':operations}
+        unpriced_transfer = False
+        if asset is not None and account is not None and exists(db,'investment_corporate_events'):
+            # The portfolio's units moved internally, but a single account has an
+            # additional inflow/outflow whose market value at transfer was not recorded.
+            unpriced_transfer = db.execute('''SELECT 1 FROM investment_corporate_events
+                WHERE event_type='transfer' AND asset=? AND day<=? AND (account=? OR target_account=?)
+                LIMIT 1''',(asset,last.isoformat(),account,account)).fetchone() is not None
+        return {'operations':operations,'as_of':last.isoformat(),'unpriced_transfer':unpriced_transfer}
     if section=='ir':
         notes=[]
         if exists(db,'investment_notes'):

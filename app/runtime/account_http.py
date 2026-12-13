@@ -328,7 +328,7 @@ class AccountReadApp:
             except Exception as error:
                 return '503 Service Unavailable',record_failure(logger,'financial_query_failed','investment-income-suggestions',error,
                     'A consulta dos proventos está temporariamente indisponível.')
-        detail = re.fullmatch(r'/api/workspaces/([0-9a-f-]{36})/investment-review/(caixa|indices|ir|ir-apuracao|ir-anual|gcap|automacoes|proventos|proventos-historico|proventos-b3|historico|vencimentos|rentabilidade|relatorio-anual)/([0-9]{4}-[0-9]{2})',path)
+        detail = re.fullmatch(r'/api/workspaces/([0-9a-f-]{36})/investment-review/(caixa|indices|ir|ir-apuracao|ir-anual|gcap|automacoes|proventos|proventos-historico|proventos-b3|historico|custos-posicao|resultado-vendas|vencimentos|rentabilidade|relatorio-anual)/([0-9]{4}-[0-9]{2})',path)
         if detail:
             from account_dates import today_in_sao_paulo
             from investment_review import review
@@ -338,7 +338,7 @@ class AccountReadApp:
             try:
                 params=parse_qsl(env.get('QUERY_STRING',''),strict_parsing=True,max_num_fields=3)
                 accepted={'account','asset','months'} if detail[2]=='rentabilidade' else {'account','ex'} if detail[2]=='ir-anual' else (
-                    {'account','asset'} if detail[2] in ('historico','proventos-b3','proventos-historico') else {'account'})
+                    {'account','asset'} if detail[2] in ('historico','proventos-b3','proventos-historico','custos-posicao','resultado-vendas') else {'account'})
                 values={}
                 for key,value in params:
                     if key not in accepted or key in values or not re.fullmatch(r'[1-9][0-9]{0,17}',value):

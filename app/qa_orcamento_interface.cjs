@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 (async () => {
   const fixture = spawn(process.env.TERAKRON_QA_PYTHON, [
-    '-B', path.join(__dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio',
+    '-B', path.join(__dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio','--local-layout-qa',
   ], {stdio:['pipe','pipe','inherit']});
   let browser;
   try {
@@ -21,13 +21,13 @@ const { chromium } = require('playwright');
     page.setDefaultTimeout(12000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(qa_url);
+    await page.goto(new URL('/entrar',qa_url).href);
     await page.locator('#alias').fill(user);
     await page.locator('#password').fill(password);
     await page.locator('#access-submit').click();
     await page.locator('#workspace').waitFor();
     const release = page.getByRole('button',{name:'Fechar novidades'});
-    await release.click();
+    if(await release.isVisible())await release.click();
     await page.evaluate(async () => {
       const base = '/api/workspaces/'+workspace+'/';
       const post = (route,data) => api(base+route,{request_key:crypto.randomUUID(),...data});
@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
       const bank = await post('accounts',{name:'Conta QA orçamento',initial_day:'2026-11-01',amount:'900',account_type:'checking'});
       await post('movements',{account_id:bank.id,category_id:parent.id,description:'Despesa sem subcategoria QA',kind:'expense',amount:'20',day:'2026-11-02'});
     });
-    await page.getByRole('button',{name:'Orçamento',exact:true}).click();
+    await page.locator('#show-budget').click();
     await page.evaluate(() => {
       const month = byId('budget-month');
       month.value = '2026-11';
@@ -69,14 +69,16 @@ const { chromium } = require('playwright');
     await edit('Alimentação QA');
     assert.match(await dialog.locator('#budget-parent-minimum').textContent(), /250,00/);
     await save('249,99');
-    const rejection = dialog.getByRole('alert');
+    const rejection = page.locator('#draft-conflict-message');
     await rejection.waitFor();
     assert.match(await rejection.textContent(), /250,00/);
+    await page.locator('#draft-conflict-close').click();
+    assert.equal(await amount.inputValue(),'249,99');
     await save('350,00');
     await dialog.waitFor({state:'hidden'});
     await parent.getByText(/350,00/).waitFor();
     await page.reload();
-    await page.getByRole('button',{name:'Orçamento',exact:true}).click();
+    await page.locator('#show-budget').click();
     await page.evaluate(() => {
       const month = byId('budget-month');
       month.value = '2026-11';

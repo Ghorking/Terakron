@@ -8,17 +8,19 @@ async function main() {
   const html = readFileSync(join(assets, 'index.html'), 'utf8');
   const script = readFileSync(join(assets, 'beta.js'), 'utf8');
   const dialog = html.match(/<dialog id="card-closing-dialog"[\s\S]*?<\/dialog>/)[0];
-  const closing = script.slice(script.indexOf('let cardClosingQuote=null;'), script.indexOf('let editingCardMembers=[];'));
+  const closing = script.slice(script.indexOf('let cardClosingQuote='), script.indexOf('let editingCardMembers='));
   const browser = await chromium.launch({channel:'msedge', headless:true});
   try {
     const page = await browser.newPage({viewport:{width:390,height:800}});
-    await page.route('http://localhost/', route => route.fulfill({contentType:'text/html',body:dialog}));
+    await page.route('http://localhost/', route => route.fulfill({contentType:'text/html',body:'<select id=card-select><option>1</option></select>'+dialog}));
     await page.goto('http://localhost/');
     page.setDefaultTimeout(8000);
     await page.addScriptTag({content:`
       const byId = id => document.getElementById(id);
       const bankAccounts = [{id:1,name:'Banco QA'},{id:2,name:'Outro banco QA'}];
       const workspace = 'fixture';
+      const accessGeneration = 1;
+      const readDialogPreview = async (dialog,current,restore,read) => current() ? read() : null;
       const signed = (amount,node) => node.textContent = String(amount);
       const status = message => window.lastStatus = message;
       const loadLists = async () => {};
@@ -38,7 +40,7 @@ async function main() {
     `});
     const form = page.locator('#card-closing-form');
     const mode = form.locator('[name=payment_mode]');
-    await page.evaluate(() => openFixture({}));
+    await page.evaluate(() => openFixture({payment_plan:{id:57,source_id:1,day:'2026-06-20',cents:10000}}));
     assert.deepEqual(await mode.locator('option').evaluateAll(options => options.map(option => option.value)),
       ['none','planned','realized']);
     assert.equal(await form.locator('#closing-payment-fields').isVisible(),false);

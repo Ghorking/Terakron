@@ -1641,3 +1641,19 @@ body.invest-popup-open{overflow:hidden}
     background: var(--workspace-panel, var(--panel, #fff));
   }
 }
+
+.investment-position-comparison {min-width:0}
+.investment-position-comparison .investment-position-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.investment-position-heading h3 {margin:0}
+.investment-position-comparison fieldset {display:inline-flex;min-width:0;border:1px solid var(--border,#c4d6e0);border-radius:6px;margin:0;padding:0}
+.investment-position-comparison fieldset label {display:flex;align-items:center;position:relative;padding:5px 8px;min-height:34px;font-size:.8rem;cursor:pointer;margin:0}
+.investment-position-comparison label:has(:checked) {background:var(--surface-alt,#e8f2f6);color:var(--text,#183850);font-weight:600}
+.investment-position-comparison label:focus-within {outline:2px solid currentColor}
+.investment-position-comparison input[type=radio] {position:absolute;opacity:0;width:1px;height:1px}
+.investment-position-scroll {max-width:100%;overflow-x:auto}
+.investment-position-scroll table {width:100%;min-width:0;border-collapse:collapse;margin:.65rem 0;font-size:clamp(.69rem,3vw,.82rem);font-variant-numeric:tabular-nums}
+.investment-position-scroll :is(th,td) {padding:6px 2px;text-align:right;border-bottom:1px solid var(--border,#e1e9ef);white-space:normal}
+.investment-position-scroll th:first-child {text-align:left}
+.investment-position-scroll tbody th {font-weight:400}
+.investment-position-scroll td:last-child {font-weight:600}
+.investment-position-comparison small {display:block}

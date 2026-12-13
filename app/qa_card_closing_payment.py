@@ -81,6 +81,12 @@ def main():
         future_start, future_end = future.isoformat(), (future + timedelta(days=1)).isoformat()
         payload = dict(card_id=card, invoice_due=due, state='closed', reason='Conferida', payment_mode='planned',
                        payment=dict(source_id=2, day=future_start, amount='100.00'))
+        first_plan = dict(payload, payment=dict(payload['payment'], source_id=1))
+        first_quote = closing.preview(first_plan)
+        closing.save(dict(first_plan, command_key='qa-first-plan', confirmed=True, expected_signature=first_quote['signature']))
+        reopen = dict(card_id=card, invoice_due=due, state='open', reason='Troca do banco')
+        closing.save(dict(reopen, command_key='qa-reopen-switch-bank', confirmed=True,
+                          expected_signature=closing.preview(reopen)['signature']))
         quote = commands.execute('qa', 'qa', 'card-invoice-close-preview',
                                  dict(payload, request_key='qa-preview-close'))
         assert quote['payment']['remaining_after_cents'] == 20000
@@ -99,6 +105,10 @@ def main():
             assert invoice['paid_cents'] == 0 and invoice['remaining_cents'] == 30000
             plan = invoice['payment_plan']
             assert db.execute('SELECT COUNT(*) FROM transfers').fetchone()[0] == 0
+            assert db.execute('SELECT source_id,superseded,payment_id FROM card_payment_plans ORDER BY id').fetchall() == [
+                (1,1,None),(2,0,None)]
+            assert not BetaQueries._invoice_forecasts(db,future_start,future_end,1)
+            print('APROVADO: troca da conta no fechamento preserva o plano anterior e gera uma previsão na nova conta.')
             june = BetaQueries._invoice_forecasts(db,'2026-06-01','2026-07-01',None)
             later = BetaQueries._invoice_forecasts(db,future_start,future_end,2)
             assert [(row['day'],row['cents'],row['account_id'],row['invoice_due']) for row in june+later] == [
@@ -203,6 +213,9 @@ def main():
 
         movement = accounts.add_movement(dict(account_id=1, kind='expense', day='2026-05-20',
                                      amount='80.00', description='Compra bancária QA'))
+        adopted = accounts.entry_lifecycle.adopt(movement_id=movement)
+        commands.execute('qa','qa','ledger-bulk-conference',dict(request_key='qa-reconcile-original',
+            items=[dict(id=adopted['id'],revision=adopted['revision'])],reconciled=True,day='2026-05-20'))
         original = f'm:{movement}'
         quote = commands.execute('qa','qa','ledger-reversal-preview',
             dict(request_key='qa-ledger-quote',reference=original))
@@ -214,6 +227,8 @@ def main():
         statement = queries.statement('qa','qa','2026-05',1)
         assert statement['summary']['final'] == 95000
         assert next(r for r in statement['rows'] if r['id']==entry['movement_id'])['reversal_id']==entry['id']
+        locked = next(row for row in statement['rows'] if row['id']==movement)
+        assert locked['entry_id'] is None
         # P_ESTORNO_EDICAO_01: editar troca a contrapartida numa transação e preserva o vínculo.
         edit = dict(request_key='qa-ledger-edit',reversal_id=entry['id'],amount='40.00',day='2026-05-22',description='Estorno QA editado',reason='')
         edited = commands.execute('qa','qa','ledger-reversal-edit',edit)
@@ -242,6 +257,22 @@ def main():
         assert next(r for r in statement['rows'] if r['id']==movement)['reversal_reference']==original
         assert queries.statement('qa','qa','2026-07',1)['summary']['previous']==92000
         assert not queries.statement('qa','qa','2026-01',1)['previous_covered']
+        released = next(row for row in statement['rows'] if row['id']==movement)
+        assert released['entry_id'] == adopted['id'] and released['state']=='Conciliado', released
+        cancel_original = dict(items=[dict(entry_id=released['entry_id'],revision=released['revision'])],
+            target='canceled', reason='Teste de cancelamento', confirm_reconciled=True, day='')
+        checked = commands.execute('qa','qa','ledger-bulk-state-preview',dict(cancel_original,request_key='qa-original-preview'))
+        assert checked['can_commit'], checked
+        commands.execute('qa','qa','ledger-bulk-state',dict(cancel_original,request_key='qa-original-cancel',
+            expected_signature=checked['signature']))
+        assert queries.statement('qa','qa','2026-05',1)['summary']['final'] == 100000
+        with accounts.connect() as db:
+            assert db.execute('SELECT COUNT(*) FROM reversals WHERE original_reference=?',(original,)).fetchone()[0] == 2
+        removed = next(row for row in queries.deleted('qa','qa')['rows'] if row['id']==adopted['id'])
+        commands.execute('qa','qa','delete-entry',dict(request_key='qa-original-restore',entry_id=removed['id'],
+            expected_revision=removed['revision'],deleted=False))
+        assert queries.statement('qa','qa','2026-05',1)['summary']['final'] == 92000
+        print('APROVADO: após cancelar o último estorno, o original conciliado mantém a identidade e aceita exclusão em lote.')
         accounts.recurrences.create(dict(kind='expense',account_id=1,amount='5.00',description='Série QA',
             day='2026-07-08',recurrence=dict(frequency='month',interval=1,count=3,first_paid=False)))
         statement = queries.statement('qa','qa','2026-07',1,include_planned=True)

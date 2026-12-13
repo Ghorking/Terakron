@@ -14,12 +14,13 @@ with sqlite3.connect(':memory:') as db:
         CREATE TABLE accounts(id INTEGER PRIMARY KEY, name TEXT);
         CREATE TABLE cards(id INTEGER PRIMARY KEY, account_id INTEGER, payment_account_id INTEGER);
         CREATE TABLE card_payment_account_opt_out(card_id INTEGER PRIMARY KEY);
-        CREATE TABLE card_payment_plans(card_id INTEGER, source_id INTEGER, day TEXT, payment_id INTEGER);
+        CREATE TABLE card_payment_plans(card_id INTEGER, source_id INTEGER, day TEXT, payment_id INTEGER, superseded INTEGER DEFAULT 0);
         INSERT INTO accounts VALUES (1,'Conta selecionada'),(2,'Outra conta'),(3,'Principal'),
             (4,'Alternativo'),(5,'Descartado'),(6,'Pago'),(7,'Fora do período');
         INSERT INTO cards VALUES (11,3,1),(12,4,2),(13,5,2),(14,6,2),(15,7,2);
-        INSERT INTO card_payment_plans VALUES (12,1,'2026-08-16',NULL),
+        INSERT INTO card_payment_plans(card_id,source_id,day,payment_id) VALUES (12,1,'2026-08-16',NULL),
             (14,1,'2026-08-16',99),(15,1,'2026-09-01',NULL);
+        INSERT INTO card_payment_plans VALUES(13,1,'2026-08-16',NULL,1);
     """)
     def forecast(_db, card, _start, _end, default_source):
         yield '2026-08-17', default_source, 1000, False, '2026-08-17'

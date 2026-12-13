@@ -8,11 +8,11 @@ const { chromium } = require('playwright');
 
 async function main() {
   const fixture = spawn(process.env.TERAKRON_QA_PYTHON, [
-    '-B', path.join(process.env.TERAKRON_QA_STAGE || __dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio',
+    '-B', path.join(process.env.TERAKRON_QA_STAGE || __dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio','--local-layout-qa',
     ...(process.argv.some(flag=>['--export-invoice-period','--import-choices-auto'].includes(flag))?['--downloads-qa']:[]),
     ...(process.argv.includes('--support-operator-qa')?['--support-operator-qa']:[]),
     ...(process.argv.includes('--analysis-investment-icons')?['--investimentos']:[]),
-    ...(process.argv.some(value=>['--investment-checking-portfolio','--investment-cash-operations','--investment-history-note','--investment-history-cancel','--investment-note-progress','--investment-read-order','--institution-icons','--analytical-dashboard'].includes(value))?['--investimentos']:[]),
+    ...(process.argv.some(value=>['--investment-checking-portfolio','--investment-cash-operations','--investment-valuation-history','--investment-ticker-review','--investment-history-note','--investment-history-cancel','--investment-note-progress','--investment-read-order','--institution-icons','--analytical-dashboard'].includes(value))?['--investimentos']:[]),
   ], {stdio:['pipe','pipe','inherit']});
   const output = readline.createInterface({input:fixture.stdout});
   let browser;
@@ -32,7 +32,7 @@ async function main() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.stack||error.message));
     page.setDefaultTimeout(12000);
-    await page.goto(qa_url);
+    await page.goto(new URL('/entrar',qa_url).href);
     await page.locator('#alias').fill(user);
     await page.locator('#password').fill(password);
     await page.locator('#access-submit').click();
@@ -3045,7 +3045,7 @@ async function main() {
       console.log('APROVADO: filtros e fechamento cancelam o Histórico de notas pendente, e reabrir consulta de novo.');
       return;
     }
-    if(process.argv.includes('--investment-history-note')){
+    if(['--investment-history-note','--investment-valuation-history','--investment-ticker-review'].some(flag=>process.argv.includes(flag))){
       const account=await page.evaluate(async ()=>{
         const post=(route,data)=>api('/api/workspaces/'+workspace+'/'+route,{...data,request_key:crypto.randomUUID()});
         const account=(await post('accounts',{name:'Investimentos QA',amount:'0',initial_day:'2026-01-01',account_type:'brokerage'})).id;
@@ -3061,7 +3061,7 @@ async function main() {
       await page.locator('#invest-open').click();
       await page.locator('#portfolio-history-open').click();
       const valuation=page.locator('#portfolio-valuation');
-      await valuation.getByText(/Ação QA · Sem cotação/).waitFor();
+      await valuation.getByText(/Ação QA · Sem cotação/).first().waitFor();
       await valuation.locator('#portfolio-valuation-asset').selectOption({label:'Fundo QA'});
       await valuation.locator('tbody tr').last().getByText(/25,55/).waitFor();
       assert.match(await valuation.locator('tbody tr').last().innerText(),/19\/10\/2026.*Fonte QA/);
@@ -3075,36 +3075,56 @@ async function main() {
       await valuation.locator('#portfolio-valuation-start').selectOption('2026-11');
       await valuation.getByText(/Escolha até 120 meses em ordem/).waitFor();
       assert.equal(await valuation.locator('#portfolio-valuation-asset').inputValue(),'1');
-      await valuation.getByRole('button',{name:'Fechar evolução dos investimentos'}).click();
-      await page.locator('#portfolio-balance-open').click();
+      await valuation.getByRole('button',{name:/Investimentos/}).click();
+      await page.getByRole('button',{name:'Desempenho',exact:true}).filter({visible:true}).first().click();
+      await page.getByRole('button',{name:'Balanço patrimonial',exact:true}).filter({visible:true}).first().click();
       const balancePanel=page.locator('#portfolio-balance');
-      await balancePanel.getByText(/Ação QA · Sem cotação/).waitFor();
+      const missingQuote=balancePanel.getByText(/Ação QA · Sem cotação/).first();
+      await missingQuote.waitFor({state:'attached'});
+      await missingQuote.evaluate(e=>{for(let a=e.parentElement;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;});
+      await missingQuote.waitFor();
       await balancePanel.locator('input[type=month]').evaluate(input=>{
         input.value='2026-10';input.dispatchEvent(new Event('change',{bubbles:true}));
       });
       await balancePanel.getByText('Fechamento em 31/10/2026').waitFor();
       assert.match(await balancePanel.locator('tbody').innerText(),/Posições com cotação\s+R\$\s*25,55/);
-      await balancePanel.getByRole('button',{name:'Fechar balanço'}).click();
-      await page.locator('#portfolio-note-open').click();
+      await balancePanel.getByRole('button',{name:/Investimentos/}).click();
+      console.log('APROVADO: evolução histórica, competência, conta e balanço com cobertura parcial.');
+      if(process.argv.includes('--investment-valuation-history')&&!process.argv.includes('--investment-history-note'))return;
+      await page.getByRole('button',{name:'Movimentações',exact:true}).filter({visible:true}).first().click();
+      await page.getByRole('button',{name:'Importar notas de corretagem',exact:true}).filter({visible:true}).first().click();
       const note=page.locator('#portfolio-note');
-      const review=note.getByRole('button',{name:'Conferir PDF'});
-      const confirm=note.getByRole('button',{name:'Confirmar nota'});
-      const status=note.getByRole('status');
+      const review=note.locator('#portfolio-note-review');
+      const confirm=note.locator('#portfolio-note-confirm');
+      const status=note.locator('#portfolio-note-status');
       const samples=process.env.TERAKRON_QA_SINACOR;
       await note.locator('[name=account_id]').selectOption(String(account));
       const file=note.locator('input[type=file]');
-      await file.setInputFiles(path.join(samples,'divergente.pdf'));
+      async function chooseFile(name) {
+        if (!await review.isVisible()) await note.getByRole('button',{name:'Alterar PDFs'}).click();
+        await file.setInputFiles(path.join(samples,name));
+      }
+      await chooseFile('divergente.pdf');
       await review.click();
-      await note.getByText(/Diferença de/).waitFor();
+      if(process.argv.includes('--investment-ticker-review')){
+        await note.getByText(/Identificação pendente: EMPRESA FICTÍCIA ON/).filter({visible:true}).first().waitFor();
+        await note.getByRole('button',{name:'Validar ticker',exact:true}).first().waitFor();
+        assert.equal(await confirm.isDisabled(),true);
+        assert.match(await note.locator('#portfolio-note-totals').innerText(),/Líquido da nota\s+R\$\s*9,82/);
+        console.log('APROVADO: nota fictícia lida, líquido de R$ 9,82 e identificação pendente com ação para validar ticker.');
+        return;
+      }
+      await note.locator('#note-difference').waitFor();
+      assert.match(await note.locator('#note-difference').innerText(),/Diferença entre impresso e calculado/i);
       assert.equal(await confirm.isDisabled(),true);
-      await file.setInputFiles(path.join(samples,'opcoes.pdf'));
+      await chooseFile('opcoes.pdf');
       await review.click();
       await note.getByText(/linha de negociação ilegível/).waitFor();
-      await file.setInputFiles(path.join(samples,'premios.pdf'));
+      await chooseFile('premios.pdf');
       await review.click();
       await note.getByText(/O líquido calculado confere/).waitFor();
       await note.getByText('FAKXA999 · 12/26',{exact:true}).waitFor();
-      await file.setInputFiles(path.join(samples,'valida.pdf'));
+      await chooseFile('valida.pdf');
       await review.click();
       await note.getByText(/O líquido calculado confere/).waitFor();
       assert.match(await note.locator('#portfolio-note-totals').innerText(),/IRRF retido.*0,02/s);
@@ -9190,7 +9210,7 @@ async function main() {
         console.log('APROVADO: falha transitória mostra referência e a próxima recarga retoma a fatura anterior.');
         return;
       }
-      await page.getByRole('button',{name:'Orçamento',exact:true}).click();
+      await page.locator('#show-budget').click();
       await setMonth('#budget-month','2026-07');
       await page.reload();
       await page.locator('#budget-view').waitFor();

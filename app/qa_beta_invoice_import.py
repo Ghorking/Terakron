@@ -312,3 +312,40 @@ with TemporaryDirectory() as folder:
     assert not to_card['errors'] and to_card['card_id']==cid and to_card['invoice_due']=='2027-01-20',to_card
     assert next(row for row in json.loads(request(own+'/accounts',200,cookie=cookie)[0]) if row['id']==bank)==bank_after
     print('APROVADO: linha com Conta e Cartão exige escolha explícita e aceita corrigir para qualquer dos destinos na prévia.')
+
+    # A prévia e o comando passam pelas mesmas rotas da interface; a base é exclusiva deste teste.
+    def invoice_total():
+        result=json.loads(request(own+f'/card-statement/{cid}',200,cookie=cookie,query='month=2026-12')[0])
+        return result['summary']['purchase_cents']
+
+    baseline=invoice_total()
+    def bank_balance():
+        return next(r['cents'] for r in json.loads(request(own+'/accounts',200,cookie=cookie)[0]) if r['id']==bank)
+    balance_before_undo=bank_balance()
+    file_data=dict(payload,filename='fatura-desfazer.csv',source='fatura-desfazer-qa',content=b64encode(
+        b'data;tipo;descricao;valor;id_externo\n03/11/2026;despesa;Teste A;11,77;undo-A\n'
+        b'04/11/2026;despesa;Teste B;33,44;undo-B\n').decode(),
+        corrections=[dict(line=line,values={'estado':'confirmado','registro':'realizado'}) for line in (2,3)])
+    uploaded=import_once(file_data)
+    batch=uploaded['preview_id']
+    assert invoice_total()==baseline+4521
+    preview_command=dict(batch_id=batch,request_key='qa-preview-undo-card')
+    previous=json.loads(request(own+'/import-undo-preview',200,preview_command,cookie)[0])
+    assert [r['group'] for r in previous['items']]==['intact','intact'],previous
+    undo_command=dict(batch_id=batch,request_key='qa-undo-invoice-batch',expected_signature=previous['signature'],include_edited=False)
+    removed=json.loads(request(own+'/import-undo',201,undo_command,cookie)[0])
+    assert removed==json.loads(request(own+'/import-undo',201,undo_command,cookie)[0])
+    assert removed['removed']==2 and invoice_total()==baseline
+    reviewed=json.loads(request(own+'/import-undo-preview',200,dict(preview_command,request_key='qa-review-removed-card'),cookie)[0])
+    assert [r['group'] for r in reviewed['items']]==['undone','undone'] and not reviewed['restorable']
+    print('APROVADO: desfazer a importação de duas compras de cartão restaura a fatura e mantém o recibo no reenvio.')
+
+    fresh=json.loads(request(own+'/imports/preview',200,file_data,cookie)[0])
+    assert fresh['preview_id']!=batch
+    assert not any(r['errors'] for r in fresh['rows'])
+    command=dict(preview_id=fresh['preview_id'],lines=[2,3],allow_duplicates=any(r['duplicates'] for r in fresh['rows']))
+    receipt=request(own+'/imports/commit',201,command,cookie)[0]
+    assert request(own+'/imports/commit',201,command,cookie)[0]==receipt
+    assert invoice_total()==baseline+4521
+    assert bank_balance()==balance_before_undo
+    print('APROVADO: reimportar o mesmo arquivo recompõe exatamente os R$ 45,21 da fatura.')

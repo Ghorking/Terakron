@@ -6876,7 +6876,6 @@ function openCardClosing(card,invoice) {
   }
   form.elements.day.value=invoice.due;
   form.elements.amount.value=(Math.max(0,invoice.remaining_cents)/100).toFixed(2).replace('.',',');
-  form.elements.payment_mode.querySelector('[value="planned"]').disabled=Boolean(invoice.payment_plan);
   if(invoice.payment_plan){
     const plan=invoice.payment_plan;
     form.elements.source_id.value=String(plan.source_id);

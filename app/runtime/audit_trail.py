@@ -24,7 +24,7 @@ class AuditTrail:
         'card_refunds':('reversal_id','purchase_id','mode'),
         'card_refund_allocations':('reversal_id','number','cents','due'),
         'card_payments':('id','card_id','entry_id','transfer_id','invoice_due','cents','day'),
-        'card_payment_plans':('id','card_id','invoice_due','source_id','day','cents','payment_id'),
+        'card_payment_plans':('id','card_id','invoice_due','source_id','day','cents','payment_id','superseded'),
         'investment_note_corrections':('note_id','action','day','number','entries','reason'),
         'investment_notes':('id','account_id','broker','number','trading_day','settlement_day','net_cents','fees_cents','withholding_cents'),
         'investment_note_settlements':('note_id','account_id','entry_id'),

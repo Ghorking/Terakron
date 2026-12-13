@@ -56,6 +56,9 @@ def main():
                          lambda workspace: vault.generate(workspace, 'finance', 'qa'), limit=6, pages=True,
                          investments_enabled="--investimentos" in sys.argv,
                          session_idle_seconds=HOMOLOGATION_IDLE_SECONDS if demo_forecasts else None)
+        if '--local-layout-qa' in sys.argv:
+            from homologacao_layout_notas import attach
+            attach(app)
         class Mailbox:
             configured=True
             def __init__(self):self.messages=[]

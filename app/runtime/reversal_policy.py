@@ -7,6 +7,14 @@ from finance_validation import FinanceValidationError, INVALID_DATE
 from account_dates import today_in_sao_paulo
 
 
+def reversal_blocks_change(movement, transfer):
+    """SQL for trusted column expressions; historical returns stay immutable."""
+    return f"""EXISTS(SELECT 1 FROM reversals r
+        WHERE r.movement_id={movement} OR r.transfer_id={transfer}
+        OR ((r.original_movement_id={movement} OR r.original_transfer_id={transfer})
+            AND NOT EXISTS(SELECT 1 FROM reversal_cancellations x WHERE x.reversal_id=r.id)))"""
+
+
 class ReversalPolicy:
     @staticmethod
     def reference(value):

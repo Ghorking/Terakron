@@ -7,6 +7,8 @@ from investment_entry_lock import is_locked as investment_locked
 INVESTMENT_SKIP = 'Gerado por investimento. Ignorado; altere pela operação no investimento.'
 
 
+from reversal_policy import reversal_blocks_change
+
 class BulkLedgerStatus:
     def __init__(self,accounts):self.accounts=accounts
 
@@ -70,7 +72,7 @@ class BulkLedgerStatus:
                         rows.append(dict(description=label,state=state_label,eligible=False,skipped=detail))
                         snapshots.append(dict(entry=entry,accounts=accounts))
                         continue
-                    if db.execute('SELECT 1 FROM reversals WHERE ? IN(movement_id,original_movement_id) OR ? IN(transfer_id,original_transfer_id)',(entry['movement_id'],entry['transfer_id'])).fetchone():raise ValueError('Este lançamento tem estorno vinculado. Use o fluxo individual.')
+                    if db.execute('SELECT 1 WHERE '+reversal_blocks_change('?1','?2'),(entry['movement_id'],entry['transfer_id'])).fetchone():raise ValueError('Este lançamento tem estorno vinculado. Use o fluxo individual.')
                     effective=day or entry['expected_day']
                     if target=='realized':
                         self.accounts.entry_lifecycle.day(effective,'a data efetiva',True,past=True)

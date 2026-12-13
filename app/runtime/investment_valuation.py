@@ -51,7 +51,7 @@ def match_security(trade,identifiers):
     return next(iter(matches))
 
 
-def note_deltas(db, end, account_id=None, asset_id=None):
+def note_deltas(db, end, account_id=None, asset_id=None, *, include_costs=True):
     """Map confirmed spot trades to an unambiguous registered security."""
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('investment_assets','investment_notes','investment_asset_identifiers')")}
     if not {'investment_assets', 'investment_notes'} <= tables:
@@ -80,7 +80,7 @@ def note_deltas(db, end, account_id=None, asset_id=None):
                 size=trade['quantity']
             if trade['side']=='C':
                 bought+=size
-                paid+=trade['gross_cents']+trade.get('fee_cents',0)
+                paid += trade['gross_cents'] + (trade.get('fee_cents', 0) if include_costs else 0)
             else:
                 sold+=size
             by_day[key]=(bought-sold,bought,sold,paid)
@@ -192,7 +192,7 @@ def monthly_valuation(db, today, asset_id=None, *, start_month=None, end_month=N
 
 
 def position_events(db, end, account_id=None, asset_id=None, changes=None, *, excluded_entry=None,
-                    corporate_cutoff=None, corporate_depth=0):
+                    corporate_cutoff=None, corporate_depth=0, include_costs=True):
     """Position changes, closing snapshots and manual exits in event order."""
     has_costs = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='investment_position_costs'").fetchone()
     cost_by_position = {}
@@ -231,7 +231,7 @@ def position_events(db, end, account_id=None, asset_id=None, changes=None, *, ex
         ORDER BY p.day,p.account,p.asset
         ''',(end, account_id, account_id, asset_id, asset_id))
     if changes is None:
-        changes=note_deltas(db,end,account_id,asset_id)
+        changes=note_deltas(db,end,account_id,asset_id,include_costs=include_costs)
     # A manually recorded closing position includes every trade on that day.
     # Rebuild from the latest opening snapshot and subsequent executions.
     events=[]
@@ -257,13 +257,13 @@ def position_events(db, end, account_id=None, asset_id=None, changes=None, *, ex
             name, kind = asset_display_name(kind,name), asset_class_label(kind)
             events.append((day,2,account,asset,-units,kind,name,0,units,0))
     from investment_corporate_events import resolve as corporate_events
-    events.extend(corporate_events(db,end,account_id,asset_id,corporate_cutoff,corporate_depth))
+    events.extend(corporate_events(db,end,account_id,asset_id,corporate_cutoff,corporate_depth,include_costs=include_costs))
     return sorted(events,key=lambda event:event[:4]), cost_by_position, application_costs
 
 
 def valuation_points(db, days, *, account_id=None, asset_id=None, include_sides=False, include_holdings=False, changes=None,
                      market_quotes=False, recent_market=False, historical_market=False,
-                     corporate_cutoff=None, corporate_depth=0):
+                     corporate_cutoff=None, corporate_depth=0, include_costs=True):
     """Return a point for each requested date without using future quotes."""
     if not days:
         return []
@@ -271,7 +271,7 @@ def valuation_points(db, days, *, account_id=None, asset_id=None, include_sides=
             or any(date.fromisoformat(day).isoformat() != day for day in days)):
         raise ValueError('Informe até 120 datas distintas em ordem crescente.')
     events, cost_by_position, application_costs=position_events(db,days[-1],account_id,asset_id,changes,
-        corporate_cutoff=corporate_cutoff,corporate_depth=corporate_depth)
+        corporate_cutoff=corporate_cutoff,corporate_depth=corporate_depth,include_costs=include_costs)
     positions=iter(events)
     quote_rows = db.execute('''
         SELECT q.day,q.asset,q.price,q.source

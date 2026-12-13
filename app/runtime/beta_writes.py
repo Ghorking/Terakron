@@ -94,6 +94,8 @@ class BalanceConfirmationRequired(ValueError):
 import investment_records
 import investment_corporate_events
 
+from reversal_policy import reversal_blocks_change
+
 class BetaWrites:
     CLASSIFICATIONS = frozenset(('category_id', 'contact_id', 'payment_method_id'))
     ATTACHMENT_UPLOAD_ACTIONS = frozenset(('attachment-upload','movement-with-attachment','edit-entry-with-attachments'))
@@ -115,15 +117,14 @@ class BetaWrites:
         AND e.kind IN ('income','expense') AND e.transfer_id IS NULL
         AND m.transfer_id IS NULL AND m.recurrence_id IS NULL
         AND NOT EXISTS(SELECT 1 FROM lifecycle_occurrences o WHERE o.entry_id=e.id)
-        AND NOT EXISTS(SELECT 1 FROM reversals r WHERE r.movement_id=m.id OR r.original_movement_id=m.id)
+        AND NOT """ + reversal_blocks_change('m.id','NULL') + """
         AND NOT EXISTS(SELECT 1 FROM cards c WHERE c.account_id IN (e.account_id,m.account_id))"""
     EDITABLE_TRANSFER = """e.deleted=0 AND e.state IN (0,1,2,3) AND e.kind='transfer'
         AND t.transfer_recurrence_id IS NULL
         AND NOT EXISTS(SELECT 1 FROM lifecycle_occurrences o WHERE o.entry_id=e.id)
-        AND NOT EXISTS(SELECT 1 FROM reversals r WHERE r.transfer_id=t.id OR r.original_transfer_id=t.id)
+        AND NOT """ + reversal_blocks_change('NULL','t.id') + """
         AND NOT EXISTS(SELECT 1 FROM cards c WHERE c.account_id IN (e.account_id,e.destination_id,t.source_id,t.destination_id))"""
-    DELETABLE_ORIGIN = """NOT EXISTS(SELECT 1 FROM reversals r
-                   WHERE m.id IN (r.movement_id,r.original_movement_id) OR t.id IN (r.transfer_id,r.original_transfer_id))
+    DELETABLE_ORIGIN = "NOT " + reversal_blocks_change('m.id','t.id') + """
         AND NOT EXISTS(SELECT 1 FROM cards c WHERE c.account_id IN (e.account_id,e.destination_id))"""
     CARD_PURCHASE_EDIT_FIELDS={'request_key','purchase_id','expected_revision','description','amount','day','state','installments'}
     CARD_PURCHASE_EDIT_OPTIONS={'invoice_month','scope','amount_mode'}
@@ -729,7 +730,7 @@ class BetaWrites:
                     raise FinanceValidationError('Esta conta está vinculada a cartão ativo. Altere a conta vinculada primeiro.')
                 if not data['active'] and db.execute('''SELECT 1 FROM card_payment_plans p
                     JOIN cards c ON c.id=p.card_id JOIN accounts a ON a.id=c.account_id
-                    WHERE p.source_id=? AND p.payment_id IS NULL AND a.active=1 LIMIT 1''',(aid,)).fetchone():
+                    WHERE p.source_id=? AND p.payment_id IS NULL AND p.superseded=0 AND a.active=1 LIMIT 1''',(aid,)).fetchone():
                     raise FinanceValidationError('Esta conta tem pagamento de fatura previsto. Confira o pagamento antes de arquivar a conta.')
                 if data['active'] and db.execute('''SELECT 1 FROM cards c JOIN accounts bank ON bank.id=c.payment_account_id
                     WHERE c.account_id=? AND (bank.active=0 OR COALESCE(bank.initial_day,'')='') AND NOT EXISTS(
@@ -1327,7 +1328,7 @@ class BetaWrites:
         if earliest and day > earliest:
             raise FinanceValidationError('A data inicial deve ser anterior ou igual ao primeiro lançamento previsto: '+'/'.join(reversed(earliest.split('-')))+'.', field='initial_day')
         payment_day = db.execute('''SELECT MIN(day) FROM card_payment_plans
-            WHERE source_id=? AND payment_id IS NULL''', (identity,)).fetchone()[0]
+            WHERE source_id=? AND payment_id IS NULL AND superseded=0''', (identity,)).fetchone()[0]
         if payment_day and day > payment_day:
             formatted_day = '/'.join(reversed(payment_day.split('-')))
             raise FinanceValidationError(f'A data inicial deve ser anterior ou igual ao pagamento de fatura previsto em {formatted_day}.', field='initial_day')

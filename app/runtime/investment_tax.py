@@ -38,23 +38,27 @@ def _exists(db, table):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
 
 
-def collect(db, end, account=None):
+def collect(db, end, account=None, *, asset_id=None):
     """Operações em ordem: posições informadas, aplicações, notas, resgates e eventos corporativos."""
     from investment_valuation import position_events, registered_securities, match_security
     from investment_records import asset_display_name, asset_class_label
-    events, cost_by_position, application_costs = position_events(db, end, account, None, changes=[])
+    events, cost_by_position, application_costs = position_events(db, end, account, asset_id, changes=[])
     ops = []
-    proceeds = {}
+    from collections import defaultdict, deque
+    proceeds = defaultdict(deque)
     if _exists(db, 'investment_disposals'):
         reversed_entries = {r[0] for r in db.execute('SELECT entry_id FROM investment_operation_reversals')} if (
             _exists(db, 'investment_operation_reversals')) else set()
         for day, acc, asset, value, entry in db.execute(
-                'SELECT day,account,asset,cents,entry_id FROM investment_disposals WHERE day<=? AND (? IS NULL OR account=?)',
-                (end, account, account)):
+                'SELECT day,account,asset,cents,entry_id FROM investment_disposals WHERE day<=? AND (? IS NULL OR account=?) '
+                'AND (? IS NULL OR asset=?) ORDER BY day,id',
+                (end, account, account, asset_id, asset_id)):
             if entry not in reversed_entries:
-                proceeds[(day, acc, asset)] = proceeds.get((day, acc, asset), 0) + value
+                proceeds[(day, acc, asset)].append(value)
     for event in events:
         day, rank, acc, asset, quantity, kind, name, bought, sold, paid = event
+        if asset_id is not None and asset != asset_id:
+            continue
         base = dict(day=day, account=acc, asset=asset, kind=kind, name=name)
         if rank == 1:
             price = cost_by_position.get((acc, asset, day))
@@ -62,7 +66,7 @@ def collect(db, end, account=None):
                             cost=None if price is None else cents(Decimal(str(quantity)) * price * 100)))
         elif rank == 2:
             key = (day, acc, asset)
-            ops.append(dict(base, op='sell', quantity=Decimal(str(sold)), proceeds=proceeds.pop(key, None), fees=0,
+            ops.append(dict(base, op='sell', quantity=Decimal(str(sold)), proceeds=proceeds[key].popleft() if proceeds[key] else None, fees=0,
                             source='resgate'))
         else:
             unknown = not isinstance(paid, (int, Decimal)) and paid is not None
@@ -79,6 +83,8 @@ def collect(db, end, account=None):
             daytrade = {}
             for trade in json.loads(raw):
                 match = match_security(trade, identifiers)
+                if asset_id is not None and (match is None or match[0] != asset_id):
+                    continue
                 if match is None:
                     other_market = trade.get('option_month') or trade.get('market') not in ('vista', 'fracionario')
                     ops.append(dict(day=day, account=acc, asset=None, kind='', name=trade.get('security', ''),
@@ -87,7 +93,9 @@ def collect(db, end, account=None):
                     continue
                 identity, kind, name = match
                 kind, name = asset_class_label(kind), asset_display_name(kind, name)
-                groups = classified_trades([trade])
+                # Older confirmed notes may retain the gross amount without a printed unit price.
+                groups = classified_trades([dict(trade, unit_price=trade.get('unit_price'),
+                                                  fee_cents=trade.get('fee_cents', 0))])
                 for leg in groups['regular']:
                     base = dict(day=day, account=acc, asset=identity, kind=kind, name=name, note=number)
                     fee = leg.get('fee_cents', 0)
@@ -106,8 +114,16 @@ def collect(db, end, account=None):
                         entry['result'] += leg['gross_cents'] - fee
                         entry['gross'] += leg['gross_cents']
             ops.extend(daytrade.values())
-    order = {'snapshot': 0, 'adjust': 1, 'buy': 2, 'daytrade': 3, 'sell': 4, 'unmatched': 5}
-    ops.sort(key=lambda o: (o['day'], 6 if o.get('late') else order[o['op']]))
+    # A closing snapshot already includes the trades printed for the same day.
+    # Manual disposals follow that snapshot, as in the portfolio valuation.
+    order = {'adjust': 0, 'buy': 1, 'daytrade': 2, 'sell': 3, 'snapshot': 4, 'unmatched': 7}
+    def event_order(op):
+        if op.get('late'):
+            return 6
+        if op.get('source') == 'resgate':
+            return 5
+        return order[op['op']]
+    ops.sort(key=lambda op: (op['day'], event_order(op)))
     return ops
 
 

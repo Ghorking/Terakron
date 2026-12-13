@@ -99,11 +99,11 @@ def _clean(value):
     return value.quantize(Decimal(1)) if value == value.to_integral_value() else value
 
 
-def holdings_at(db, day, asset, *, account=None, cutoff=None, depth=0):
+def holdings_at(db, day, asset, *, account=None, cutoff=None, depth=0, include_costs=True):
     """Quantidade e custo (centavos) por conta do ativo no fim do dia, antes do evento de corte."""
     from investment_valuation import valuation_points
     point, = valuation_points(db, [day], asset_id=asset, account_id=account, include_holdings=True,
-                              corporate_cutoff=cutoff, corporate_depth=depth + 1)
+                              corporate_cutoff=cutoff, corporate_depth=depth + 1, include_costs=include_costs)
     result = {}
     for item in point.get('holdings', []):
         if item['asset'] != asset:
@@ -221,7 +221,7 @@ def rows(db):
                 f'SELECT id,event_type,account,asset,day,description,target_account FROM {TABLE} ORDER BY day DESC,id DESC LIMIT 1000')]
 
 
-def resolve(db, end, account_id=None, asset_id=None, cutoff=None, depth=0):
+def resolve(db, end, account_id=None, asset_id=None, cutoff=None, depth=0, *, include_costs=True):
     """Gera variações de posição (mesmo formato de position_events) para os eventos até end."""
     if depth > MAX_DEPTH:
         return []
@@ -253,7 +253,7 @@ def resolve(db, end, account_id=None, asset_id=None, cutoff=None, depth=0):
         if kind not in ALL_ACCOUNTS and account_id is not None and account_id not in (account, target_account):
             continue
         held = holdings_at(db, day, asset, account=None if kind in ALL_ACCOUNTS else account,
-                           cutoff=(day, event), depth=depth)
+                           cutoff=(day, event), depth=depth, include_costs=include_costs)
         factor = Decimal(ratio_to) / Decimal(ratio_from) if ratio_from and ratio_to else Decimal(1)
         for holder, (units, cost) in sorted(held.items()):
             if units <= 0:

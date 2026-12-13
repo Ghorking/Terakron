@@ -68,6 +68,13 @@ with TemporaryDirectory() as folder:
     redeem = next(r for r in history if r.get('entry_id') == str(saved['entry_id']))
     assert redeem['account'] == broker and redeem['costs'] == dict(gross=500000, irrf=2951, iof=0, other=0), redeem
     assert all('account' in r for r in history), history
+    for section in ('custos-posicao','resultado-vendas'):
+        route = own + '/investment-review/' + section + '/2026-02'
+        req(route, 401, query=f'asset={fund}')
+        result = req(route, cookie=cookie, query=f'asset={fund}')
+        assert result['as_of']=='2026-02-28',result
+        if section=='resultado-vendas':
+            assert len(result['accounts'])==1 and next(iter(result['accounts'].values()))['sales']==1, result
     print('APROVADO: resgate com bruto, IRRF, IOF e despesas; líquido calculado; composição e conta no Histórico do ativo.')
 
     # Editar o líquido do resgate mantém IRRF/IOF e o bruto acompanha.

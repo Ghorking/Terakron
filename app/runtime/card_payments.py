@@ -38,16 +38,23 @@ class CardPayments:
             invoice_due TEXT NOT NULL, source_id INTEGER NOT NULL REFERENCES accounts(id),
             day TEXT NOT NULL, cents INTEGER NOT NULL CHECK(cents>0),
             payment_id INTEGER UNIQUE REFERENCES card_payments(id))''')
+        if 'superseded' not in {row[1] for row in db.execute('PRAGMA table_info(card_payment_plans)')}:
+            db.execute('ALTER TABLE card_payment_plans ADD COLUMN superseded INTEGER NOT NULL DEFAULT 0 CHECK(superseded IN (0,1))')
+            for index in ('card_payment_active_plan','card_payment_plan_day'):
+                db.execute('DROP INDEX IF EXISTS '+index)
+            for trigger in ('card_payment_plan_preserve','audit_card_payment_plans_update'):
+                db.execute('DROP TRIGGER IF EXISTS '+trigger)
         db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS card_payment_active_plan
-            ON card_payment_plans(card_id,invoice_due) WHERE payment_id IS NULL''')
+            ON card_payment_plans(card_id,invoice_due) WHERE payment_id IS NULL AND superseded=0''')
         db.execute('''CREATE INDEX IF NOT EXISTS card_payment_plan_day
-            ON card_payment_plans(card_id,day) WHERE payment_id IS NULL''')
+            ON card_payment_plans(card_id,day) WHERE payment_id IS NULL AND superseded=0''')
         db.execute('''CREATE TRIGGER IF NOT EXISTS card_payment_plan_preserve
-            BEFORE UPDATE ON card_payment_plans WHEN OLD.payment_id IS NOT NULL OR NEW.payment_id IS NULL
+            BEFORE UPDATE ON card_payment_plans WHEN OLD.payment_id IS NOT NULL OR OLD.superseded=1
                 OR NEW.id != OLD.id OR NEW.card_id != OLD.card_id OR NEW.invoice_due != OLD.invoice_due
                 OR NEW.source_id != OLD.source_id OR NEW.day != OLD.day OR NEW.cents != OLD.cents
-                OR NOT EXISTS(SELECT 1 FROM card_payments p WHERE p.id=NEW.payment_id
-                    AND p.card_id=OLD.card_id AND p.invoice_due=OLD.invoice_due)
+                OR NOT ((NEW.superseded=1 AND NEW.payment_id IS NULL)
+                    OR (NEW.superseded=0 AND EXISTS(SELECT 1 FROM card_payments p WHERE p.id=NEW.payment_id
+                        AND p.card_id=OLD.card_id AND p.invoice_due=OLD.invoice_due)))
             BEGIN SELECT RAISE(ABORT,'O vínculo do pagamento previsto preserva o histórico.'); END''')
         db.execute('''CREATE TRIGGER IF NOT EXISTS card_payment_plan_preserve_delete
             BEFORE DELETE ON card_payment_plans
@@ -125,7 +132,7 @@ class CardPayments:
         default_opening_day = opening[0] if opening else None
         invoices = {r['due']:r for r in CardInvoices.build(db,card_id,start,end)['invoices']}
         outside = db.execute('''SELECT invoice_due FROM card_payment_plans WHERE card_id=?
-            AND payment_id IS NULL AND day>=? AND day<? AND (invoice_due<? OR invoice_due>=?)''',
+            AND payment_id IS NULL AND superseded=0 AND day>=? AND day<? AND (invoice_due<? OR invoice_due>=?)''',
             (card_id,start,end,start,end)).fetchall()
         by_month={}
         for (due,) in outside:
@@ -230,7 +237,7 @@ class CardPayments:
                 if plan:
                     plan_id = plan['id']
             if plan_id is not None:
-                db.execute('UPDATE card_payment_plans SET payment_id=? WHERE id=? AND payment_id IS NULL',
+                db.execute('UPDATE card_payment_plans SET payment_id=? WHERE id=? AND payment_id IS NULL AND superseded=0',
                            (pid,plan_id))
             return dict(payment_id=pid,replayed=False)
 

@@ -1,4 +1,6 @@
-Candidato 1.0089 r31 — homologação local 50941.
+Candidato 1.0089 r33 em desenvolvimento isolado.
+r33: apuração do resultado das vendas por conta e tratamento da TIR de custódia. Apresentação do resultado das vendas aguarda aprovação.
+r32: estorno cancelado, banco da previsão da fatura e fluxos do Resumo financeiro com TIR.
 r31: Resumo financeiro e TIR na página do ativo.
 r30: desfazer importação, colunas e padrão do Extrato no cartão, filtro por portador, lote desmarca, resumo fixo, Fechar fatura em destaque.
 r29: tabela do cartão em 100% com cabeçalho fixo, Ver meta direto, legenda e indicadores, total do ativo e bloco Sugestão alinhado.

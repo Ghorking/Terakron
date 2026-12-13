@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 async function main() {
   const fixture = spawn(process.env.TERAKRON_QA_PYTHON, [
-    '-B', path.join(__dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio',
+    '-B', path.join(__dirname, 'qa_beta_browser_10045.py'), '--emitir-convite-ficticio','--local-layout-qa',
   ], { stdio: ['pipe', 'pipe', 'inherit'] });
   const output = readline.createInterface({ input: fixture.stdout });
   let browser;
@@ -21,11 +21,13 @@ async function main() {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(12000);
-    await page.goto(url);
+    await page.goto(new URL('/entrar',url).href);
     await page.locator('#alias').fill(user);
     await page.locator('#password').fill(password);
     await page.locator('#access-submit').click();
-    await page.getByRole('button', { name: 'Fechar novidades' }).click();
+    await page.locator('#workspace').waitFor();
+    const newsClose=page.getByRole('button',{name:'Fechar novidades'});
+    if(await newsClose.isVisible())await newsClose.click();
     const [first, second, bankId] = await page.evaluate(async () => {
       const post = (route, data) => api('/api/workspaces/' + workspace + '/' + route,
         { request_key: crypto.randomUUID(), ...data });
@@ -124,12 +126,16 @@ async function main() {
       window.qaCardPage = loadCards(String(id), '2026-10-20');
     }, first);
     await historyRequest;
-    await page.locator('#card-statement').getByText('Mercado de teste', { exact: true }).waitFor();
+    const statement=page.locator('#card-statement');
+    const purchaseRow=statement.getByText('Mercado de teste',{exact:true});
+    await purchaseRow.waitFor({state:'attached'});
+    await purchaseRow.evaluate(e=>{for(let a=e.parentElement;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;});
+    await purchaseRow.waitFor();
     assert.equal(await page.locator('#card-purchases').evaluate(table => table.hidden), true);
     assert.equal(await page.locator('#new-card-purchase').isEnabled(), true);
     deliverHistory();
     await page.evaluate(() => window.qaCardPage);
-    assert.match(await page.locator('#card-purchases tbody').textContent(), /Mercado de teste/);
+    await page.locator('#card-purchases tbody tr').filter({hasText:'Mercado de teste'}).first().waitFor({state:'attached'});
     assert.deepEqual(errors, []);
     console.log('APROVADO: fatura do mês aparece no Edge com o histórico de compras ainda aguardando a rede.');
     await page.locator('#card-consultations [aria-controls="card-statement-panel"]').click();
@@ -182,11 +188,16 @@ async function main() {
     }, { times: 1 });
     await page.evaluate(() => { window.qaOldAccounts = loadLists(); });
     await accountsCaptured;
-    await page.locator('#logout').click();
+    await page.locator('#menu-open').click();
+    await page.locator('[data-menu-action=logout]').click();
     await page.locator('#alias').fill(user);
     await page.locator('#password').fill(password);
     await page.locator('#access-submit').click();
-    await page.locator('#accounts').getByText('Conta de teste', { exact: false }).waitFor();
+    await page.locator('#menu-open').click();
+    await page.locator('[data-menu-action=accounts]').click();
+    await page.getByText('Conta de teste',{exact:false}).filter({visible:true}).first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#account-catalog-dialog').waitFor({state:'hidden'});
     await page.evaluate(async () => {
       await api('/api/workspaces/' + workspace + '/accounts', { request_key: crypto.randomUUID(),
         name: 'Conta cadastrada na sessão atual QA', initial_day: '2026-01-01',
@@ -195,7 +206,10 @@ async function main() {
     });
     deliverOldAccounts();
     await page.evaluate(() => window.qaOldAccounts);
-    await page.locator('#accounts').getByText('Conta cadastrada na sessão atual QA', { exact: false }).waitFor();
+    await page.locator('#accounts').getByText('Conta cadastrada na sessão atual QA', { exact:false }).waitFor({state:'attached'});
+    await page.locator('#menu-open').click();
+    await page.locator('[data-menu-action=accounts]').click();
+    await page.getByText('Conta cadastrada na sessão atual QA',{exact:false}).filter({visible:true}).first().waitFor();
     assert.deepEqual(errors, []);
     console.log('APROVADO: resposta da sessão anterior não retira conta criada após entrar novamente no mesmo espaço.');
   } finally {

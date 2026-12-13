@@ -1,7 +1,7 @@
 """Candidato P41: estornos vinculados e atômicos, sem integração em produção."""
 import hashlib
 import json
-from reversal_policy import ReversalPolicy
+from reversal_policy import ReversalPolicy, reversal_blocks_change
 from finance_validation import FinanceValidationError
 
 
@@ -40,7 +40,10 @@ class Reversals:
             if table=='movements':test+=' OR EXISTS(SELECT 1 FROM reversals WHERE transfer_id=OLD.transfer_id OR original_transfer_id=OLD.transfer_id)'
             changed=' OR '.join('OLD.'+c+' IS NOT NEW.'+c for c in columns)
             for event in ('UPDATE','DELETE'):
-                when='('+test+')'+(' AND ('+changed+')' if event=='UPDATE' else '')
+                guard = test
+                if event == 'UPDATE':
+                    guard = reversal_blocks_change('OLD.id', 'OLD.transfer_id') if table == 'movements' else reversal_blocks_change('NULL', 'OLD.id')
+                when='('+guard+')'+(' AND ('+changed+')' if event=='UPDATE' else '')
                 if event=='UPDATE':
                     linked='r.movement_id=OLD.id OR r.transfer_id=OLD.transfer_id' if table=='movements' else 'r.transfer_id=OLD.id'
                     same=' AND '.join('OLD.'+c+' IS NEW.'+c for c in columns if c!='deleted')

@@ -43,6 +43,8 @@ from tenant_policy import TenantPolicy
 from secrets import token_hex
 
 
+from reversal_policy import reversal_blocks_change
+
 class BetaQueries(AccountQueries):
     def attachment_list(self, token, workspace, entry_id):
         from investment_purchase_receipts import list_for
@@ -544,8 +546,7 @@ class BetaQueries(AccountQueries):
                 LEFT JOIN movements m ON m.id=e.movement_id LEFT JOIN transfers t ON t.id=e.transfer_id
                 WHERE e.deleted=1 AND e.state IN (0,1,2)
 
-                  AND NOT EXISTS(SELECT 1 FROM reversals r WHERE m.id IN (r.movement_id,r.original_movement_id)
-                       OR t.id IN (r.transfer_id,r.original_transfer_id))
+                  AND NOT ''' + reversal_blocks_change('m.id','t.id') + '''
                   AND NOT EXISTS(SELECT 1 FROM cards c WHERE c.account_id IN (e.account_id,e.destination_id))
                 ''' + exclude_card_moves + '''
                 ORDER BY e.id DESC LIMIT 201''').fetchall()
@@ -677,9 +678,7 @@ class BetaQueries(AccountQueries):
                        v.contact_id,
                        CASE WHEN e.movement_id IS NULL THEN e.payment_method_id ELSE m.payment_method_id END,
                        v.is_transfer, COALESCE(t.source_id,e.account_id), COALESCE(t.destination_id,e.destination_id),
-                       CASE WHEN v.state='Confirmado' AND NOT EXISTS(SELECT 1 FROM reversals r
-                            WHERE m.id IN (r.movement_id,r.original_movement_id)
-                               OR t.id IN (r.transfer_id,r.original_transfer_id))
+                       CASE WHEN v.state='Confirmado' AND NOT ''' + reversal_blocks_change('m.id','t.id') + '''
                             THEN COALESCE(m.recurrence_id,t.transfer_recurrence_id) END,
                        COALESCE(t.occurrence_number,m.occurrence_number),
                        cp.id,
@@ -838,7 +837,7 @@ class BetaQueries(AccountQueries):
         if account_id is not None:
             query += ''' WHERE (c.payment_account_id=? AND u.card_id IS NULL) OR EXISTS(
                 SELECT 1 FROM card_payment_plans p
-                WHERE p.card_id=c.id AND p.payment_id IS NULL AND p.source_id=?
+                WHERE p.card_id=c.id AND p.payment_id IS NULL AND p.superseded=0 AND p.source_id=?
                   AND p.day>=? AND p.day<?)'''
             params = (account_id, account_id, start, end)
         cards = db.execute(query, params).fetchall()
@@ -1003,7 +1002,8 @@ def build_beta(root, store, identity_key, envelopes, wrap, *, limit, canonical_h
             has_account_institutions = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_institutions'").fetchone()
             has_category_scopes=AuditTrail.installed(db,'category_scopes')
             has_budget_natures=AuditTrail.installed(db,'budget_nature_targets')
-            needs_migration = (version < Cards.SCHEMA_VERSION or 'archived' not in columns
+            has_plan_replacement = any(row[1]=='superseded' for row in db.execute('PRAGMA table_info(card_payment_plans)'))
+            needs_migration = (not has_plan_replacement or version < Cards.SCHEMA_VERSION or 'archived' not in columns
                                or not has_category_merges or not has_category_deletions or not has_budget_defaults or not has_budget_schedules
                                or not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='archived_account_types'").fetchone()
                                or not has_budget_audit or not has_payment_plan_audit or not has_note_audit or not has_settlement_audit
