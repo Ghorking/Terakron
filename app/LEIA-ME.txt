@@ -1,4 +1,5 @@
-Candidato 1.0089 r28 — homologação local 50941.
+Candidato 1.0089 r29 — homologação local 50941.
+r29: tabela do cartão em 100% com cabeçalho fixo, Ver meta direto, legenda e indicadores, total do ativo e bloco Sugestão alinhado.
 r28: fatura MDW com Tipo, preço médio, apelido e erros em laranja (junto com o celular r27).
 r21: linha do tempo, gráfico e comprovantes do ativo; busca pelo apelido.
 r20: resumo após salvar, cotação no ativo, IR regressivo.

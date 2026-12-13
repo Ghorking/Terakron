@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r28",
+  "revision": "r29",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "f18e5fe167f9ceae9e1f8d3321083d1182b7e6a12205404c1b92ca929d12f7be",
+    "LEIA-ME.txt": "ca644f9ef691032e26485e06c924ba6b74b45e256f415541cfae0567c8e30e6d",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "21cf15f1f021d5113ef32f9ac065f08566f41de0abf543cc7f265dea48976d0f",
+    "outputs/layouts-notas/ativo.js": "a375ff85ef4733d9f429e6ae28b0ec1e00cecd86914303b142818db0b3a1f569",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "3b2091452405a94e8bbdea2e1988c85f36f77c335b5ea405d7f65b3252c6ae9d",
-    "runtime/beta_static/beta.js": "519a794efc553127806cee4617c2bc792e1db9c8d203c264a440e86f662a8602",
+    "runtime/beta_static/beta.css": "5bec271781bc1b2c022ae4037e91e06dd330ad6147964b8ded7ed520294c3b36",
+    "runtime/beta_static/beta.js": "d64600316c860e0e8464705f173fc5f3767e1737e10091b99dd3b856068d80fe",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -558,11 +558,11 @@
     "runtime/beta_static/favicon.svg": "b49d7242ac0a579ae0ec46e683e5592c37ef77193d0dc967c90a36d57bc61ef2",
     "runtime/beta_static/financial-institutions.json": "6c24f3c4acefe50498ba99e12947989323f35c4144d61dd5f2fe69ccfbe4fabf",
     "runtime/beta_static/financial-reports.js": "45736cfb4712d69e889b940d908cf35ea810765c31d83cf799e58d85985cca90",
-    "runtime/beta_static/goal-notices.js": "584a465a95085274f5832ee6b80637b1782a13b8c037952f54a9795adba4f513",
+    "runtime/beta_static/goal-notices.js": "902ef8af01cb7027e3e04663da4d2929151e4e5971a3c6a6ff4ed8797c3be03f",
     "runtime/beta_static/icone-192.png": "418220f7a943eab831e7d07470940929594a08ee3864b3765f52bf0faa695aae",
     "runtime/beta_static/icone-512.png": "3b93e0dd6b40b09ef031435eb45430f72e750bc1248029cd21cb150bd8083fad",
     "runtime/beta_static/import-classifications.js": "ac6a9491e14292f27dd9b561bf49915f4990ec6ecd405459aaebc3bea8be6b93",
-    "runtime/beta_static/import-ui.js": "e24af3260846839be5941fd66661f289375870269e487f6caaea94aedc0b689e",
+    "runtime/beta_static/import-ui.js": "f9d24d07cbc9e2882d3c6227b62387d0c8518b72bc5cb575563548ccf989a87a",
     "runtime/beta_static/imposto-ui.js": "3d5bdca70faa3e660f87e671e97ec42357b4b5f728d499962873c5725dac3671",
     "runtime/beta_static/index.html": "56b9f61057f729ca2be0e8b51f7e8487f345752a9f5526bf4a68c28f80e41189",
     "runtime/beta_static/inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "6777480c7ad0d4ce035f6f8930b33628265ab6a71bdd2c34ae2a6dbb1e6bb453",
+    "runtime/help_tutorials.py": "73a4f8228d4e8af0426205bad40fba9fbf61b93ab3ec8e380e07876eeb62b372",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -1042,7 +1042,7 @@
     "tests/fixtures/xp-ficticio.xls": "945aec47ec12179c62333be7263335e5794d85d8ed1577158cbf46945a0261bc",
     "tests/qa_card_diagnostics_retention.py": "c4bcf9a7beffbc907d6b29888c6aba9a30bd982ec3c10c4694f8c9f9bbc85718",
     "tests/qa_extrato_desempenho.py": "418979c82a8eadf6bfedc582cdc347fd2c2ba1d35bc0cb5822cb52e716ed52f8",
-    "qa_investimentos_10089_r2.py": "24bb827349b0264f84cbda187c6d24a0a33bc06884647c3b033fba30a956fbee",
+    "qa_investimentos_10089_r2.py": "0f3a73a57f9e43d919ca830aa4ddd9064f3147ad5f08d5f8fa64fd47a008639c",
     "runtime/investment_nicknames.py": "34d6459eec733eae741d979aa55db9f376fd1cf4059a41b901b059e735150322",
     "runtime/investment_event_receipts.py": "dc0a8137524f0d11c0a51255974398df6381e86e00439018b2c5dcc31b65ed39",
     "runtime/import_mdw_hints.py": "074e06f4594fd8bc352a4f71ad577ce8f0b00f04edd48be87fcd44f6fe2791b7"
@@ -1055,15 +1055,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r27",
-    "sha256": "be069c1f26d666b20a472446ed644a699a9551aa84acf68699a81634b1981623"
+    "revision": "r28",
+    "sha256": "4ad94fd8f6277e4be22211fc8e1f8483c15bf4439fb236fd5ef09b597123ddab"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r28 (após ativação)",
+    "homologacao_local_50941": "r29 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1213,7 +1213,8 @@
     "1.0089 r25: lote de dez correções do Orçamento no celular, com valores legíveis, categorias e subcategorias, resumo recolhível, balanço e edição de meta.",
     "1.0089 r26: Orçamento mobile com recorrências neutras, filtros compactos, resumo no topo e configuração no cabeçalho. Mais dez ajustes em Orçamento, Cartões, Extrato e revisão de importações.",
     "1.0089 r27: resumo mensal compacto, revisão de colunas, sinais de fatura e ações em formulários mobile.",
-    "Junção da r27 (celular) com o lote de 13/12: importação de fatura no padrão MDW (Tipo D/C, Despesa negativa como compra, CSV e XLSX), preço médio na posição e em Editar ativo, data e origem da cotação, apelido salvo na página, campos com erro em laranja com mensagem exata e conflito de colunas marcado antes de enviar."
+    "Junção da r27 (celular) com o lote de 13/12: importação de fatura no padrão MDW (Tipo D/C, Despesa negativa como compra, CSV e XLSX), preço médio na posição e em Editar ativo, data e origem da cotação, apelido salvo na página, campos com erro em laranja com mensagem exata e conflito de colunas marcado antes de enviar.",
+    "Fatura do cartão com colunas proporcionais e cabeçalho fixo; Ver meta abre a categoria do mês; legenda clicável e indicadores (rentabilidade, % do CDI, volatilidade, Sharpe) no gráfico de rentabilidade; total consolidado do ativo e variação por conta; bloco Sugestão da prévia com ordem fixa e alinhado."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

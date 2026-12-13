@@ -14678,6 +14678,7 @@ function configureTableHeaders(table){
   const ledgerActionsWidth=i=>{if(!(ledger||invoice)||!heads[i]?.classList.contains('table-actions'))return 0;let most=0,width=24;for(const body of table.tBodies)for(const line of body.rows){const cell=line.cells.length===heads.length?line.cells[i]:null;if(!cell)continue;const buttons=cell.querySelectorAll('button');if(buttons.length>most){most=buttons.length;width=Math.max(24,Math.ceil(buttons[0].getBoundingClientRect().width)||24);}}return most?most*width+12:0;};
   const minColumnWidth=i=>Math.max(i===invoiceActions?106:55,labelWidth(i),ledgerActionsWidth(i));
   const cardWidths={0:105,2:100,3:95,4:65,5:95,6:95,7:142,8:94,10:125,11:125};
+  const cardMinWidths={0:80,2:76,3:78,4:52,5:80,6:80,7:110,8:70,10:92,11:92};
   let order=defaultOrder.slice(),sizes={},hiddenColumns=new Set();
   const queries=new Map();
   const storageLabels=heads.map((head,i)=>head.dataset.columnStorageLabel||labels[i]);
@@ -14720,7 +14721,9 @@ function configureTableHeaders(table){
     const tracks=visible.map(i=>{
       if(sizes[i]){const min=minColumnWidth(i);return 'minmax('+min+'px,'+Math.max(min,sizes[i])+'px)';}
       if(heads[i].classList.contains('bulk-selection-cell'))return '38px';
-      if(invoice)return cardWidths[i]?cardWidths[i]+'px':'minmax(175px,1fr)';
+      // 1.0089 r29 (P_CARTAO_TABELA_LARGURA_01): colunas proporcionais com mínimo, para a fatura caber na largura
+      // disponível em 100% de zoom sem cortar Ações e a seleção.
+      if(invoice)return cardWidths[i]?'minmax('+(cardMinWidths[i]||Math.round(cardWidths[i]*.75))+'px,'+(cardWidths[i]/100)+'fr)':'minmax(140px,2.2fr)';
       if(ledger&&i===1)return 'minmax(160px,2fr)';
       if(purchaseHistoryTable&&i===1)return 'minmax(155px,2fr)';
       if(cardPaymentTable&&i===0)return 'minmax(155px,2fr)';

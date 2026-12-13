@@ -958,6 +958,12 @@
       mobile.textContent=[rule.contact?'Contato: '+rule.contact:'',rule.category?'Categoria: '+rule.category:'',route].filter(Boolean).join(' · ');
       block.append(mobile);
     }
+    // 1.0089 r29 (P_PREVIA_SUGESTAO_ALINHA_01): ordem fixa no bloco Sugestão: valor sugerido, regra de origem
+    // e as escolhas lado a lado, sempre na mesma posição e alinhadas à coluna Descrição.
+    {const actions=document.createElement('div');actions.className='import-rule-actions';
+     for(const choice of [...block.children].filter(node=>node.tagName==='LABEL'||node.classList.contains('import-rule-auto-status')))actions.append(choice);
+     heading.classList.add('import-rule-heading');
+     block.prepend(value,heading);block.insertBefore(actions,heading.nextSibling);}
     description.append(block);
     for(const [index,cell] of [...aligned.cells].entries()){
       if(cell.textContent)source.cells[index].dataset.extraSearch=[source.cells[index].dataset.extraSearch,cell.textContent].filter(Boolean).join(' ');

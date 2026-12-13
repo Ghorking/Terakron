@@ -6471,4 +6471,22 @@ P33-02 — 13/12/2026 — O titular confirmou que esta é a primeira publicaçã
 - test_import_ui_contract.cjs aceita o parâmetro de cache (?notas=N) que a r27 passou a usar ao carregar import-ui.js.
 - Suíte: aprovado=138, nenhuma falha (137 na rodada completa mais o contrato corrigido e rodado em separado). ZIP SHA256 4ad94fd8f6277e4be22211fc8e1f8483c15bf4439fb236fd5ef09b597123ddab; backup backups/homologacao-local-antes-10089-r28-20261213-103307440. Conferido 1.0089 r28 no cabeçalho da 50941.
 - Lembrete ao titular: o formato de fatura já salvo com Tipo como Ignorar continua assim; usar Revisar colunas uma vez para trocar.
-- Novas pendências registradas (13/12, somente fila): P_PREVIA_SUGESTAO_ALINHA_01 (P6, alinhar o bloco Sugestão da prévia às colunas, conferir os outros blocos) e P_META_VER_DETALHE_01 (P4, Ver meta abre a meta e o mês que estouraram).
+- Novas pendências registradas (13/12, somente fila): P_PREVIA_SUGESTAO_ALINHA_01 (P6, alinhar o bloco Sugestão da prévia às colunas, conferir os outros blocos) e P_META_VER_DETALHE_01 (P4, Ver meta abre a meta e o mês que estouraram).- 13/12/2026 ~10h35: o titular autorizou continuar acima da cota semanal de 70% (uso em 73%) até zerar o limite de 5h (mensagem cmsg_011ThCpVnVxEtG1J36mxmuMJQCpvcZPdo8bVrGoSwYCfJz). Exceção registrada; próxima revisão r29 com o que ficou de fora.
+
+### Proposta — desfazer uma importação inteira (P_IMPORT_DESFAZER_LOTE_01, 13/12/2026, somente proposta)
+- Base que já existe: cada importação gravada vira um lote (import_batches: arquivo, hash, data) e cada linha gravada fica ligada ao lançamento criado (import_records; card_import_parts para parcelas de fatura). Isso permite achar exatamente o que veio de cada arquivo.
+- Onde: em Importar lançamentos, um item "Importações feitas" lista os lotes (data, arquivo, conta ou cartão, quantidade e total). Cada lote tem Desfazer.
+- Conferência antes de apagar: prévia com a lista dos lançamentos do lote, separados em (a) intactos, removidos de uma vez; (b) editados depois da importação, que mostram o que mudou e pedem escolha (remover assim mesmo ou manter); (c) conciliados, confirmados, em fatura fechada ou paga, ou já usados em transferência/pagamento, que ficam fora por padrão, com o motivo, e só saem se forem antes desconciliados ou reabertos. Mostra o efeito no saldo e nas faturas antes de confirmar.
+- Execução: uma única operação (tudo ou nada), registrada no histórico com quem fez e quando. Os lançamentos vão para a lixeira (exclusão lógica), não somem do banco. A prevenção de duplicatas libera o arquivo para nova importação.
+- Restaurar: no mesmo lote, "Restaurar importação" devolve os lançamentos removidos, com os mesmos dados, enquanto não houver conflito (por exemplo, se o arquivo já foi importado de novo). Prazo sugerido: 30 dias na lixeira.
+- Regras: só o titular do espaço desfaz; nunca altera lançamentos criados à mão; não dispara e-mails; as regras e mapeamentos aprendidos na importação continuam valendo, com opção de revê-los.
+### 1.0089 r29 — 13/12/2026 (homologação local 50941, ATIVA)
+- P_CARTAO_TABELA_LARGURA_01 (pedido para resolver na hora): colunas da fatura com mínimo e proporção (cardMinWidths + fr) e tabela em 100% da largura; em 1876 px cabe inteira com a seleção e Ações; em 1366 px rola na horizontal (antes precisava de 1254 px, agora 912 px).
+- P_CARTAO_CABECALHO_FIXO_01: a partir de 1181 px, a fatura rola dentro do painel e o thead fica fixo, como no Extrato.
+- P_META_VER_DETALHE_01: Ver meta abre o mês, rola até a categoria, destaca em laranja e abre o detalhamento (goal-notices.js).
+- P_RENTAB_LEGENDA_01: legenda do gráfico de rentabilidade em botões; a escala acompanha as séries visíveis.
+- P_RENTAB_INDICADORES_01 (parcial): rentabilidade no período, % do CDI, volatilidade anual e Sharpe. TIR pendente.
+- P_ATIVO_POSICAO_ATUAL_01 (parcial): Total do ativo e variação por conta. Proventos por conta e Com/Sem custos pendentes.
+- P_PREVIA_SUGESTAO_ALINHA_01: bloco Sugestão com ordem fixa (valor sugerido, regra, escolhas lado a lado), alinhado ao texto da coluna Descrição.
+- P_COTACAO_FECHAMENTO_01: COTAHIST da B3 de 10 e 11/12/2026 não tem LTBX11 em nenhum mercado; o valor vem de cotação manual ou da posição. Fechamento automático do ETF exigiria outra fonte.
+- Teste novo qa_lote_10089_r29.py. Suíte: aprovado=139, nenhuma falha. ZIP SHA256 14f7d1f4c69a48c101faf24111eb53e7d2e1d08bde95360c3c3b27b2565ca8f9; backup backups/homologacao-local-antes-10089-r29-20261213-105518966. Conferido 1.0089 r29 no cabeçalho da 50941. Próxima r30 com nome-anterior 'lote19i'.

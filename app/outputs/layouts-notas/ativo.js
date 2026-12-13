@@ -217,6 +217,7 @@ function investmentAssetPage(options) {
         if(cost>0&&last12>0)field(metrics,'Rendimento sobre o custo (12 meses)',(last12/cost*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%');
       }catch(error){}
     })();
+    const pct=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
     for(const position of item.positions){
       const values=element('dl');
       values.className='investment-asset-fields';
@@ -232,8 +233,27 @@ function investmentAssetPage(options) {
       field(values,position.estimated_value?'Valor atual estimado':'Valor atual',position.cents==null?'Sem cobertura':money.format(position.cents/100));
       if(position.estimated_value)field(values,'Origem do valor',position.estimated_value.source);
       if(position.cents!=null&&position.cost_cents!=null)field(values,'Resultado',money.format((position.cents-position.cost_cents)/100));
+      // 1.0089 r29 (P_ATIVO_POSICAO_ATUAL_01): variação sobre o custo em cada conta.
+      if(position.cents!=null&&position.cost_cents>0)field(values,'Variação',pct.format((position.cents-position.cost_cents)/position.cost_cents*100)+'%');
       for(const term of values.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
       positions.append(element('h4',position.accountName),values);
+    }
+    // 1.0089 r29 (P_ATIVO_POSICAO_ATUAL_01): com mais de uma conta, o total consolidado do ativo.
+    if(item.positions.length>1){
+      const principal=['CDB','RDB','LCI','LCA','LC','LF','LIG','CRI','CRA','Debênture'].includes(item.kind);
+      const all=item.positions,sumOf=key=>all.reduce((s,r)=>s+Number(r[key]||0),0);
+      const quantity=all.every(r=>r.quantity!=null)?sumOf('quantity'):null;
+      const cost=all.every(r=>r.cost_cents!=null)?sumOf('cost_cents'):null;
+      const value=all.every(r=>r.cents!=null)?sumOf('cents'):null;
+      const total=element('dl');total.className='investment-asset-fields investment-asset-total';
+      if(!principal&&quantity!=null)field(total,'Quantidade',String(Math.round(quantity*1e8)/1e8).replace('.',','));
+      field(total,principal?'Principal aplicado':'Valor investido (custo)',cost==null?'Indisponível':money.format(cost/100));
+      if(!principal&&cost!=null&&quantity>0)field(total,'Preço médio',new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:6}).format(cost/100/quantity));
+      field(total,'Valor atual',value==null?'Parcial ou sem cobertura':money.format(value/100));
+      if(value!=null&&cost!=null)field(total,'Resultado',money.format((value-cost)/100));
+      if(value!=null&&cost>0)field(total,'Variação',pct.format((value-cost)/cost*100)+'%');
+      for(const term of total.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
+      positions.append(element('h4','Total do ativo'),total);
     }
     for(const value of metrics.querySelectorAll('dd'))if(value.textContent.startsWith('-'))value.classList.add('negative');
   }
@@ -921,6 +941,7 @@ function drawAssetReturn(container,result,element,noteDay){
   const format=value=>value==null?'—':percent.format(value)+'%';
   const legend=element('ul');
   legend.className='asset-return-legend';
+  const hidden=new Set();
   const canvas=element('canvas');
   canvas.setAttribute('role','img');
   canvas.setAttribute('aria-label','Gráfico de linhas da rentabilidade acumulada. Os valores também estão na tabela.');
@@ -934,7 +955,16 @@ function drawAssetReturn(container,result,element,noteDay){
     swatch.setAttribute('aria-hidden','true');
     const value=line.values.at(-1);
     const suffix=value==null?' · '+line.status:' · '+format(value);
-    key.append(swatch,element('span',line.name+suffix));
+    // 1.0089 r29 (P_RENTAB_LEGENDA_01): clicar no nome da série esconde ou mostra a linha no gráfico.
+    const toggle=element('button');toggle.type='button';toggle.className='asset-return-toggle';
+    toggle.setAttribute('aria-pressed','true');toggle.title='Mostrar ou ocultar '+line.name+' no gráfico';
+    toggle.append(swatch,element('span',line.name+suffix));
+    toggle.addEventListener('click',()=>{
+      if(hidden.has(index))hidden.delete(index);else hidden.add(index);
+      const on=!hidden.has(index);toggle.setAttribute('aria-pressed',String(on));key.classList.toggle('asset-return-off',!on);
+      paint();
+    });
+    key.append(toggle);
     legend.append(key);
     headRow.append(element('th',line.name));
   });
@@ -961,10 +991,37 @@ function drawAssetReturn(container,result,element,noteDay){
   scroll.append(table);
   methods.append(element('summary','Valores e metodologia'),element('p',
     'O retorno do ativo encadeia os meses e pondera aplicações, retiradas e pagamentos pela data. O gráfico usa fechamentos mensais. As referências do Banco Central são acumuladas por multiplicação. A Poupança usa aniversário no dia 1. Traços indicam dados insuficientes ou ainda sem publicação.'),scroll);
-  container.append(canvas,legend,methods);
-  const values=result.series.flatMap(line=>line.values.filter(value=>value!=null));
-  if(!values.length){canvas.hidden=true;return;}
+  // 1.0089 r29 (P_RENTAB_INDICADORES_01): indicadores do período a partir das mesmas séries do gráfico.
+  const indicators=element('dl');indicators.className='investment-asset-fields asset-return-indicators';
+  {
+    const asset=result.series[0],cdi=result.series.find(line=>/^CDI\b/.test(line.name));
+    const last=line=>{const v=line?.values.filter(value=>value!=null);return v?.length?v.at(-1):null;};
+    const own=last(asset),bench=last(cdi);
+    const add=(label,text,title)=>{field(indicators,label,text);if(title)indicators.lastElementChild.title=title;};
+    if(own!=null)add('Rentabilidade no período',format(own));
+    if(own!=null&&bench!=null&&bench>0)add('% do CDI',percent.format(own/bench*100)+'%','Rentabilidade do ativo dividida pela do CDI no mesmo período');
+    // Retornos mensais a partir do acumulado: (1+Rt)/(1+Rt-1)-1.
+    const monthly=[];let previous=0;
+    for(const value of asset?.values||[]){if(value==null)continue;monthly.push(((1+value/100)/(1+previous/100)-1)*100);previous=value;}
+    if(monthly.length>=3){
+      const mean=monthly.reduce((s,v)=>s+v,0)/monthly.length;
+      const deviation=Math.sqrt(monthly.reduce((s,v)=>s+(v-mean)**2,0)/(monthly.length-1));
+      const volatility=deviation*Math.sqrt(12);
+      add('Volatilidade (anual)',percent.format(volatility)+'%','Desvio-padrão dos retornos mensais, anualizado');
+      if(bench!=null&&volatility>0&&own!=null){
+        const months=monthly.length,annual=x=>(Math.pow(1+x/100,12/months)-1)*100;
+        add('Índice de Sharpe',(Math.round((annual(own)-annual(bench))/volatility*100)/100).toLocaleString('pt-BR'),'Excesso de retorno anual sobre o CDI dividido pela volatilidade anual');
+      }
+    }
+    for(const value of indicators.querySelectorAll('dd'))if(value.textContent.trim().startsWith('-'))value.classList.add('negative');
+  }
+  container.append(canvas,legend,...(indicators.childElementCount?[indicators]:[]),methods);
+  const allValues=result.series.flatMap(line=>line.values.filter(value=>value!=null));
+  if(!allValues.length){canvas.hidden=true;return;}
   function paint(){
+    // A escala acompanha só as séries visíveis.
+    const shown=result.series.flatMap((line,index)=>hidden.has(index)?[]:line.values.filter(value=>value!=null));
+    const values=shown.length?shown:[0];
     const width=Math.max(260,Math.round(canvas.getBoundingClientRect().width));
     const height=245,dpr=window.devicePixelRatio||1;
     canvas.width=width*dpr;canvas.height=height*dpr;
@@ -994,6 +1051,7 @@ function drawAssetReturn(container,result,element,noteDay){
       ctx.fillText(label,Math.min(right-15,x(index)),bottom+21);
     });
     for(const [index,line] of result.series.entries()){
+      if(hidden.has(index))continue;
       ctx.strokeStyle=colors[index];ctx.lineWidth=index===0?3:2;
       ctx.setLineDash(index===0?[]:[[5,2],[2,3],[8,3],[10,3,2,3]][index-1]);
       ctx.beginPath();

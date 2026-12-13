@@ -2335,3 +2335,38 @@ tr.position-account-row{background:#fafbfc}
 #import-review-columns-preview{margin-left:auto}
 #import-selection-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 #import-selection-tools[hidden]{display:none}
+/* 1.0089 r29 (P_META_VER_DETALHE_01): linha da meta aberta pelo aviso. */
+#budget-table tr.goal-row-focus>td,#budget-table tr.goal-row-focus>th{background:rgba(224,122,16,.12);transition:background .6s}
+#budget-table tr.goal-row-focus>td:first-child{box-shadow:inset 3px 0 0 #e07a10}
+/* 1.0089 r29 (P_RENTAB_LEGENDA_01): legenda do gráfico de rentabilidade como botões. */
+.asset-return-legend .asset-return-toggle{display:inline-flex;align-items:center;gap:.4rem;background:none;border:0;padding:.15rem .3rem;margin:0;color:inherit;font:inherit;cursor:pointer;border-radius:4px;min-height:0}
+.asset-return-legend .asset-return-toggle:hover{background:rgba(36,86,126,.07)}
+.asset-return-legend .asset-return-toggle:focus-visible{outline:2px solid #24567e;outline-offset:1px}
+.asset-return-legend li.asset-return-off .asset-return-toggle{opacity:.45;text-decoration:line-through}
+/* 1.0089 r29 (P_PREVIA_SUGESTAO_ALINHA_01): linha Sugestão da prévia com padrão único. */
+tr.import-rule-row>td{vertical-align:top;padding-top:.45rem;padding-bottom:.45rem}
+tr.import-rule-row>td[data-import-field=data]{color:var(--muted,#667);font-size:.8rem}
+tr.import-rule-row .import-rule-aligned{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;margin:0;padding:0 0 0 .55rem;text-align:left}
+tr.import-rule-row .import-rule-value{font-weight:600;line-height:1.3}
+tr.import-rule-row .import-rule-heading{color:var(--muted,#667);font-size:.75rem;line-height:1.2}
+tr.import-rule-row .import-rule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin-top:.1rem}
+tr.import-rule-row .import-rule-actions label{display:inline-flex;align-items:center;gap:.35rem;margin:0;font-size:.8rem;font-weight:500;white-space:nowrap}
+tr.import-rule-row .import-rule-actions input[type=checkbox]{margin:0}
+tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:var(--muted,#667);font-size:.75rem}
+#import-preview tr.import-rule-row>td{vertical-align:top;padding-top:.45rem;padding-bottom:.45rem}
+#import-preview tr.import-rule-row .import-rule-aligned{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:.2rem;padding:0 0 0 3px;text-align:left}
+#import-preview tr.import-rule-row .import-rule-aligned>.import-rule-value{flex-basis:auto}
+#import-preview tr.import-rule-row .import-rule-actions{justify-content:flex-start}
+#import-preview tr.import-rule-row .import-rule-actions>.import-contact-suggestion{margin:0;white-space:nowrap}
+/* 1.0089 r29: total consolidado do ativo. */
+.investment-asset-total{border-top:1px solid var(--workspace-line,#dde5ee);padding-top:.4rem}
+/* 1.0089 r29 (P_CARTAO_TABELA_LARGURA_01 / P_CARTAO_CABECALHO_FIXO_01): a fatura usa a largura do painel e,
+   como no Extrato, rola dentro do painel com o cabeçalho fixo. */
+@media(min-width:769px){#card-statement.columns-adjusted{width:100%;min-width:0}}
+@media(min-width:1181px){
+:root[data-layout="leve"] #workspace #cards-view>.ledger{display:flex;flex-direction:column;height:calc(100dvh - var(--leve-header-h,0px) - 28px);min-height:360px;overflow:hidden}
+:root[data-layout="leve"] #workspace #cards-view>.ledger>#card-statement-panel:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+:root[data-layout="leve"] #workspace #cards-view>.ledger>#card-statement-panel>.table-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+:root[data-layout="leve"] #workspace #card-statement thead th{position:sticky;top:0;z-index:3;background:#fff}
+}
+@media(min-width:1181px){:root[data-layout="leve"] #workspace #card-statement>thead{position:sticky;top:0;z-index:3;background:#fff}:root[data-layout="leve"] #workspace #card-statement>thead>tr{background:#fff}}

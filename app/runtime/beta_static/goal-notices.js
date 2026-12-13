@@ -20,7 +20,33 @@
     period.textContent=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,month-1,1)));
   }
   close.addEventListener('click',show);
-  view.addEventListener('click',()=>{if(!current)return;document.getElementById('budget-month').value=current.month;document.getElementById('show-budget').click();});
+  // 1.0089 r29 (P_META_VER_DETALHE_01): Ver meta abre o Orçamento no mês do aviso, rola até a categoria,
+  // destaca a linha e abre o detalhamento (lançamentos ou subcategorias), sem precisar procurar.
+  function findGoalRow(notice,allowStale){
+    const types={expense:'Despesa',income:'Receita'};
+    return [...document.querySelectorAll('#budget-table tbody tr.budget-root')].find(line=>(allowStale||!line.dataset.goalStale)&&
+      line.querySelector('.budget-category-name')?.textContent.replace(/ \(arquivada\)$/,'')===notice.category
+      && (!notice.kind||line.querySelector('.budget-type')?.textContent===types[notice.kind]));
+  }
+  async function focusGoal(notice){
+    for(let attempt=0;attempt<40;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,150));
+      const line=findGoalRow(notice,attempt>25);
+      if(!line){
+        const kind=document.getElementById('budget-kind');
+        if(attempt===20&&kind?.value){kind.value='';kind.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('show-budget').click();}
+        continue;
+      }
+      const toggle=line.querySelector('.table-actions button.icon[aria-expanded]');
+      if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
+      line.scrollIntoView({block:'center',behavior:'smooth'});
+      document.querySelectorAll('#budget-table .goal-row-focus').forEach(row=>row.classList.remove('goal-row-focus'));
+      line.classList.add('goal-row-focus');setTimeout(()=>line.classList.remove('goal-row-focus'),4000);
+      (toggle||line.querySelector('button'))?.focus({preventScroll:true});
+      return;
+    }
+  }
+  view.addEventListener('click',()=>{if(!current)return;const notice=current;document.querySelectorAll('#budget-table tbody tr').forEach(row=>{row.dataset.goalStale='1';});document.getElementById('budget-month').value=notice.month;document.getElementById('show-budget').click();focusGoal(notice);});
   window.addEventListener('terakron:goal-notices',event=>{
     const detail=event.detail;if(!detail?.owner||!Array.isArray(detail.notices))return;
     if(owner!==detail.owner){owner=detail.owner;queue=[];current=null;}
