@@ -129,6 +129,8 @@ class BetaIdentity:
             ReleaseDelivery.install(db)
             from account_closure_confirmation import AccountClosureConfirmation
             AccountClosureConfirmation.install(db)
+            import plan_limits  # 1.0089 r39: planos e promoção Natal2026
+            plan_limits.install(db)
             db.execute('CREATE UNIQUE INDEX IF NOT EXISTS beta_verified_email ON beta_users(contact_email) WHERE email_verified_at IS NOT NULL')
 
     @contextmanager

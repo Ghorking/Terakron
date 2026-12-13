@@ -1,4 +1,5 @@
-Candidato 1.0089 r38 — homologação local 50941.
+Candidato 1.0089 r39 — homologação local 50941.
+r39: código Natal2026 no cadastro (50 vagas, 1 ano) e limites mensais dos planos.
 r38: selo de presente Natal2026 só sobre os 3 planos pagos.
 r37: faixa Natal2026 na paleta da marca, em diagonal pelo meio dos planos.
 r36: Planos com limites 40/100/ilimitado e faixa diagonal Natal2026.

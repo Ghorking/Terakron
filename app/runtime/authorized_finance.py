@@ -100,7 +100,12 @@ class AuthorizedFinance:
                         if folder.is_symlink() or folder.is_junction() or not folder.is_dir():
                             raise ValueError('Durabilidade do backup indisponível.')
                         EncryptedBackups(self.store).copy(path,key,folder/('antes-'+token_hex(12)+'.sqlite3'),key)
+                    if write:
+                        import plan_limits  # 1.0089 r39: limite mensal de lançamentos do plano
+                        plan=plan_limits.workspace_plan(auth_db,current.workspace_id,self.identity.clock())
+                        mark=plan_limits.movement_mark(finance) if plan[2] is not None else None
                     yield finance,current
+                    if write and mark is not None:plan_limits.enforce(finance,mark,plan)
                     self._session(auth_db,session_token,workspace,action)
                     # No authentication writes after financial commit. Session
                     # activity is conservatively not extended by this candidate.

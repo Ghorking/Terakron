@@ -280,7 +280,7 @@ function setMode(mode) {
   byId('access-confirmation-field').hidden=!(choosing||signupPassword);byId('access-confirmation').disabled=!(choosing||signupPassword);byId('access-confirmation').required=choosing||signupPassword;byId('access-confirmation').value='';byId('access-confirmation').type='password';setPasswordEye(false,'access-show-confirmation','confirmação da senha');
   byId('access-password-label').textContent=validating?'Código de recuperação':choosing?'Nova senha':mailValidating?'Senha temporária recebida por e-mail':signupPassword?'Criar senha':'Senha';
   byId('legacy-invite-fields').hidden=true;byId('legacy-invite-fields').open=false;
-  byId('invite-field').hidden=!register;byId('invite').disabled=!register;byId('invite').required=false;byId('invite-consent').disabled=!register;byId('invite-consent').required=register;
+  byId('invite-field').hidden=!register;byId('invite').disabled=!register;byId('signup-promo').disabled=!register;if(register&&!byId('signup-promo').value){const promo=new URLSearchParams(location.search).get('codigo');if(promo&&/^[A-Za-z0-9]{1,40}$/.test(promo))byId('signup-promo').value=promo;}byId('invite').required=false;byId('invite-consent').disabled=!register;byId('invite-consent').required=register;
   if(login){
     byId('invite').value='';
     byId('registration-email').value='';
@@ -5059,7 +5059,7 @@ bindSubmit(byId('access-form'), async data => {
   const credentials = {email:loginName.includes('@')?loginName:loginName+'@example.invalid', password: data.password};
   if(accessMode==='register'){
     if(!data.notice_consent)throw new Error('Confirme os dados para continuar.');
-    const draft={email:credentials.email,contact_email:data.contact_email.trim(),...(data.invite?.trim()?{invite:data.invite.trim()}:{}),accepted_notice:document.body.dataset.notice};
+    const draft={email:credentials.email,contact_email:data.contact_email.trim(),...(data.invite?.trim()?{invite:data.invite.trim()}:{}),...(data.promo?.trim()?{promo:data.promo.trim()}:{}),accepted_notice:document.body.dataset.notice};
     const result=await api('/api/beta/signup-request',draft);if(generation!==accessGeneration)return;
     signupDraft=draft;signupContext=result;setMode('register-code');status(result.result);byId('signup-code').focus();return;
   }
@@ -5391,6 +5391,8 @@ async function openProfile(){
   const details=byId('profile-details-form');details.elements.name.value=profile.name||'';details.elements.address.value=profile.address||'';details.elements.expected_revision.value=profile.profile_revision;byId('profile-details-result').textContent='';byId('profile-dialog').querySelectorAll('.form-error').forEach(e=>e.hidden=true);
   byId('profile-email-status').textContent=profile.email_verified?'E-mail confirmado: '+profile.email:profile.email?'E-mail ainda não confirmado. Digite o código recebido ou solicite outro.':'Informe seu e-mail para completar o cadastro.';
   if(!profile.mail_available)byId('profile-email-status').textContent+=' O envio está temporariamente indisponível; seu acesso está preservado.';
+  // 1.0089 r39: plano da conta e limite mensal de lançamentos.
+  {const box=byId('profile-plan'),plan=profile.plan;box.hidden=!plan;if(plan){const until=plan.until?new Date(plan.until*1000).toLocaleDateString('pt-BR'):'';box.textContent='Seu plano: '+plan.name+(plan.monthly_limit?' · até '+plan.monthly_limit+' lançamentos por mês':' · lançamentos ilimitados')+(until?' · válido até '+until:'');}}
   ++profileDialogGeneration;
   byId('profile-dialog').showModal();
   loadSecondFactorStatus();

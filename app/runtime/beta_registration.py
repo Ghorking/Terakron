@@ -25,7 +25,7 @@ class BetaRegistration:
         self.prepare_workspace = prepare_workspace
         self.limit = limit
 
-    def register(self, email, password, *, accepted_notice, invite, contact_email=None, _verified_signup=None):
+    def register(self, email, password, *, accepted_notice, invite, contact_email=None, _verified_signup=None, _outcome=None):
         if accepted_notice != self.NOTICE_VERSION:
             raise AccessDenied('Confirme o aviso vigente para continuar.')
         email = fictitious_email(self.identity, email)
@@ -43,7 +43,8 @@ class BetaRegistration:
         user = None
         with self.identity.transaction() as db:
             self.identity.require_available(db)
-            if (_verified_signup(db,email,contact_email) if _verified_signup is not None else self.invites.consume(db, email, invite)):
+            proof = _verified_signup(db,email,contact_email) if _verified_signup is not None else self.invites.consume(db, email, invite)
+            if proof:
                 full = self.limit is not None and db.execute('SELECT count(*) FROM beta_registrations').fetchone()[0] >= self.limit
                 if full or db.execute('SELECT 1 FROM beta_users WHERE email=?', (email,)).fetchone():
                     raise RegistrationUnavailable('Cadastro indisponível.')
@@ -52,6 +53,10 @@ class BetaRegistration:
                 if _verified_signup is not None:db.execute("UPDATE beta_users SET contact_email=?,email_verified_at=?,password_policy='strong' WHERE id=?",(contact_email,self.identity.clock(),user))
                 elif contact_email is not None:db.execute("UPDATE beta_users SET pending_email=?,password_policy='strong' WHERE id=?",(contact_email,user))
                 elif len(password)!=6:db.execute("UPDATE beta_users SET password_policy='strong' WHERE id=?",(user,))
+                if isinstance(proof,dict) and proof.get('public'):
+                    import plan_limits  # 1.0089 r39
+                    granted=plan_limits.grant_new_account(db,user,proof.get('promo'),self.identity.clock())
+                    if _outcome is not None:_outcome.update(promo_requested=bool(proof.get('promo')),promo_granted=granted)
                 db.execute('INSERT INTO beta_registrations VALUES(?,?,?,?,?)',
                            (user, workspace, self.NOTICE_VERSION, self.identity.clock(), 'pending'))
         if user is None:

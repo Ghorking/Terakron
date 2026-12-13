@@ -31,7 +31,7 @@ class EmailVerification:
     def _read_profile(self,db,user):
         row=db.execute('SELECT email,contact_email,email_verified_at,pending_email,email_code_expires,display_name,postal_address,profile_revision FROM beta_users WHERE id=? AND active=1',(user,)).fetchone()
         if not row:raise AccessDenied('Cadastro indisponível.')
-        return dict(username=row[0].split('@')[0],email=row[3] or row[1] or '',verified_email=row[1] if row[2] is not None else '',email_verified=row[2] is not None and row[3] is None,needs_email=row[2] is None or row[3] is not None,code_expires_at=row[4],mail_available=self.mailer.configured,name=row[5],address=row[6],profile_revision=row[7])
+        return dict(username=row[0].split('@')[0],email=row[3] or row[1] or '',verified_email=row[1] if row[2] is not None else '',email_verified=row[2] is not None and row[3] is None,needs_email=row[2] is None or row[3] is not None,code_expires_at=row[4],mail_available=self.mailer.configured,name=row[5],address=row[6],profile_revision=row[7],plan=__import__('plan_limits').describe(db,user,self.identity.clock()))
     def request(self,token,email,password):
         user=self._user(token);email=real_email(email);now=self.identity.clock();valid=False
         identity=hashlib.sha256(('email-change:'+str(user)).encode()).hexdigest()

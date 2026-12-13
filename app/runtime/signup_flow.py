@@ -30,8 +30,10 @@ class SignupFlow:
     def _code(self,digest,email,code):
         return hmac_new(self.identity.keys(),('signup-email\0'+digest+'\0'+email+'\0'+code).encode(),sha256).hexdigest()
 
-    def request(self,email,contact_email,invite=None,accepted_notice=None):
+    def request(self,email,contact_email,invite=None,accepted_notice=None,promo=None):
+        import plan_limits
         email=fictitious_email(self.identity,email);contact_email=real_email(contact_email)
+        promo=plan_limits.normalize_promo(promo)
         if accepted_notice!=self.registration.NOTICE_VERSION:raise ValueError('Confirme o aviso de cadastro vigente.')
         if invite is not None and (not isinstance(invite,str) or not re.fullmatch(r'[0-9]{4}|[A-Za-z0-9_-]{43}',invite)):raise ValueError('Confira o código do convite.')
         if not self.mailer.configured:raise MailUnavailable('Não foi possível enviar o e-mail. Tente novamente mais tarde.')
@@ -39,6 +41,7 @@ class SignupFlow:
         valid=False
         with self.identity.transaction() as db:
             self.identity.require_available(db)
+            if promo and not plan_limits.promo_available(db):raise ValueError(f'As {plan_limits.PROMO_SLOTS} vagas da promoção Natal2026 já foram preenchidas. Deixe o código em branco para continuar no plano Básico grátis.')
             now=self.identity.clock()
             row=db.execute('SELECT digest,expires_at,failed_attempts FROM beta_invites WHERE email=? AND consumed_at IS NULL AND revoked_at IS NULL',(email,)).fetchone()
             binding = self.PUBLIC_SIGNUP
@@ -75,6 +78,7 @@ class SignupFlow:
                     code_digest=excluded.code_digest,expires_at=excluded.expires_at,sent_at=excluded.sent_at,send_window=excluded.send_window,send_count=excluded.send_count,
                     attempts=0,grant_digest=NULL,grant_expires=NULL,verified_at=NULL''',
                     (email,contact_email,digest,binding,accepted_notice,self._code(digest,contact_email,code),now+self.TTL,now,window,count+1))
+                db.execute('UPDATE beta_signup_flows SET promo_code=? WHERE email=?',(promo,email))
         if not valid:raise ValueError('Convite indisponível. Confira o apelido e o código recebidos.')
         try:self.mailer.send_code(contact_email,code)
         except MailUnavailable:
@@ -112,7 +116,7 @@ class SignupFlow:
         if not row:raise AccessDenied('Cadastro expirado. Confirme seu e-mail novamente.')
         def consume(db,email,contact_email):
             now=self.identity.clock()
-            proof=db.execute('SELECT invite_digest,verified_at FROM beta_signup_flows WHERE flow_digest=? AND grant_digest=? AND grant_expires>? AND email=? AND contact_email=? AND notice_version=? AND verified_at IS NOT NULL',(digest,grant_digest,now,email,contact_email,row[2])).fetchone()
+            proof=db.execute('SELECT invite_digest,verified_at,promo_code FROM beta_signup_flows WHERE flow_digest=? AND grant_digest=? AND grant_expires>? AND email=? AND contact_email=? AND notice_version=? AND verified_at IS NOT NULL',(digest,grant_digest,now,email,contact_email,row[2])).fetchone()
             if not proof:return False
             if db.execute('SELECT 1 FROM beta_users WHERE contact_email=? AND email_verified_at IS NOT NULL',(contact_email,)).fetchone():raise ValueError('Não foi possível utilizar esse endereço.')
             if proof[0] == self.PUBLIC_SIGNUP:
@@ -122,6 +126,11 @@ class SignupFlow:
                 changed=db.execute('UPDATE beta_invites SET consumed_at=? WHERE email=? AND digest=? AND expires_at>? AND consumed_at IS NULL AND revoked_at IS NULL',(now,email,proof[0],now)).rowcount
                 if changed!=1:return False
             db.execute('DELETE FROM beta_signup_flows WHERE flow_digest=?',(digest,))
-            return True
-        workspace=self.registration.register(row[0],password,accepted_notice=row[2],invite=None,contact_email=row[1],_verified_signup=consume)
-        return dict(result='Cadastro concluído. Entre com seu e-mail e sua senha.',email=row[1])
+            # 1.0089 r39: cadastro público recebe o plano Básico; Natal2026 vale para os 50 primeiros.
+            return dict(public=proof[0]==self.PUBLIC_SIGNUP,promo=proof[2]) if proof[0]==self.PUBLIC_SIGNUP else True
+        outcome={}
+        workspace=self.registration.register(row[0],password,accepted_notice=row[2],invite=None,contact_email=row[1],_verified_signup=consume,_outcome=outcome)
+        extra=''
+        if outcome.get('promo_requested'):
+            extra=' Promoção Natal2026 ativada: 1 ano do TeraKron completo.' if outcome.get('promo_granted') else ' As vagas da promoção Natal2026 se esgotaram durante o cadastro; sua conta começa no plano Básico grátis.'
+        return dict(result='Cadastro concluído.'+extra+' Entre com seu e-mail e sua senha.',email=row[1],promo_granted=bool(outcome.get('promo_granted')))

@@ -2429,3 +2429,8 @@ tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:va
 
 /* 1.0089 r35: chamada da promoção Natal2026 na entrada. */
 .access-promo{margin:.9rem 0 .2rem;padding:.6rem .8rem;border:1px solid #F0E2BF;border-radius:12px;background:#FFFBF2;font-size:.9rem;text-align:center}.access-promo a{color:#7A4F00;text-decoration:none}.access-promo strong{letter-spacing:.03em}
+
+/* 1.0089 r39: código promocional no cadastro e plano em Meu cadastro. */
+#promo-field .optional{font-weight:400;color:var(--muted,#6b7785)}
+#promo-hint a{white-space:nowrap}
+.profile-plan{margin:0 0 12px;padding:8px 12px;border:1px solid #d8e2ea;border-radius:10px;background:#f6f9fb;color:#1B3A52;font-size:14px}

@@ -128,6 +128,9 @@
           </button>
 </div></div>
         <div id="invite-field" hidden>
+          <label id="promo-field" for="signup-promo">Código promocional <span class="optional">(opcional)</span></label>
+          <input id="signup-promo" name="promo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-hint" disabled>
+          <small id="promo-hint" class="panel-note">Natal2026: 1 ano grátis do TeraKron completo para os 50 primeiros. Sem código, a conta começa no plano Básico grátis, até 40 lançamentos por mês. <a href="/planos">Ver planos</a></small>
           <details id="legacy-invite-fields" hidden><summary>Convite anteriormente recebido</summary>
           <label for="invite">Código do convite</label>
           <input id="invite" name="invite" type="password" inputmode="numeric" pattern="[0-9]{4}|[A-Za-z0-9_\-]{43}" minlength="4" maxlength="43" autocomplete="off" aria-describedby="invite-hint" disabled>
@@ -1147,6 +1150,7 @@
 </form></dialog>
 <dialog id="profile-dialog" aria-labelledby="profile-title">
   <div class="row statement-header"><h2 id="profile-title">Meu cadastro</h2><button type="button" class="icon close-dialog" aria-label="Fechar meu cadastro">×</button></div>
+  <p id="profile-plan" class="profile-plan" role="status" hidden></p>
   <details id="profile-details"><summary>Nome e endereço</summary>
     <form id="profile-details-form">
       <input type="hidden" name="expected_revision">
