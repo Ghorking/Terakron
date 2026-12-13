@@ -1,4 +1,5 @@
-Candidato 1.0089 r37 — homologação local 50941.
+Candidato 1.0089 r38 — homologação local 50941.
+r38: selo de presente Natal2026 só sobre os 3 planos pagos.
 r37: faixa Natal2026 na paleta da marca, em diagonal pelo meio dos planos.
 r36: Planos com limites 40/100/ilimitado e faixa diagonal Natal2026.
 r35: página de Planos com a promoção Natal2026 (amostra para aprovação).
