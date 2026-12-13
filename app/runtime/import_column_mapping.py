@@ -634,15 +634,18 @@ class ImportColumns:
         required = {str(i) for i in range(1, depth+1)}
         min_depth = 1 if structured else min(positions.values(),default=0)+1
         samples = {}
+        contexts = {}  # 1.0089 r34 (P_IMPORT_LINHA_AMBIGUA_SEM_VALOR_01): lançamento a que o trecho sem valor pertence.
         if fragments:
             samples[1] = fragments[0]['description']
             for f in fragments:
-                samples.setdefault(f['position'],f['text'])
+                if f['position'] not in samples:
+                    samples[f['position']]=f['text']
+                    contexts[f['position']]=f.get('description')
         else:
             samples[1] = next((r['descricao'] for _,r in records if r.get('descricao')),'')
         if choices is None and (fragments or changed):
             return dict(history_format_required=True,signature=signature,changed=changed,
-                        minimum=min_depth,structured=structured,examples=[dict(position=i,text=samples[i],suggested=suggested.get(i))
+                        minimum=min_depth,structured=structured,examples=[dict(position=i,text=samples[i],suggested=suggested.get(i),context=contexts.get(i))
                                                     for i in sorted(samples)])
         if choices is None:
             choices = {'1':'descricao'}

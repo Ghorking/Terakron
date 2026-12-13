@@ -2418,3 +2418,14 @@ tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:va
 .investment-financial-table .negative{color:#c0392b}
 .investment-financial-total td{font-weight:600}
 .investment-financial-note{font-size:.74rem;color:#6b7684;margin:.3rem 0 0}
+
+/* 1.0089 r34 (P_LOTE19_35): cotação antiga na Carteira. */
+.investment-stale-quote{display:inline-block;margin-left:.35rem;padding:0 .4rem;border:1px solid #e6c98a;border-radius:999px;background:#fff8e8;color:#8a5a00;font-size:.78rem;font-weight:500;white-space:nowrap}
+.investment-per-share small{display:block}
+.investment-event-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.35rem 0 .5rem}.investment-event-tools select{min-width:12rem}
+.investment-event-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.35rem 0 .5rem}.investment-event-tools select{min-width:12rem}
+.investment-nickname-change{display:block;margin:.2rem 0}.investment-nickname-preview .primary{margin-top:.4rem}
+.fragment-choice-context{color:#6b6f76;font-style:italic}
+
+/* 1.0089 r35: chamada da promoção Natal2026 na entrada. */
+.access-promo{margin:.9rem 0 .2rem;padding:.6rem .8rem;border:1px solid #F0E2BF;border-radius:12px;background:#FFFBF2;font-size:.9rem;text-align:center}.access-promo a{color:#7A4F00;text-decoration:none}.access-promo strong{letter-spacing:.03em}

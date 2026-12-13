@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r33",
+  "revision": "r35",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "1e856f98a7638df620bf002a09e54d04128e2c4fadcbce687b4316b9b0a672b5",
+    "LEIA-ME.txt": "7023dd98bd7588e04c01abd191d2cc8f05261d03bd04bc11af85bdccc5fa2dec",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -316,7 +316,7 @@
     "outputs/layouts-notas/editar-nota.css": "049b77e2698d3cdf9ab4cbd6d59c40b0d117a6ebb77de24cfc9bec5120f9f1eb",
     "outputs/layouts-notas/editar-nota.js": "3696db6c9e0ae0d5cec970159dc427efc8ce9e664106491b08814a020112a651",
     "outputs/layouts-notas/graficos.js": "972f48043ffb4615cc3f6cf1fcf50cf617b2bebfa94bf021f5f8772c259c08a6",
-    "outputs/layouts-notas/investimentos.js": "55e3a856375f3c9f4e4f291cf30831412c0b98d41aaba24a3645139dc4c4a9c8",
+    "outputs/layouts-notas/investimentos.js": "ab7b216d5e2765d4bb5cf92a4b6c1068f621794dbddb2ec5efb5c22ff936878c",
     "outputs/layouts-notas/lote-assistido.html": "ab74e6cd9782190a5af89df940013d74bc665cb95c0795becbb8b40b623b79c9",
     "outputs/layouts-notas/lote-assistido.js": "73a7c2f4841477b74995f5aaa5578b1cc101ac86d49dac50fa2b7b03a164a32b",
     "outputs/layouts-notas/lote.css": "82c0227c2bebc02227d69ae338e9861010029926da424be71a98ab6171460379",
@@ -535,12 +535,12 @@
     "runtime/beta_identity.py": "e2524eea0e2a223f47c064514754422706fc57297b639b543a4025814594e797",
     "runtime/beta_imports.py": "9960636a33f658d1c30ed6177dde515f38eb9fa812c4cfb3ede494683e326163",
     "runtime/beta_invites.py": "03ff31fd34d1f3d350b99b475481f0deed48ab43c92449f2f302205874419c0b",
-    "runtime/beta_pages.py": "9ed4b0dee4264078b3303d13e191a43297e63efe61ed0b731956880b0611ad57",
+    "runtime/beta_pages.py": "c41143f78c1f94e0f8fb7747cf5b96e8fc165d339e9aabd1cdb315390efbc6ba",
     "runtime/beta_password_reset.py": "00cca2c8527207ebc0b35aff3940a91c1e34f33be739624fdb84126d508a1c9b",
     "runtime/beta_registration.py": "aed244fd64035129cb53d6a5d1a10682315e3b1a20435471db6b6aa47b9a3255",
     "runtime/beta_runtime.py": "69eae5202947d84c64bfbd91ffea3392d07852ba556ac9d5c7c57e06d40527f6",
     "runtime/beta_static/abertura.css": "3ef6d058d4b6f48f0a00612d06f694164b0a7341ebb026ef7c62b9eefb8f442a",
-    "runtime/beta_static/abertura.html": "f6d35bfba3b7e2197f0ae3c5ae9b353c76005ad3475cf02f721360a9de890f26",
+    "runtime/beta_static/abertura.html": "5897e01863f620487f12d6e446a18eaca1a190f53d487921a49a3ff83a9933d6",
     "runtime/beta_static/app.webmanifest": "21656a9bf2b245e7f203c185c340eed52d756dfe225c4bb861b342c8f1014075",
     "runtime/beta_static/apple-touch-icon.png": "bcbcbf0468b6245c1ab0e0cc3050989e0011f068adadd344c5f5f57645181828",
     "runtime/beta_static/bank-logos/banco-do-brasil.png": "a6c4833f8f22c5c4039a5c421c48660c94e72ca02f8563f3b07146c23137246a",
@@ -549,8 +549,8 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "1ef1ba1508a4aa1db2cd1907146cb50a520b375b668c28daae680ee4c0f84ceb",
-    "runtime/beta_static/beta.js": "2d79353c875db5cdd850d8df138488463ba629a9cde721ba9b080eb30d4abaf4",
+    "runtime/beta_static/beta.css": "50862cc70d015424ed8c2e033e6ef7b0031461ac4ca172df516a3493db1cd07d",
+    "runtime/beta_static/beta.js": "233f533c0d19bce9094b5ffc6f2b1a1240e26f8e57ff0253c935447334b80b15",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
     "runtime/beta_static/dashboard.js": "c5f63b182c6d6c12ac5a757afe98f8f1c5ff5aef9d1f2bd30e66f76de20806ed",
@@ -562,9 +562,9 @@
     "runtime/beta_static/icone-192.png": "418220f7a943eab831e7d07470940929594a08ee3864b3765f52bf0faa695aae",
     "runtime/beta_static/icone-512.png": "3b93e0dd6b40b09ef031435eb45430f72e750bc1248029cd21cb150bd8083fad",
     "runtime/beta_static/import-classifications.js": "ac6a9491e14292f27dd9b561bf49915f4990ec6ecd405459aaebc3bea8be6b93",
-    "runtime/beta_static/import-ui.js": "8b7fd65354cc978e50439fa0bcd8e9f395d47b55582fce05ba59e48b5364e14f",
+    "runtime/beta_static/import-ui.js": "bd612988439d9bc3a8811b1a0f996c9cafb2671ea5779b76020a673dea08e2d8",
     "runtime/beta_static/imposto-ui.js": "3d5bdca70faa3e660f87e671e97ec42357b4b5f728d499962873c5725dac3671",
-    "runtime/beta_static/index.html": "56b9f61057f729ca2be0e8b51f7e8487f345752a9f5526bf4a68c28f80e41189",
+    "runtime/beta_static/index.html": "b1e8325cf658c669029c10f7b0f8fd610057ea4dfab546f1978afc2e1abc033f",
     "runtime/beta_static/inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
     "runtime/beta_static/inter-variable.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
     "runtime/beta_static/investimentos-demonstracao.css": "47d40bea069144320eb0d1c63297a41dcdcbe3a5deefdc67b12410b6fe06bb13",
@@ -697,14 +697,14 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "f8dedcc5e73a1b85bc3d76afc413d09e06dce80a1ab03fe786c96a7651fc0d75",
+    "runtime/help_tutorials.py": "b317049ddd086ca26e53722e46359d062d60bbf51c6923c1ba798a831e6d06b8",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
     "runtime/ia_perguntas_jobs.py": "cdca61d6d6df012aa76f7aac63a30f40bcb75784f401bd3ee4c24997891d10ed",
     "runtime/ia_servico_candidata.py": "2d23eb92045cfbfb4c7350b6b0bd803fa3d869dec87618c27f6709f901c45532",
     "runtime/import_ai.py": "e85b59e0626a74a9441adf127fe3853a80376b032e7e1cb280b4eb30bd75b88f",
-    "runtime/import_column_mapping.py": "e727e33e48eb3052119ec2332a3f07afd41032a06f835f1a4941cf5bc53b8548",
+    "runtime/import_column_mapping.py": "f456c0cf45d1369b01187f593ae45a82b300a27dddc2acc29fdc58cc150e8dde",
     "runtime/import_conferences.py": "0b890ce80b0dabcfefd576407b662e4c708171cf04674fcfd7c156dbd8d296e5",
     "runtime/import_existing_links.py": "da0243e8a704b9874cd928b434d86bcd48d2beed8d4cb89cba662fdcb7ca0caf",
     "runtime/import_native_columns.py": "0844797bddca75ca77d67c77d648e662f6ab3e9c33392c6a0069ebf52a8030a7",
@@ -1048,7 +1048,9 @@
     "runtime/import_mdw_hints.py": "074e06f4594fd8bc352a4f71ad577ce8f0b00f04edd48be87fcd44f6fe2791b7",
     "runtime/import_undo.py": "67386d97dc4ac453bf05548a027adf95812f453671098cad4127f0846ee0dafc",
     "qa_historico_fluxos_10089_r32.py": "45a69709666be6b529a9240db8eb22f5372198f4848f1a5048db9aba27d98668",
-    "qa_ativo_resumo_r32.cjs": "9426895add4689bca107fa0000be1c5b098a7034c6bbca392e31d25aa989969c"
+    "qa_ativo_resumo_r32.cjs": "9426895add4689bca107fa0000be1c5b098a7034c6bbca392e31d25aa989969c",
+    "runtime/beta_static/planos.html": "7147da69bb6d06884544a3d2201cc7984e1168cbde277d3a334822b1aae4f36d",
+    "runtime/beta_static/planos.css": "42d91b7dd7adafc88f880e081e2d40715e001ec8d63d3ec644ddcdae8f0af5ef"
   },
   "preparation_status": "Desenvolvimento local em base fictícia. Prévia de resultado das vendas aguardando aprovação. Sem ativação.",
   "pending": [
@@ -1058,8 +1060,8 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r31",
-    "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
+    "revision": "r34",
+    "sha256": "05df10f7b09f7b3b3bbbe9095ed1c4c85c801135d37c8007b62e2749ef748bce"
   },
   "recovery_point": {
     "version": "1.0089",
@@ -1067,7 +1069,7 @@
     "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
   },
   "environments": {
-    "homologacao_local_50941": "r33 (após ativação)",
+    "homologacao_local_50941": "r35 (após ativação)",
     "producao_web": "1.0089 publicada antes deste lote"
   },
   "tests": "python -B rodar_testes.py --node <node>; relatório em backups/ junto da evidência de ativação",
@@ -1226,7 +1228,9 @@
     "Compare quantidade, custo médio e proventos por conta na Posição atual. Alterne Com custos e Sem custos.",
     "O resumo usa a competência selecionada e a liquidação do dinheiro.",
     "A previsão da fatura acompanha a troca de banco no novo fechamento.",
-    "O lançamento original recupera as ações disponíveis após cancelar o último estorno."
+    "O lançamento original recupera as ações disponíveis após cancelar o último estorno.",
+    "Provento por cota, cotação antiga na Carteira, cota do resgate, filtro e desfazer de eventos, apelidos em CSV e contexto da linha sem valor.",
+    "Página /planos com Básico, Standard, Avançado e módulo Investimentos, promoção Natal2026 e links na abertura e na entrada."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

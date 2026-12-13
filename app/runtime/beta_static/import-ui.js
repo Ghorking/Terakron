@@ -2439,13 +2439,16 @@
     const dialog=document.createElement('dialog'),form=document.createElement('form');
     const title=document.createElement('h2'),note=document.createElement('p');
     title.textContent='Leitura do histórico'+(info.sheet_context?' · '+info.sheet_context:'');dialog.setAttribute('aria-label',title.textContent);
-    note.textContent=info.changed?'O formato mudou. Confira a leitura.':'Confira como ler este formato.';
+    note.textContent=(info.changed?'O formato mudou. Confira a leitura.':'Confira como ler este formato.')+(info.examples.length>1?' Linhas sem valor não viram lançamento: escolha se o texto completa a descrição ou se deve ser ignorado.':'');
     form.append(title,note);
     for(const example of info.examples){
       const row=document.createElement('div'),label=document.createElement('label'),sample=document.createElement('small'),select=document.createElement('select');
       row.className='fragment-choice-field';select.id='history-position-'+example.position;
       label.htmlFor=select.id;label.textContent=info.structured&&example.position>1?'Detalhe do lançamento':example.position+'ª linha do histórico';
       sample.textContent=example.text;label.append(document.createElement('br'),sample);
+      // 1.0089 r34 (P_IMPORT_LINHA_AMBIGUA_SEM_VALOR_01): mostra o lançamento de origem do trecho sem valor; Ignorar não cria lançamento.
+      if(example.context&&example.position>1){const origin=document.createElement('small');origin.className='fragment-choice-context';
+        origin.textContent='Linha sem valor, logo abaixo de: '+example.context;label.append(document.createElement('br'),origin);}
       select.name=String(example.position);select.required=true;
       select.add(new Option('Escolha…',''));select.add(new Option('Usar na descrição','descricao'));
       if(info.examples.length>1)select.add(new Option('Ignorar','ignore'));

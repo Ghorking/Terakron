@@ -1,4 +1,6 @@
-Candidato 1.0089 r33 em desenvolvimento isolado.
+Candidato 1.0089 r35 — homologação local 50941.
+r35: página de Planos com a promoção Natal2026 (amostra para aprovação).
+r34: provento por cota, cotação antiga, cota do resgate, eventos, apelidos CSV e linha sem valor.
 r33: apuração do resultado das vendas por conta e tratamento da TIR de custódia. Apresentação do resultado das vendas aguarda aprovação.
 r32: estorno cancelado, banco da previsão da fatura e fluxos do Resumo financeiro com TIR.
 r31: Resumo financeiro e TIR na página do ativo.

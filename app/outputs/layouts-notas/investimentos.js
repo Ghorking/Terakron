@@ -188,6 +188,18 @@ function investmentPositionCard(pos, name, accountName, quote, missing, onNotes,
     link.onclick=event=>{event.preventDefault();openAsset();};
     title.append(link);
   } else title.textContent = name;
+  // 1.0089 r34 (P_LOTE19_35): cotação com mais de 7 dias fica destacada com a data da última cotação.
+  if (quote && quote.day && !['CDB','RDB','LCA','LCI','LC','LIG','CRA','CRI','LF','Debênture'].includes(kind)) {
+    const today = new Date(), ref = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const age = (ref - Date.parse(String(quote.day).slice(0, 10) + 'T00:00:00Z')) / 86400000;
+    if (age > 7) {
+      const stale = document.createElement('span');
+      stale.className = 'investment-stale-quote';
+      stale.textContent = 'cotação de ' + noteDay(quote.day);
+      stale.title = 'Última cotação há ' + Math.round(age) + ' dias. Registre uma cotação mais recente para atualizar o valor.';
+      title.append(' ', stale);
+    }
+  }
   const account = document.createElement('p');
   account.className = 'investment-position-account';
   account.textContent = accountName || '';

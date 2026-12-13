@@ -74,6 +74,9 @@ class BetaPages:
             # 1.0088 r30: página de abertura (proposta C) servida em / para quem ainda não tem sessão.
             '/abertura': ('text/html; charset=utf-8', (static / 'abertura.html').read_bytes()),
             '/abertura.css': ('text/css; charset=utf-8', (static / 'abertura.css').read_bytes()),
+            # 1.0089 r35: página de Planos com a promoção Natal2026 (amostra na homologação local).
+            '/planos': ('text/html; charset=utf-8', (static / 'planos.html').read_bytes()),
+            '/planos.css': ('text/css; charset=utf-8', (static / 'planos.css').read_bytes()),
             '/inter-variable.woff2': ('font/woff2', (static / 'inter-variable.woff2').read_bytes()),
             '/beta.css': ('text/css; charset=utf-8', (static / 'beta.css').read_bytes()),
             '/dashboard.css': ('text/css; charset=utf-8', (static / 'dashboard.css').read_bytes()),
