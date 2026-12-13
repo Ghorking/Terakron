@@ -75,3 +75,16 @@
 @media(prefers-reduced-motion:reduce){.plan,.ticket{transition:none}}
 .hero-free{margin:14px 0 0;font-size:14px;color:#157A55;font-weight:600}
 .steps em{font-style:normal}
+
+/* Ajuste do titular (13/12/2026): limites 40/100/ilimitado e faixa diagonal da promoção sobre os planos. */
+main{overflow-x:clip}
+.plans-stage{position:relative}
+.plans-stage .plans{padding-top:96px}
+.promo-sash{position:absolute;left:-4%;right:-4%;top:118px;z-index:5;transform:rotate(-3.2deg);background:linear-gradient(90deg,#B3261E,#D2462F 50%,#B3261E);color:#fff;text-align:center;padding:11px 16px;font-size:15px;font-weight:700;letter-spacing:.03em;box-shadow:0 14px 30px rgba(122,20,14,.28);border-top:2px dashed rgba(255,255,255,.45);border-bottom:2px dashed rgba(255,255,255,.45);pointer-events:none}
+.promo-sash strong{color:#F3D58A;letter-spacing:.06em;font-size:17px}
+.plans-stage .plan{padding-top:78px}
+.plans-stage .plan-flag{top:auto;bottom:auto;left:auto;right:18px;top:18px}
+@media(max-width:1100px){.promo-sash{top:104px;transform:rotate(-2deg)}}
+@media(max-width:600px){.plans-stage .plans{padding-top:30px}.promo-sash{position:relative;top:auto;left:-6%;right:auto;width:112%;margin:18px 0 0;transform:rotate(-3deg);font-size:13px;padding:9px 12px}.promo-sash strong{font-size:14px}.plans-stage .plan{padding-top:44px}}
+.plans-stage .plans{padding-top:70px}.promo-sash{top:96px;transform:rotate(-2.2deg)}.plans-stage .plan{padding-top:104px}.plans-stage .plan-flag{position:static;align-self:flex-start;margin:0 0 12px}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{content:'';display:block;height:31px}@media(max-width:1100px){.promo-sash{top:84px;transform:rotate(-2deg)}}@media(max-width:600px){.plans-stage .plans{padding-top:30px}.promo-sash{top:auto}.plans-stage .plan{padding-top:30px}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{display:none}}
+.plans-stage .plan-flag{line-height:1.4;height:25px;display:inline-flex;align-items:center}.plans-stage .plan:not(.plan-featured):not(.plan-addon)::before{height:37px}

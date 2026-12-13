@@ -1,4 +1,5 @@
-Candidato 1.0089 r35 — homologação local 50941.
+Candidato 1.0089 r36 — homologação local 50941.
+r36: Planos com limites 40/100/ilimitado e faixa diagonal Natal2026.
 r35: página de Planos com a promoção Natal2026 (amostra para aprovação).
 r34: provento por cota, cotação antiga, cota do resgate, eventos, apelidos CSV e linha sem valor.
 r33: apuração do resultado das vendas por conta e tratamento da TIR de custódia. Apresentação do resultado das vendas aguarda aprovação.

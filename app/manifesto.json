@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r35",
+  "revision": "r36",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "7023dd98bd7588e04c01abd191d2cc8f05261d03bd04bc11af85bdccc5fa2dec",
+    "LEIA-ME.txt": "08d36f8e8d82bd8054293b775d8d8833cd4e6c9f3e8e80ee3aefd61583651d82",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -540,7 +540,7 @@
     "runtime/beta_registration.py": "aed244fd64035129cb53d6a5d1a10682315e3b1a20435471db6b6aa47b9a3255",
     "runtime/beta_runtime.py": "69eae5202947d84c64bfbd91ffea3392d07852ba556ac9d5c7c57e06d40527f6",
     "runtime/beta_static/abertura.css": "3ef6d058d4b6f48f0a00612d06f694164b0a7341ebb026ef7c62b9eefb8f442a",
-    "runtime/beta_static/abertura.html": "5897e01863f620487f12d6e446a18eaca1a190f53d487921a49a3ff83a9933d6",
+    "runtime/beta_static/abertura.html": "25b0c0d36a3b38b9afdc2447f988d496f6fd6708a70a7aa7ea36e86665fbf469",
     "runtime/beta_static/app.webmanifest": "21656a9bf2b245e7f203c185c340eed52d756dfe225c4bb861b342c8f1014075",
     "runtime/beta_static/apple-touch-icon.png": "bcbcbf0468b6245c1ab0e0cc3050989e0011f068adadd344c5f5f57645181828",
     "runtime/beta_static/bank-logos/banco-do-brasil.png": "a6c4833f8f22c5c4039a5c421c48660c94e72ca02f8563f3b07146c23137246a",
@@ -1049,8 +1049,8 @@
     "runtime/import_undo.py": "67386d97dc4ac453bf05548a027adf95812f453671098cad4127f0846ee0dafc",
     "qa_historico_fluxos_10089_r32.py": "45a69709666be6b529a9240db8eb22f5372198f4848f1a5048db9aba27d98668",
     "qa_ativo_resumo_r32.cjs": "9426895add4689bca107fa0000be1c5b098a7034c6bbca392e31d25aa989969c",
-    "runtime/beta_static/planos.html": "7147da69bb6d06884544a3d2201cc7984e1168cbde277d3a334822b1aae4f36d",
-    "runtime/beta_static/planos.css": "42d91b7dd7adafc88f880e081e2d40715e001ec8d63d3ec644ddcdae8f0af5ef"
+    "runtime/beta_static/planos.html": "bb1bf8b5fb604cdc5d98129aeebbe47a70121d16c63991e2da0501530faa8ccf",
+    "runtime/beta_static/planos.css": "0d792ca92bf4426f8d016c701ff23345f74808fc33be91cc6f0dfd511b2a5d44"
   },
   "preparation_status": "Desenvolvimento local em base fictícia. Prévia de resultado das vendas aguardando aprovação. Sem ativação.",
   "pending": [
@@ -1060,8 +1060,8 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r34",
-    "sha256": "05df10f7b09f7b3b3bbbe9095ed1c4c85c801135d37c8007b62e2749ef748bce"
+    "revision": "r35",
+    "sha256": "f8e0fac6689471517bb503e5a56e7ea3e179c6587f59769142e47e545897d8b0"
   },
   "recovery_point": {
     "version": "1.0089",
@@ -1069,7 +1069,7 @@
     "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
   },
   "environments": {
-    "homologacao_local_50941": "r35 (após ativação)",
+    "homologacao_local_50941": "r36 (após ativação)",
     "producao_web": "1.0089 publicada antes deste lote"
   },
   "tests": "python -B rodar_testes.py --node <node>; relatório em backups/ junto da evidência de ativação",
@@ -1230,7 +1230,8 @@
     "A previsão da fatura acompanha a troca de banco no novo fechamento.",
     "O lançamento original recupera as ações disponíveis após cancelar o último estorno.",
     "Provento por cota, cotação antiga na Carteira, cota do resgate, filtro e desfazer de eventos, apelidos em CSV e contexto da linha sem valor.",
-    "Página /planos com Básico, Standard, Avançado e módulo Investimentos, promoção Natal2026 e links na abertura e na entrada."
+    "Página /planos com Básico, Standard, Avançado e módulo Investimentos, promoção Natal2026 e links na abertura e na entrada.",
+    "Ajuste do titular na página de Planos: Básico até 40, Standard até 100, Avançado ilimitado e faixa diagonal da promoção sobre os planos."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",
