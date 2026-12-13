@@ -1,4 +1,5 @@
-Candidato 1.0089 r30 — homologação local 50941.
+Candidato 1.0089 r31 — homologação local 50941.
+r31: Resumo financeiro e TIR na página do ativo.
 r30: desfazer importação, colunas e padrão do Extrato no cartão, filtro por portador, lote desmarca, resumo fixo, Fechar fatura em destaque.
 r29: tabela do cartão em 100% com cabeçalho fixo, Ver meta direto, legenda e indicadores, total do ativo e bloco Sugestão alinhado.
 r28: fatura MDW com Tipo, preço médio, apelido e erros em laranja (junto com o celular r27).

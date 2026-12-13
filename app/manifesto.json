@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r30",
+  "revision": "r31",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "7fd05c0b8078bb72dbd9bbd673ae3360ead7dc202be12880606b9c4981cbf618",
+    "LEIA-ME.txt": "249d0f3f9f2b6c1f1b6bd1eb85d59930908a51a92ccbd22f82989adda8fd0ad5",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "4765714e6bdcef12451ca15a66766331f1fec062d02203947ec2a2930e934074",
+    "outputs/layouts-notas/ativo.js": "e282a72b6a3b92a0162632fe9d099c581ca1fbe99965fce1e00ff675288cb61e",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -549,7 +549,7 @@
     "runtime/beta_static/bank-logos/bybit.png": "ba4e5170ebfcdf693e7f9120cb91035c64fca8ca52c26499ba14da6c945dff10",
     "runtime/beta_static/bank-logos/itau.png": "05f0e087fe47e4f7c26bed53ad3dd7c2c465b756f7ea8077096acfcbbfb89f32",
     "runtime/beta_static/bank-logos/xp.png": "72b9877f55077b5ad4696527e2d67730dff8fd468ff8a4e696223b9fb8515263",
-    "runtime/beta_static/beta.css": "56f74f4cb6e3f154907eb70f5fc5799a6cdde9b5d009a49dbd302bcc33549d0c",
+    "runtime/beta_static/beta.css": "1ef1ba1508a4aa1db2cd1907146cb50a520b375b668c28daae680ee4c0f84ceb",
     "runtime/beta_static/beta.js": "200ba5b82683e2cc4b611ebed84f03b97b84c4ccab770aad774402e2de7dd495",
     "runtime/beta_static/brand-logo.svg": "ce6a345d8c387217737ddbf96cef06ee49889afaf2a0d1d386030343eaca98ac",
     "runtime/beta_static/dashboard.css": "8bf390fe3c617ecdc3a9d7d347c53365d2e7fc2279abf094d36d53f0a4ee58e2",
@@ -1056,15 +1056,15 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r29",
-    "sha256": "14f7d1f4c69a48c101faf24111eb53e7d2e1d08bde95360c3c3b27b2565ca8f9"
+    "revision": "r30",
+    "sha256": "551bd0f86db22dc5e1aba4b0f44204ae022d173b36053abc32355e5b079c373d"
   },
   "recovery_point": {
     "revision": "r33",
     "sha256": "911a26647ea87a6ce573ce52c9e9edc55dcc13766658f882ce11843bb1b9623a"
   },
   "environments": {
-    "homologacao_local_50941": "r30 (após ativação)",
+    "homologacao_local_50941": "r31 (após ativação)",
     "homologacao_web": "1.0087 r44",
     "producao_web": "1.0084 r17 (promoção da r36 preparada, não executada)"
   },
@@ -1216,7 +1216,8 @@
     "1.0089 r27: resumo mensal compacto, revisão de colunas, sinais de fatura e ações em formulários mobile.",
     "Junção da r27 (celular) com o lote de 13/12: importação de fatura no padrão MDW (Tipo D/C, Despesa negativa como compra, CSV e XLSX), preço médio na posição e em Editar ativo, data e origem da cotação, apelido salvo na página, campos com erro em laranja com mensagem exata e conflito de colunas marcado antes de enviar.",
     "Fatura do cartão com colunas proporcionais e cabeçalho fixo; Ver meta abre a categoria do mês; legenda clicável e indicadores (rentabilidade, % do CDI, volatilidade, Sharpe) no gráfico de rentabilidade; total consolidado do ativo e variação por conta; bloco Sugestão da prévia com ordem fixa e alinhado.",
-    "Desfazer importação inteira com prévia e restauração; ajuste de colunas pela divisória (Extrato e Cartão); fatura no padrão do Extrato; filtro por portador; seleção limpa após ações em lote; painel da fatura fixo; Fechar/Reabrir fatura em destaque; proventos por conta."
+    "Desfazer importação inteira com prévia e restauração; ajuste de colunas pela divisória (Extrato e Cartão); fatura no padrão do Extrato; filtro por portador; seleção limpa após ações em lote; painel da fatura fixo; Fechar/Reabrir fatura em destaque; proventos por conta.",
+    "Resumo financeiro por conta e total (compras, vendas, proventos, day trade, IRRF, custos, total líquido de caixa) e TIR anual na página do ativo."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

@@ -2410,3 +2410,11 @@ tr.import-rule-row .import-rule-aligned>small:not(.import-rule-heading){color:va
 #selected-invoice-payments .invoice-close-main{background:#1b3a52;color:#fff;border:1px solid #1b3a52;border-radius:8px;padding:.45rem 1rem;font-weight:500}
 #selected-invoice-payments .invoice-close-main.invoice-reopen{background:#fff;color:#1b3a52}
 #selected-invoice-payments .invoice-pay-link{background:transparent;border:0;color:#2f6f9f;padding:.3rem .2rem;text-decoration:underline}
+/* r31: Resumo financeiro do ativo. */
+.investment-financial-table{width:100%;font-size:.78rem;border-collapse:collapse}
+.investment-financial-table th{font-weight:500;color:#566878;text-align:left;padding:.35rem .4rem;border-bottom:1px solid #e6edf1;white-space:nowrap}
+.investment-financial-table td{padding:.35rem .4rem;border-bottom:1px solid #eef2f5}
+.investment-financial-table .amount{text-align:right;white-space:nowrap}
+.investment-financial-table .negative{color:#c0392b}
+.investment-financial-total td{font-weight:600}
+.investment-financial-note{font-size:.74rem;color:#6b7684;margin:.3rem 0 0}

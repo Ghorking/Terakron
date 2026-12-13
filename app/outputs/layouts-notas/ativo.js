@@ -266,6 +266,61 @@ function investmentAssetPage(options) {
       for(const term of total.querySelectorAll('dd'))if(term.textContent.startsWith('-'))term.classList.add('negative');
       positions.append(element('h4','Total do ativo'),total);
     }
+    // 1.0089 r30 (P_ATIVO_RESUMO_FINANCEIRO_01 / TIR de P_RENTAB_INDICADORES_01): resumo de caixa desde a primeira
+    // operação, por conta e total, a partir do extrato de operações do ativo; TIR anual com o valor atual como resgate.
+    {
+      const box=element('div');box.className='investment-financial-summary';
+      positions.append(element('h4','Resumo financeiro'),box);
+      const loading=element('p','Calculando…');box.append(loading);
+      (async()=>{
+        try{
+          const today=new Date().toLocaleDateString('sv-SE');
+          const data=await api(base+'investment-review/historico/'+today.slice(0,7)+'?asset='+encodeURIComponent(item.id));
+          if(!box.isConnected)return;
+          const valid=data.operations.filter(o=>o.cents!=null&&!o.snapshot&&!o.reversed&&!/estorn|excluíd|prevista/.test(o.label||''));
+          const accounts=[...new Set(valid.map(o=>o.account==null?'':String(o.account)))];
+          const nameOf=id=>item.positions.find(p=>String(p.account)===id)?.accountName||(id?'Conta '+id:'Sem conta');
+          const summarize=list=>{
+            const s={buys:0,sales:0,payouts:0,daytrade:0,irrf:0,costs:0};
+            for(const o of list){
+              const c=Number(o.cents);
+              if(o.payout_type||/^Provento|Rendimento|Dividendo|JCP|Juros/.test(o.label))s.payouts+=c;
+              else if(c<0)s.buys+=c;else s.sales+=c;
+              if(/Day trade/.test(o.label))s.daytrade+=c;
+              if(o.costs){s.irrf+=Number(o.costs.irrf||0);s.costs+=Number(o.costs.iof||0)+Number(o.costs.other||0);}
+            }
+            s.net=s.buys+s.sales+s.payouts;return s;
+          };
+          const xirr=flows=>{
+            if(!flows.some(f=>f[1]<0)||!flows.some(f=>f[1]>0))return null;
+            const t0=Date.parse(flows[0][0]);const yr=d=>(Date.parse(d)-t0)/(365*864e5);
+            const npv=r=>flows.reduce((s,[d,v])=>s+v/Math.pow(1+r,yr(d)),0);
+            let lo=-0.99,hi=10;if(npv(lo)*npv(hi)>0)return null;
+            for(let i=0;i<200;i++){const mid=(lo+hi)/2;if(npv(lo)*npv(mid)<=0)hi=mid;else lo=mid;}
+            return (lo+hi)/2;
+          };
+          const current=item.positions.every(r=>r.cents!=null)?item.positions.reduce((s,r)=>s+Number(r.cents),0):null;
+          box.replaceChildren();
+          const table=element('table');table.className='investment-financial-table';
+          const head=table.createTHead().insertRow();
+          const cols=[['Conta'],['Compras e aplicações','buys'],['Vendas e resgates','sales'],['Proventos','payouts'],['Day trade','daytrade'],['IRRF','irrf'],['Custos operacionais','costs'],['Total líquido de caixa','net']];
+          for(const [label] of cols){const th=element('th',label);if(label!=='Conta')th.className='amount';head.append(th);}
+          const body=table.createTBody();
+          const line=(label,s)=>{const tr=body.insertRow();tr.insertCell().textContent=label;for(const [,key] of cols.slice(1)){const td=tr.insertCell();td.className='amount';const v=(key==='irrf'||key==='costs')&&s[key]?-s[key]:s[key];td.textContent=money.format(v/100);if(v<0)td.classList.add('negative');}return tr;};
+          if(accounts.length>1)for(const id of accounts)line(nameOf(id),summarize(valid.filter(o=>(o.account==null?'':String(o.account))===id)));
+          line('Total',summarize(valid)).classList.add('investment-financial-total');
+          const wrap=element('div');wrap.className='table-wrap';wrap.append(table);box.append(wrap);
+          const flows=valid.map(o=>[o.day,Number(o.cents)]).sort((a,b)=>a[0]<b[0]?-1:1);
+          if(current!=null)flows.push([today,current]);
+          const rate=flows.length?xirr(flows):null;
+          const dl=element('dl');dl.className='investment-asset-fields';
+          field(dl,'TIR (ao ano)',rate==null?'Indisponível: precisa de compras e de um valor atual':pct.format(rate*100)+'%');
+          if(rate!=null&&rate<0)dl.querySelector('dd:last-of-type')?.classList.add('negative');
+          box.append(dl,element('p','Valores de caixa das operações registradas desde a primeira compra (posições informadas sem compra não entram). A TIR considera o valor atual como resgate hoje. IRRF e custos aparecem quando informados nas vendas.'));
+          box.lastElementChild.className='muted investment-financial-note';
+        }catch(error){if(box.isConnected)loading.textContent='Resumo indisponível: '+error.message;}
+      })();
+    }
     for(const value of metrics.querySelectorAll('dd'))if(value.textContent.startsWith('-'))value.classList.add('negative');
   }
   function renderReturn(item,request){

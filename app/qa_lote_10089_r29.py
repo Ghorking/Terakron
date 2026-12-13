@@ -18,4 +18,5 @@ assert 'def undo(' in undo and 'def restore(' in undo and 'import-undo-preview' 
 assert 'scrollbar-gutter:stable' in css and 'columns-user-sized' in beta and 'const neighbour=' in beta, 'ajuste de coluna/rolagem'
 assert 'card-member-filter' in beta and 'member-filter-hidden' in css, 'filtro por portador'
 assert 'terakron:bulk-done' in beta, 'desmarcar após lote'
-print('APROVADO: r29/r30 (Ver meta, tabela do cartão, Sugestão da prévia, legenda e indicadores).')
+assert 'investment-financial-summary' in ativo and 'TIR (ao ano)' in ativo, 'resumo financeiro/TIR'
+print('APROVADO: r29/r30/r31 (Ver meta, tabela do cartão, Sugestão da prévia, legenda e indicadores).')
