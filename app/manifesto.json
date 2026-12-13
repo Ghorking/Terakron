@@ -1,13 +1,13 @@
 {
   "version": "1.0089",
-  "revision": "r40",
+  "revision": "r41",
   "base_version": "1.0088",
   "base_sha256": "f7f4bda97eb93c6fc938a2fc04c5c06e26ec16b3d8c5f55f07f24aaa86bd93c5",
   "import_reader": "IA-20261202-r16",
   "schema_revision": 26,
   "tutorial": "tutorial-importacao-1.0089.pdf",
   "files": {
-    "LEIA-ME.txt": "5c877ee673646b8a8b6ef8c219a0108513fbbce1349e9eb76424c49a2c2da8d1",
+    "LEIA-ME.txt": "db3cc396f18705856a7738744ad95d41d6429404ba165de9b3ef9091dcf47a4b",
     "VERSAO": "0bf94c03b092c0cf6509c6860a8666692ca2615fd57374f89e9a22ed846bbd00",
     "apresentacao.html": "ea72aa9b44f5204abd404bd098d2f269ac8d497ede7a76daf5170efd5da788b2",
     "configurar_email_terakron.py": "35d0376ba55bf759fd84d71a75ff539356e670f32ba46bf5683f12d5623d402d",
@@ -308,7 +308,7 @@
     "operacao-cancelamentos/terakron-replicar.timer": "3736f6bc4fcbd6e4595f1cc502fc9e9373f6628e66144d5ad7a45a11df46fe9d",
     "operacao-novidades/terakron-beta-novidades-publica.service": "e39522d677993537dda7870cced293c4d2aa529b61238e3fed1f5d6f5974af67",
     "operacao-novidades/terakron-beta-novidades-publica.timer": "10c4ae831adcb95426bfe6d6287de9b2eb3bd91831906ee6ee1afe36de51c2da",
-    "outputs/layouts-notas/ativo.js": "3a2f6968456e408e2bf41fafec4554118f583ccebbbb297bc20893426e5261d0",
+    "outputs/layouts-notas/ativo.js": "91c456c860d85afcc6f95d9bb93a738e45b62ed60e876ae5e2bc284d454bb7aa",
     "outputs/layouts-notas/cartoes.js": "b2814a543fe00b77f45875b2151afb40772ec9be4d00194d13ee49bc5f6ea3f4",
     "outputs/layouts-notas/comparacao.css": "976f9b9f05c04c8ee3632fb661a28ead1f09e8c80718886f202e02020cc966d1",
     "outputs/layouts-notas/comparacao.js": "698d741a4388b79afb4ebf2672050ee2b46fc1a34a26a2a89e39aceb13ccd99c",
@@ -697,7 +697,7 @@
     "runtime/fund_registration.py": "2e00830e07752351584b2e5148db2e66004113a6c158019d6d0bbc8f54e0f19a",
     "runtime/fund_settlement.py": "be416b42cb568789125978b622d1915fdf0027e8ee7135758b2eb106fbed14c6",
     "runtime/futures_trade_edits.py": "cb0ead32b6eddb8ebf842143ef93a7a04f07e113dab7779342801b6c8c3a5365",
-    "runtime/help_tutorials.py": "334bf89426a50ac38632e58821b41515ac3014c95ec406faa9acb76cd66b33bd",
+    "runtime/help_tutorials.py": "2dccfab41815dd33a89098790097d15683f4feee572e9de40e202936d05273df",
     "runtime/ia_campos_candidata.py": "5db47883b86a57373240629729c64487529900a7b311da7762d70d92c3af77c7",
     "runtime/ia_leitura_editavel.py": "cf9d06725b278f88b3c0d7dab5de87bfe5643c02501735b0675ff7e12e1bf9de",
     "runtime/ia_perguntas_candidata.py": "59df65c0c02e2910e4a84f33290183a5e04a541cda75b01de1bfb88e7d92c280",
@@ -1061,8 +1061,8 @@
   ],
   "previous_revision": {
     "version": "1.0089",
-    "revision": "r39",
-    "sha256": "6f64f14523a23a336bbaaec09edcb465d2acc4150a79b6e539aa8f56c38bb5b1"
+    "revision": "r40",
+    "sha256": "67e39d8898279cb1077d6c777a34d66932e89ed19f0f7f2e625159f27ca43709"
   },
   "recovery_point": {
     "version": "1.0089",
@@ -1070,7 +1070,7 @@
     "sha256": "4e95f60f81dc26a01aab615ae4f3597fa768da625f4666515e31d1134206031e"
   },
   "environments": {
-    "homologacao_local_50941": "r40 (após ativação)",
+    "homologacao_local_50941": "r41 (após ativação)",
     "producao_web": "1.0089 publicada antes deste lote"
   },
   "tests": "python -B rodar_testes.py --node <node>; relatório em backups/ junto da evidência de ativação",
@@ -1236,7 +1236,8 @@
     "Faixa da promoção em verde e azul da marca com o código em dourado, subindo na diagonal pelo meio dos cartões; some ao passar o mouse para leitura.",
     "Faixa larga em forma de laço de presente, na paleta da marca, cruzando só Standard, Avançado e Investimentos, com o código em etiqueta dourada.",
     "Cadastro público com Código promocional; Natal2026 dá 1 ano do site completo aos 50 primeiros; Básico 40, Standard 100, Avançado ilimitado; contas anteriores (Pioneiro) sem limite; plano em Meu cadastro.",
-    "Quadro Resultado desde a primeira compra (custo médio, day trade, proventos, IRRF, custos, total líquido), CDI no período e ? de ajuda; aba Rentabilidade não falha mais com field is not defined."
+    "Quadro Resultado desde a primeira compra (custo médio, day trade, proventos, IRRF, custos, total líquido), CDI no período e ? de ajuda; aba Rentabilidade não falha mais com field is not defined.",
+    "Resumo do ativo com gráfico de 12 meses, área sob o ativo, legenda clicável, tabela Rentabilidade por período (período, último mês, 3 e 6 meses); referências desenhadas de trás para frente."
   ],
   "resolved_items": [
     "P48_COTA_CNPJ_01",

@@ -10,3 +10,6 @@ assert "row['daytrade'] = row.get('daytrade', 0)" in rev and "sales, trades, _, 
 help_=(root/'runtime'/'help_tutorials.py').read_text(encoding='utf-8')
 assert "'resultado-desde-primeira-compra'" in help_
 print('APROVADO: lote 1.0089 r40 (resultado apurado, day trade, total líquido, ajuda dos indicadores e correção da aba Rentabilidade).')
+
+assert 'asset-summary-return' in js and 'asset-return-periods' in js and "'Último mês'" in js and 'createLinearGradient' in js and '.slice(1).reverse().concat([0])' in js
+print('APROVADO: r41 gráfico no Resumo, tabela por período, área do ativo e CDI sobre a SELIC.')

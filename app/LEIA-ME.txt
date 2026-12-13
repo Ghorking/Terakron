@@ -1,4 +1,5 @@
-Candidato 1.0089 r40 — homologação local 50941.
+Candidato 1.0089 r41 — homologação local 50941.
+r41: gráfico de rentabilidade no Resumo do ativo, tabela por período e CDI visível sobre a SELIC.
 r40: resultado do ativo desde a primeira compra e ajuda dos indicadores; corrige a aba Rentabilidade.
 r39: código Natal2026 no cadastro (50 vagas, 1 ano) e limites mensais dos planos.
 r38: selo de presente Natal2026 só sobre os 3 planos pagos.

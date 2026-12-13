@@ -376,6 +376,24 @@ function investmentAssetPage(options) {
     // 1.0089 r30 (P_ATIVO_RESUMO_FINANCEIRO_01 / TIR de P_RENTAB_INDICADORES_01): resumo de caixa desde a primeira
     // operação, por conta e total, a partir do extrato de operações do ativo; TIR anual com o valor atual como resgate.
     {
+      // 1.0089 r41 (gráficos do ativo): rentabilidade de 12 meses também no Resumo, com a tabela por período.
+      {
+        const chartBox=element('div');chartBox.className='asset-return-chart asset-summary-return';
+        const chartStatus=element('p','Consultando rentabilidade e referências…');chartStatus.className='muted';chartStatus.setAttribute('role','status');
+        const more=element('button','Ver 3, 6 ou 12 meses na aba Rentabilidade');more.type='button';more.className='investment-review-link';
+        more.addEventListener('click',()=>{[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()==='Rentabilidade'&&e.offsetParent)?.click();});
+        positions.append(element('h4','Rentabilidade · 12 meses'),chartStatus,chartBox,more);
+        (async()=>{
+          try{
+            const params=new URLSearchParams({asset:item.id,months:12});
+            if(account)params.set('account',account);
+            const result=await api(base+'investment-review/rentabilidade/'+cutoff+'?'+params);
+            if(!chartBox.isConnected)return;
+            chartStatus.textContent=noteDay(result.dates[0])+' a '+noteDay(result.dates.at(-1))+' · Fechamentos mensais';
+            drawAssetReturn(chartBox,result,element,noteDay);
+          }catch(error){if(chartBox.isConnected)chartStatus.textContent='Rentabilidade indisponível: '+error.message;}
+        })();
+      }
       const box=element('div');box.className='investment-financial-summary';
       positions.append(element('h4','Resumo financeiro'),box);
       const loading=element('p','Calculando…');box.append(loading);
@@ -1245,7 +1263,27 @@ function drawAssetReturn(container,result,element,noteDay){
     }
     for(const value of indicators.querySelectorAll('dd'))if(value.textContent.trim().startsWith('-'))value.classList.add('negative');
   }
-  container.append(canvas,legend,...(indicators.childElementCount?[indicators]:[]),methods);
+  // 1.0089 r41: rentabilidade por período (como no modelo enviado pelo titular), a partir das mesmas séries.
+  const periods=element('table');periods.className='investment-financial-table asset-return-periods';
+  {
+    const n=result.dates.length-1;
+    const ph=periods.createTHead().insertRow();ph.append(element('th','Rentabilidade'));
+    for(const line of result.series){const th=element('th',line.name.replace(/ · .*/,''));th.className='amount';ph.append(th);}
+    const pb=periods.createTBody();
+    const options=[[n,noteDay(result.dates[0])+' a '+noteDay(result.dates[n])],[1,'Último mês'],[3,'3 meses'],[6,'6 meses'],[12,'12 meses']].filter(([k],i)=>k>=1&&k<=n&&(i===0||k<n));
+    for(const [k,label] of options){
+      const tr=pb.insertRow();tr.insertCell().textContent=label;
+      for(const line of result.series){
+        const end=line.values[n],start=k===n?0:line.values[n-k];
+        const td=tr.insertCell();td.className='amount';
+        const value=end==null||start==null?null:((1+end/100)/(1+start/100)-1)*100;
+        td.textContent=value==null?'—':format(value);if(value<0)td.classList.add('negative');
+      }
+    }
+    if(!options.length)periods.hidden=true;
+  }
+  const periodsWrap=element('div');periodsWrap.className='table-wrap';periodsWrap.append(periods);
+  container.append(canvas,legend,periodsWrap,...(indicators.childElementCount?[indicators]:[]),methods);
   const allValues=result.series.flatMap(line=>line.values.filter(value=>value!=null));
   if(!allValues.length){canvas.hidden=true;return;}
   function paint(){
@@ -1280,7 +1318,19 @@ function drawAssetReturn(container,result,element,noteDay){
       const label=day.slice(5,7)+'/'+day.slice(0,4);
       ctx.fillText(label,Math.min(right-15,x(index)),bottom+21);
     });
-    for(const [index,line] of result.series.entries()){
+    // 1.0089 r41: área suave sob o ativo; referências de trás para frente para o CDI ficar visível sobre a SELIC.
+    const assetLine=result.series[0];
+    if(assetLine&&!hidden.has(0)){
+      const pts=assetLine.values.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+      if(pts.length>1){
+        const base0=y(Math.max(min,Math.min(max,0)));
+        const grad=ctx.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,'rgba(8,124,100,.18)');grad.addColorStop(1,'rgba(8,124,100,.02)');
+        ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(pts[0][0],base0);for(const [px,py] of pts)ctx.lineTo(px,py);ctx.lineTo(pts.at(-1)[0],base0);ctx.closePath();ctx.fill();
+      }
+    }
+    const order=[...result.series.keys()].slice(1).reverse().concat([0]);
+    for(const index of order){
+      const line=result.series[index];
       if(hidden.has(index))continue;
       ctx.strokeStyle=colors[index];ctx.lineWidth=index===0?3:2;
       ctx.setLineDash(index===0?[]:[[5,2],[2,3],[8,3],[10,3,2,3]][index-1]);
